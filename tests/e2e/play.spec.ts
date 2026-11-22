@@ -37,7 +37,8 @@ test('cat moves while W is held and exposes data-cat', async ({ page }) => {
   expect(Math.hypot(x1 - x0, z1 - z0)).toBeGreaterThan(1.5)
 })
 
-test('cat hops up a 1-block step (rooftop stairs)', async ({ page }) => {
+test('cat hops up a 1-block step (rooftop stairs)', async ({ page }, info) => {
+  test.skip(info.project.name !== 'chromium', 'keyboard-driven; chromium only')
   await page.goto('/play?spawn=26.3,38.6')
   const root = page.locator('#game-root[data-state="ready"]')
   await expect(root).toBeVisible({ timeout: 15_000 })
@@ -54,5 +55,5 @@ test('cat hops up a 1-block step (rooftop stairs)', async ({ page }) => {
     maxY = Math.max(maxY, await yOf())
   }
   await page.keyboard.up('KeyS')
-  expect(maxY - y0).toBeGreaterThanOrEqual(0.9)
+  expect(maxY - y0).toBeGreaterThanOrEqual(0.95)
 })

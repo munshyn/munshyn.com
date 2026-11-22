@@ -12,6 +12,7 @@ import type { MoveIntent } from '../logic/input'
 import { TOWN } from '../logic/layout'
 import {
   CAMERA_YAW,
+  CAT_GRAVITY,
   HOP,
   needsRespawn,
   newWalkTo,
@@ -27,7 +28,6 @@ const RADIUS = 0.3
 const HALF = 0.25
 /** capsule centre above the feet */
 const FOOT = RADIUS + HALF
-const GRAVITY = -20
 /**
  * catModel(.., 0.5) is ~5.5 x 3 x 1.5 blocks, far larger than the 1.1-tall capsule the brief specifies.
  * This scales the rendered model so it fits the capsule (about 1.65 x 0.9 x 0.45 blocks).
@@ -202,7 +202,7 @@ export default function Cat({ intentRef, controlsRef, onWalkEnd, posRef, onPos, 
       }
     }
 
-    s.vy = s.grounded && s.vy <= 0 ? -1 : s.vy + GRAVITY * dt
+    s.vy = s.grounded && s.vy <= 0 ? -1 : s.vy + CAT_GRAVITY * dt
     const desired = { x: vx * dt, y: s.vy * dt, z: vz * dt }
     controller.computeColliderMovement(col, desired)
     const m = controller.computedMovement()

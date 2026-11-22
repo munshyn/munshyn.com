@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { HOP, SPEED, needsRespawn, shouldHop, velocityFor, walkToStatus, type WalkTo } from '@/world/logic/movement'
+import { CAT_GRAVITY, HOP, SPEED, needsRespawn, shouldHop, velocityFor, walkToStatus, type WalkTo } from '@/world/logic/movement'
 
 describe('velocityFor', () => {
   it('walk speed up-screen', () => {
@@ -27,7 +27,7 @@ describe('shouldHop', () => {
   it('2-block wall', () => expect(shouldHop(2, 0, true)).toBe(false))
   it('0.1 bump', () => expect(shouldHop(0.1, 0, true)).toBe(false))
   it('0.4 curb is left to autostep', () => expect(shouldHop(0.4, 0, true)).toBe(false))
-  it('apex alone clears maxStep', () => expect(HOP.impulse ** 2 / (2 * 20)).toBeGreaterThanOrEqual(HOP.maxStep))
+  it('apex alone clears maxStep', () => expect(HOP.impulse ** 2 / (2 * Math.abs(CAT_GRAVITY))).toBeGreaterThanOrEqual(HOP.maxStep))
   it('not moving', () => expect(shouldHop(1, 0, false)).toBe(false))
   it('no ground ahead', () => expect(shouldHop(null, 0, true)).toBe(false))
   it('max step inclusive', () => expect(shouldHop(HOP.maxStep, 0, true)).toBe(true))

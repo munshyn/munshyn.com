@@ -11,9 +11,15 @@ import Town from './scene/Town'
 
 /** Dev/E2E only: ?spawn=x,z puts the cat on the street at that spot. Task 9 generalises this. */
 function devSpawn(): [number, number, number] | undefined {
+  if (typeof window === 'undefined') return undefined
   if (process.env.NODE_ENV === 'production' && process.env.NEXT_PUBLIC_E2E !== '1') return undefined
   const m = /^(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)$/.exec(new URLSearchParams(window.location.search).get('spawn') ?? '')
-  return m ? [Number(m[1]), 0, Number(m[2])] : undefined
+  if (!m) return undefined
+  const x = Number(m[1])
+  const z = Number(m[2])
+  if (!Number.isFinite(x) || !Number.isFinite(z)) return undefined
+  const c = (v: number, max: number) => Math.min(max - 0.5, Math.max(0.5, v))
+  return [c(x, TOWN.size.x), 0, c(z, TOWN.size.z)]
 }
 
 export default function Game({ onReady }: { onReady?: () => void }) {
@@ -32,6 +38,7 @@ export default function Game({ onReady }: { onReady?: () => void }) {
       <TempFollow posRef={posRef} />
       <Sky lanterns={lanterns.slice(0, 8)} high />
       <Suspense fallback={null}>
+        {/* World gravity applies to dynamic bodies only; the cat's kinematic controller uses CAT_GRAVITY. */}
         <Physics gravity={[0, -24, 0]}>
           <Town onLanterns={setLanterns} />
           <Cat intentRef={intentRef} controlsRef={controlsRef} posRef={posRef} spawn={spawn} />

@@ -12,6 +12,9 @@ export const CAMERA_YAW = Math.PI / 4
 export const SPEED = { walk: 3.2, run: 5.5 }
 export const HOP = { maxStep: 1.05, impulse: 6.6, probe: 0.6 }
 
+/** Gravity for the cat's kinematic controller (blocks/s^2). World gravity only affects dynamic bodies. */
+export const CAT_GRAVITY = -20
+
 export const ARRIVE_DIST = 0.25
 export const PROGRESS_DIST = 0.1
 export const BLOCKED_MS = 700
