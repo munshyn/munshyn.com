@@ -22,6 +22,17 @@
 
 :root {
   --px: 4px;
+  /* Notched shape that extends 4px past the border box so the outer ring paints */
+  --notch: polygon(
+    0 calc(var(--px) * -1),
+    100% calc(var(--px) * -1),
+    calc(100% + var(--px)) 0,
+    calc(100% + var(--px)) 100%,
+    100% calc(100% + var(--px)),
+    0 calc(100% + var(--px)),
+    calc(var(--px) * -1) 100%,
+    calc(var(--px) * -1) 0
+  );
 }
 
 html {
@@ -49,16 +60,7 @@ body {
     inset var(--px) var(--px) 0 var(--color-plum-hi),
     inset calc(var(--px) * -1) calc(var(--px) * -1) 0 var(--color-plum-lo),
     0 0 0 var(--px) var(--color-ink);
-  clip-path: polygon(
-    var(--px) 0,
-    calc(100% - var(--px)) 0,
-    100% var(--px),
-    100% calc(100% - var(--px)),
-    calc(100% - var(--px)) 100%,
-    var(--px) 100%,
-    0 calc(100% - var(--px)),
-    0 var(--px)
-  );
+  clip-path: var(--notch);
 }
 
 .btn {
@@ -79,16 +81,7 @@ body {
     inset var(--px) var(--px) 0 #fff0a8,
     inset calc(var(--px) * -1) calc(var(--px) * -1) 0 var(--color-lantern-lo),
     0 0 0 var(--px) var(--color-ink);
-  clip-path: polygon(
-    var(--px) 0,
-    calc(100% - var(--px)) 0,
-    100% var(--px),
-    100% calc(100% - var(--px)),
-    calc(100% - var(--px)) 100%,
-    var(--px) 100%,
-    0 calc(100% - var(--px)),
-    0 var(--px)
-  );
+  clip-path: var(--notch);
 }
 
 .btn-stone {
@@ -98,6 +91,33 @@ body {
     inset var(--px) var(--px) 0 #908aa1,
     inset calc(var(--px) * -1) calc(var(--px) * -1) 0 #45405a,
     0 0 0 var(--px) var(--color-ink);
+}
+
+/* The clip-path would hide an outline, so focus swaps the ink ring for lantern */
+.bevel:focus-visible,
+.btn:focus-visible {
+  outline: none;
+}
+
+.bevel:focus-visible {
+  box-shadow:
+    inset var(--px) var(--px) 0 var(--color-plum-hi),
+    inset calc(var(--px) * -1) calc(var(--px) * -1) 0 var(--color-plum-lo),
+    0 0 0 var(--px) var(--color-lantern);
+}
+
+.btn:focus-visible {
+  box-shadow:
+    inset var(--px) var(--px) 0 #fff0a8,
+    inset calc(var(--px) * -1) calc(var(--px) * -1) 0 var(--color-lantern-lo),
+    0 0 0 var(--px) var(--color-lantern);
+}
+
+.btn-stone:focus-visible {
+  box-shadow:
+    inset var(--px) var(--px) 0 #908aa1,
+    inset calc(var(--px) * -1) calc(var(--px) * -1) 0 #45405a,
+    0 0 0 var(--px) var(--color-lantern);
 }
 
 .btn:active {
