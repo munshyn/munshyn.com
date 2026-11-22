@@ -129,27 +129,36 @@ export default function Cat({ intentRef, controlsRef, onWalkEnd, posRef, onPos, 
     state: 'idle' as CatState,
     meowT: 0,
     t: 0,
+    simT: 0,
+    airFor: 0,
     posTick: 0,
   })
 
-  const controller = useMemo(() => {
+  const controllerRef = useRef<ReturnType<typeof world.createCharacterController> | null>(null)
+  useEffect(() => {
     const c = world.createCharacterController(0.01)
     c.setUp({ x: 0, y: 1, z: 0 })
     c.enableAutostep(0.5, 0.2, false)
     c.enableSnapToGround(0.3)
     c.setSlideEnabled(true)
-    return c
+    controllerRef.current = c
+    return () => {
+      controllerRef.current = null
+      world.removeCharacterController(c)
+    }
   }, [world])
-  useEffect(() => () => world.removeCharacterController(controller), [world, controller])
 
   // Fixed-step movement, so it matches Rapier's own stepping and the body's render interpolation.
   useBeforePhysicsStep((w) => {
     const rb = bodyRef.current
     const col = colliderRef.current
-    if (!rb || !col) return
+    const controller = controllerRef.current
+    if (!rb || !col || !controller) return
     const dt = w.timestep
     const s = sim.current
-    const now = performance.now()
+    // simulated time: stops with the physics step (hidden tabs), unlike performance.now()
+    s.simT += dt
+    const now = s.simT * 1000
     const intent = intentRef.current
 
     // tap-to-walk bookkeeping
@@ -210,6 +219,10 @@ export default function Cat({ intentRef, controlsRef, onWalkEnd, posRef, onPos, 
       s.pos = [spawn[0], spawn[1] + FOOT + 0.05, spawn[2]]
       s.vy = 0
       s.speed = 0
+      s.heading = 0
+      s.walk = null
+      s.walkSrc = null
+      if (intentRef.current && 'walkTo' in intentRef.current) intentRef.current = null
     }
     rb.setNextKinematicTranslation({ x: s.pos[0], y: s.pos[1], z: s.pos[2] })
     if (posRef) posRef.current = [s.pos[0], s.pos[1] - FOOT, s.pos[2]]
@@ -226,7 +239,8 @@ export default function Cat({ intentRef, controlsRef, onWalkEnd, posRef, onPos, 
     }
     s.meowT = Math.max(0, s.meowT - dt)
     s.idleFor = s.speed < 0.2 && s.grounded ? s.idleFor + dt : 0
-    s.state = nextCatState(s.state, { speed: s.speed, grounded: s.grounded, idleFor: s.idleFor, meow: s.meowT > 0 })
+    s.airFor = s.grounded ? 0 : s.airFor + dt
+    s.state = nextCatState(s.state, { speed: s.speed, grounded: s.grounded || s.airFor < 0.08, idleFor: s.idleFor, meow: s.meowT > 0 })
 
     // face the velocity with a shortest-arc ease; the model faces three +x, so yaw = -heading
     const f = facingRef.current
@@ -253,7 +267,7 @@ export default function Cat({ intentRef, controlsRef, onWalkEnd, posRef, onPos, 
     // 10 Hz position for the store and the e2e hook
     s.posTick += dt
     if (s.posTick >= 0.1) {
-      s.posTick = 0
+      s.posTick -= 0.1
       const r = (n: number) => Math.round(n * 10) / 10
       const q: [number, number, number] = [r(s.pos[0]), r(s.pos[1] - FOOT), r(s.pos[2])]
       document.getElementById('game-root')?.setAttribute('data-cat', q.join(','))

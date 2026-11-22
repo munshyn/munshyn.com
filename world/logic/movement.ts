@@ -10,7 +10,7 @@ export const CAMERA_YAW = Math.PI / 4
 
 /** blocks/s */
 export const SPEED = { walk: 3.2, run: 5.5 }
-export const HOP = { maxStep: 1.05, impulse: 5.2, probe: 0.6 }
+export const HOP = { maxStep: 1.05, impulse: 6.6, probe: 0.6 }
 
 export const ARRIVE_DIST = 0.25
 export const PROGRESS_DIST = 0.1
@@ -33,11 +33,11 @@ export function velocityFor(intent: MoveIntent, pos: [number, number], yawRad: n
   return [(wx / l) * speed, (wz / l) * speed]
 }
 
-/** True when the ground ahead is a hop-able step: 0.2 < rise <= HOP.maxStep. */
+/** True when the ground ahead is a hop-able step: 0.5 < rise <= HOP.maxStep (autostep handles curbs up to 0.5). */
 export function shouldHop(groundAhead: number | null, footY: number, moving: boolean): boolean {
   if (!moving || groundAhead === null) return false
   const rise = groundAhead - footY
-  return rise > 0.2 && rise <= HOP.maxStep
+  return rise > 0.5 && rise <= HOP.maxStep
 }
 
 export type WalkTo = { target: [number, number]; startedAt: number; lastProgressAt: number; bestDist: number }

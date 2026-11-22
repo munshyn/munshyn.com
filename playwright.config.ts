@@ -8,6 +8,7 @@ export default defineConfig({
     port: 3000,
     reuseExistingServer: true,
     timeout: 180_000,
+    env: { NEXT_PUBLIC_E2E: '1' }, // enables the dev-only ?spawn= hook in the production build
   },
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
