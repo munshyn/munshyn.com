@@ -1,0 +1,57 @@
+import { render, screen } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+import { Hero } from '@/components/landing/Hero';
+import { SiteNav } from '@/components/landing/SiteNav';
+import { content } from '@/content';
+
+const fixture = {
+  ...content,
+  contact: { ...content.contact, email: 'a@b.co', linkedin: 'https://linkedin.com/in/x' },
+};
+
+describe('Hero', () => {
+  it('shows the greeting then the name as h1', () => {
+    render(<Hero content={fixture} />);
+    const h1 = screen.getByRole('heading', { level: 1 });
+    expect(h1.textContent).toBe('Husny Musharraf');
+    expect(h1.previousElementSibling?.textContent).toBe("Hi, I'm");
+  });
+  it('shows the pitch', () => {
+    render(<Hero content={fixture} />);
+    expect(screen.getByText(fixture.profile.pitch)).toBeTruthy();
+  });
+  it('renders the block art with a label', () => {
+    render(<Hero content={fixture} />);
+    expect(screen.getByRole('img', { name: /HUSNY built from blocks/ })).toBeTruthy();
+  });
+  it('links to the résumé', () => {
+    render(<Hero content={fixture} />);
+    expect(screen.getByRole('link', { name: 'Read the résumé' }).getAttribute('href')).toBe('/resume');
+  });
+  it('has an email contact link', () => {
+    render(<Hero content={fixture} />);
+    expect(screen.getByRole('link', { name: 'Email me' })).toBeTruthy();
+  });
+  it('no Play button when features.play is false', () => {
+    render(<Hero content={{ ...fixture, features: { play: false } }} />);
+    expect(screen.queryByRole('link', { name: /play as my cat/i })).toBeNull();
+    expect(screen.queryByRole('button', { name: /play as my cat/i })).toBeNull();
+  });
+  it('shows Play button when features.play is true', () => {
+    render(<Hero content={{ ...fixture, features: { play: true } }} />);
+    expect(screen.getByRole('link', { name: /play as my cat/i }).getAttribute('href')).toBe('/play');
+  });
+});
+
+describe('SiteNav', () => {
+  it('hides Photos when media is empty', () => {
+    render(<SiteNav content={{ ...fixture, media: [] }} />);
+    expect(screen.queryByRole('link', { name: 'Photos' })).toBeNull();
+    expect(screen.getByRole('link', { name: 'Contact' }).getAttribute('href')).toBe('/resume#contact');
+  });
+  it('shows Photos when media exists', () => {
+    const media = [{ kind: 'photo' as const, src: '/a.jpg', width: 1, height: 1 }];
+    render(<SiteNav content={{ ...fixture, media }} />);
+    expect(screen.getByRole('link', { name: 'Photos' }).getAttribute('href')).toBe('/resume#photos');
+  });
+});
