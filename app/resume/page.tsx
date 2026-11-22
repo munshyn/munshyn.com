@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { content } from '@/content';
+import { pageMetadata } from '@/lib/seo';
 import { ResumeHero } from '@/components/resume/ResumeHero';
 import { QuestLog } from '@/components/resume/QuestLog';
 import { Inventory } from '@/components/resume/Inventory';
@@ -11,13 +12,11 @@ import { Cats } from '@/components/resume/Cats';
 import { ContactBlock } from '@/components/resume/ContactBlock';
 import { Footer } from '@/components/resume/Footer';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'Résumé',
+  path: '/resume',
   description: content.profile.pitch,
-  alternates: { canonical: '/resume' },
-  openGraph: { title: 'Résumé, Husny Musharraf', url: '/resume' },
-  twitter: { title: 'Résumé, Husny Musharraf' },
-};
+});
 
 export default function ResumePage() {
   return (

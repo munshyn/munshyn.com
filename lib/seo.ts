@@ -1,0 +1,31 @@
+import type { Metadata } from 'next'
+
+export const SITE_NAME = 'Husny Musharraf'
+export const SITE_TITLE = 'Husny Musharraf, software engineer'
+
+// The file-based app/opengraph-image is dropped when a page sets its own openGraph, so point at it.
+const OG_IMAGE = '/opengraph-image'
+
+/**
+ * Complete per-page metadata. Next shallow-merges metadata, so an openGraph or
+ * twitter object in a page replaces the layout's wholesale: always emit it all.
+ * `title` omitted means the site title (landing).
+ */
+export function pageMetadata({
+  title,
+  path,
+  description,
+}: {
+  title?: string
+  path: string
+  description: string
+}): Metadata {
+  const full = title ? `${title}, ${SITE_NAME}` : SITE_TITLE
+  return {
+    ...(title ? { title } : {}),
+    description,
+    alternates: { canonical: path },
+    openGraph: { title: full, description, url: path, siteName: SITE_NAME, type: 'website', images: [OG_IMAGE] },
+    twitter: { card: 'summary_large_image', title: full, description, images: [OG_IMAGE] },
+  }
+}
