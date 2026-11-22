@@ -1,36 +1,107 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Block Town
 
-## Getting Started
+Husny's portfolio site, built as a small block-style pixel town. Phase 1 is the landing page (`/`) and a plain resume view (`/resume`). Phase 2, the 3D town at `/play`, comes next.
 
-First, run the development server:
+Stack: Next.js 16 (App Router), React 19, Tailwind 4, TypeScript. Both pages are server-rendered with no client components except the optional analytics script.
+
+This Next.js version has breaking changes from older releases. Check `node_modules/next/dist/docs/` before using an API you are unsure about.
+
+## Run it
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev        # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+| Script | What it does |
+| --- | --- |
+| `npm run dev` | Dev server (Turbopack) |
+| `npm run build` | Production build. Runs the release guard first (`prebuild`) |
+| `npm start` | Serve the production build |
+| `npm test` | Unit tests (Vitest) |
+| `npm run test:e2e` | End-to-end, accessibility and responsive checks (Playwright) |
+| `npm run typecheck` | `tsc --noEmit` |
+| `npm run lint` | ESLint |
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Playwright needs a browser once: `npx playwright install chromium`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Edit the content
 
-## Learn More
+All copy lives in typed files under `content/`. Edit them, not the components.
 
-To learn more about Next.js, take a look at the following resources:
+- `profile.ts`: name, headline, pitch, intro paragraph
+- `experience.ts`, `projects.ts`, `ai.ts`, `skills.ts`, `education.ts`, `achievements.ts`, `media.ts`, `cats.ts`, `features.ts`
+- `contact.ts`: email, GitHub, résumé PDF link
+- `types.ts` defines the shapes. `validate.ts` checks them.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Optional sections (GitHub link, résumé PDF, media, AI) disappear when empty, so there are no dead links or empty headings.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Privacy: the phone number and street address are never rendered. Location is "Johor Bahru, Malaysia". The email is HTML-entity-encoded, so the raw address is not in the page source.
 
-## Deploy on Vercel
+## Environment variables
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Copy `.env.example` to `.env.local` for local work. In production, set them in Vercel.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Name | Required | Purpose |
+| --- | --- | --- |
+| `NEXT_PUBLIC_SITE_URL` | Yes, for production | Full https origin, no trailing slash. Used for canonicals, Open Graph, sitemap, robots. Falls back to `http://localhost:3000` when unset |
+| `NEXT_PUBLIC_UMAMI_WEBSITE_ID` | No | Umami Cloud website id. When empty, no analytics script is added |
+
+Never commit real ids or secrets. `.env*` is ignored by version control except `.env.example`.
+
+## Release guard
+
+Any `TODO` string in `content/` fails the build when `VERCEL_ENV=production` or `RELEASE=1`. In those modes `NEXT_PUBLIC_SITE_URL` must also be set and start with `https://`. The check is `tests/unit/content/release.test.ts` and runs as `prebuild`, so a production deploy only succeeds once it passes. Outside release mode, TODOs are allowed so you can work on the site.
+
+Check it any time:
+
+```bash
+RELEASE=1 NEXT_PUBLIC_SITE_URL=https://example.com npx vitest run tests/unit/content/release.test.ts
+```
+
+## Assets and licensing
+
+- Display font Jersey 10 is OFL-licensed and committed in `assets/fonts/` with its license (`OFL.txt`).
+- Body font Pixelify Sans is loaded through `next/font/google`.
+- All other art is original or CC0. Do not add Minecraft or Stray logos, fonts, textures or creatures, and nothing with a non-CC0 license.
+
+## Design docs
+
+Under `docs/superpowers/`:
+
+- `specs/2026-11-22-cat-city-portfolio-design.md`: design spec
+- `plans/2026-11-22-phase-1-landing-resume.md`: Phase 1 plan
+- `mockups/block-town.html`: the current visual mockup (`neon-cat-city-superseded.html` is the old direction)
+
+## Before launch
+
+Owner steps. None of these are automated.
+
+1. Create the GitHub repo and push this branch.
+2. Import the repo into Vercel.
+3. Set `NEXT_PUBLIC_SITE_URL` in Vercel to the production https URL.
+4. Create an Umami Cloud site and set `NEXT_PUBLIC_UMAMI_WEBSITE_ID` in Vercel.
+5. Replace the placeholders the release guard reports (current output below):
+   - `projects[1].links.live` (`content/projects.ts`): URL of the Vue app
+   - `projects[2].links.repo` (`content/projects.ts`): URL of this repo
+   - `contact.github` (`content/contact.ts`): GitHub profile URL
+   - `contact.resumeUrl` (`content/contact.ts`): web-safe résumé PDF without phone number or address (put it in `public/` and link to it)
+6. Confirm skill years in `content/skills.ts` (`TODO confirm years`). Years beyond the core four are estimates.
+7. Confirm the headline ("I build payment systems that don't drop a cent.") and the pitch line in `content/profile.ts`. They are proposed copy.
+8. Confirm the intro paragraph in `content/profile.ts`. It is a first-person paraphrase.
+9. Run the release check and make sure it passes.
+
+Release check output today:
+
+```
+$ RELEASE=1 npx vitest run tests/unit/content/release.test.ts
+ FAIL  content has no release errors
+  projects[1].links.live: contains TODO
+  projects[2].links.repo: contains TODO
+  contact.github: contains TODO
+  contact.resumeUrl: contains TODO
+ FAIL  NEXT_PUBLIC_SITE_URL is set to an https URL
+  Set NEXT_PUBLIC_SITE_URL to the production https URL (for example https://example.com); otherwise canonicals fall back to localhost.
+```
+
+Note: the `TODO confirm years` comment in `content/skills.ts` is a code comment, so the guard does not catch it. Check it by hand.
