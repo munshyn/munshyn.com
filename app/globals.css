@@ -123,6 +123,9 @@ body {
     0 0 0 var(--px) var(--color-lantern);
 }
 
+.btn:hover {
+  transform: translateY(-2px);
+}
 .btn:active {
   transform: translateY(2px);
 }
@@ -208,21 +211,18 @@ body {
   background: linear-gradient(180deg, var(--color-sky-top) 0%, #6e5aa8 75%, var(--color-sky-bottom) 100%);
 }
 
-.sky::before {
-  content: '';
+.sky-star {
   position: absolute;
-  inset: 0;
+  width: 4px;
+  height: 4px;
+  background: #fff8;
   pointer-events: none;
-  background-image:
-    linear-gradient(90deg, #fff8 4px, transparent 4px),
-    linear-gradient(90deg, #fff6 4px, transparent 4px),
-    linear-gradient(90deg, #fff5 4px, transparent 4px);
-  background-size: 4px 4px;
-  background-repeat: no-repeat;
-  background-position:
-    12% 9%,
-    47% 14%,
-    83% 6%;
+}
+.sky-star:nth-child(2) {
+  background: #fff6;
+}
+.sky-star:nth-child(3) {
+  background: #fff5;
 }
 
 .sky-cloud {
@@ -363,6 +363,166 @@ main:focus {
   .landing-sky .sky-cloud {
     display: none;
   }
+}
+
+/* Motion: transform and opacity only, so layout never shifts. The global reduce rule above stops all of it. */
+@keyframes vox-drop {
+  from {
+    transform: translateY(-24px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+@keyframes vox-hop {
+  0% {
+    transform: translateY(-16px);
+    opacity: 0;
+  }
+  40% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  62% {
+    transform: translateY(-5px);
+  }
+  80% {
+    transform: translateY(0);
+  }
+  90% {
+    transform: translateY(-1.5px);
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+@keyframes vox-blink {
+  0%,
+  96.8%,
+  100% {
+    opacity: 1;
+  }
+  97.2%,
+  99% {
+    opacity: 1;
+    fill: #868a8e;
+    stroke: #868a8e;
+  }
+}
+@keyframes vox-sway {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: 1px 0;
+  }
+}
+@keyframes vox-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.75;
+  }
+}
+@keyframes sky-drift {
+  0% {
+    transform: translateX(-8vw);
+    opacity: 0;
+  }
+  8%,
+  92% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translateX(8vw);
+    opacity: 0;
+  }
+}
+@keyframes sky-twinkle {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.3;
+  }
+}
+@keyframes rise-in {
+  from {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.vox-drop,
+.vox-cat,
+.vox-blink,
+.vox-tail,
+.vox-lantern {
+  transform-box: fill-box;
+}
+.vox-drop {
+  animation: vox-drop 420ms cubic-bezier(0.3, 1.4, 0.5, 1) var(--d, 0ms) both;
+}
+/* The cat waits for the last letter (about 1.4s), then hops in once. */
+.vox-cat {
+  animation: vox-hop 700ms ease-out 1.4s both;
+}
+/* Blink and sway sit on elements that also hop: they animate different properties (opacity after the hop ends, translate), so they compose. */
+.vox-cat.vox-blink {
+  animation:
+    vox-hop 700ms ease-out 1.4s both,
+    vox-blink 5s linear 3s infinite;
+}
+.vox-cat.vox-tail {
+  animation:
+    vox-hop 700ms ease-out 1.4s both,
+    vox-sway 1.2s steps(2, jump-none) 2.4s infinite alternate;
+}
+.vox-lantern {
+  animation: vox-pulse 3s ease-in-out infinite;
+}
+.sky-star {
+  animation: sky-twinkle 4s ease-in-out infinite;
+}
+.sky-star:nth-child(2) {
+  animation-delay: -1.3s;
+  animation-duration: 5s;
+}
+.sky-star:nth-child(3) {
+  animation-delay: -2.6s;
+  animation-duration: 3.5s;
+}
+.sky-cloud {
+  animation: sky-drift 70s linear -20s infinite;
+}
+.sky-cloud:nth-of-type(5) {
+  animation-duration: 90s;
+  animation-delay: -55s;
+}
+.landing-hello,
+.landing-name,
+.landing-pitch,
+.landing-ctas {
+  animation: rise-in 320ms ease-out both;
+}
+.landing-name {
+  animation-delay: 80ms;
+}
+.landing-pitch {
+  animation-delay: 160ms;
+}
+.landing-ctas {
+  animation-delay: 240ms;
 }
 
 /* Résumé view (ported from mockup .qv/.qhero/.qh/.questlog/.qrole/.inv/.builds/.build/.tag/.adv/.contact) */

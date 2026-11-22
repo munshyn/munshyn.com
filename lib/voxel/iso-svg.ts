@@ -41,6 +41,20 @@ function hash(str: string): string {
 const escapeAttr = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
+/** Optional CSS hooks for animation. Throws on a class outside [a-z0-9- ]. */
+function motionAttrs(v: Voxel): string {
+  let s = '';
+  if (v.cls !== undefined) {
+    if (!/^[a-z0-9][a-z0-9 -]*$/.test(v.cls)) throw new Error(`Invalid voxel class: ${v.cls}`);
+    s += ` class="${v.cls}"`;
+  }
+  if (v.delay !== undefined) {
+    if (!Number.isFinite(v.delay) || v.delay < 0) throw new Error(`Invalid voxel delay: ${v.delay}`);
+    s += ` style="--d:${Math.round(v.delay)}ms"`;
+  }
+  return s;
+}
+
 const CORNERS = [
   [0, 0, 0],
   [1, 0, 0],
@@ -81,22 +95,23 @@ export function renderIsoSvg(voxels: Voxel[], opts: IsoOptions = {}): string {
   const sorted = [...voxels].sort((a, b) => a.x + a.y + a.z - (b.x + b.y + b.z) || a.z - b.z);
   let out = '';
   let hasGlow = false;
-  const poly = (pts: [number, number][], fill: string, glow?: boolean) => {
+  const poly = (pts: [number, number][], fill: string, glow?: boolean, extra = '') => {
     if (glow) hasGlow = true;
-    out += `<polygon points="${pts.map((p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ')}" fill="${fill}" stroke="${fill}" stroke-width=".6"${glow ? ` filter="url(#${id})"` : ''}/>`;
+    out += `<polygon points="${pts.map((p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ')}" fill="${fill}" stroke="${fill}" stroke-width=".6"${extra}${glow ? ` filter="url(#${id})"` : ''}/>`;
   };
 
   for (const v of sorted) {
     const n = v.flat ? 1 : 1 + (r() - 0.5) * noise * 2;
     const { x, y, z } = v;
     const d = v.s ?? 1;
+    const extra = motionAttrs(v);
     const f = v.front ? [0.62, 1.18, 0.42] : [1.12, 0.86, 0.66];
     if (!set.has(key(x, y, z + d)))
-      poly([P(x, y, z + d), P(x + d, y, z + d), P(x + d, y + d, z + d), P(x, y + d, z + d)], shade(v.c, f[0] * n), v.glow);
+      poly([P(x, y, z + d), P(x + d, y, z + d), P(x + d, y + d, z + d), P(x, y + d, z + d)], shade(v.c, f[0] * n), v.glow, extra);
     if (!set.has(key(x, y + d, z)))
-      poly([P(x, y + d, z), P(x + d, y + d, z), P(x + d, y + d, z + d), P(x, y + d, z + d)], shade(v.c, f[1] * n), v.glow);
+      poly([P(x, y + d, z), P(x + d, y + d, z), P(x + d, y + d, z + d), P(x, y + d, z + d)], shade(v.c, f[1] * n), v.glow, extra);
     if (!set.has(key(x + d, y, z)))
-      poly([P(x + d, y, z), P(x + d, y + d, z), P(x + d, y + d, z + d), P(x + d, y, z + d)], shade(v.c, f[2] * n), v.glow);
+      poly([P(x + d, y, z), P(x + d, y + d, z), P(x + d, y + d, z + d), P(x + d, y, z + d)], shade(v.c, f[2] * n), v.glow, extra);
   }
 
   const w = maxX - minX + pad * 2;

@@ -10,6 +10,10 @@ export type Voxel = {
   front?: boolean;
   /** no colour noise */
   flat?: boolean;
+  /** CSS class(es) emitted on this voxel's polygons; [a-z0-9- ] only */
+  cls?: string;
+  /** animation delay in ms, emitted as --d */
+  delay?: number;
 };
 
 export type Origin = { x: number; y: number; z: number };

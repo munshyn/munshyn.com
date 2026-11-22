@@ -1,6 +1,9 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 
+// Contrast is measured at the resting state: skip the entrance animation (it is covered in landing.spec.ts).
+test.use({ reducedMotion: 'reduce' })
+
 for (const vp of [
   { width: 1280, height: 800 },
   { width: 375, height: 812 },

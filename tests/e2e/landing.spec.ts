@@ -59,3 +59,30 @@ test('keyboard focus shows an outline in forced-colors mode', async ({ page }) =
   const style = await link.evaluate((el) => getComputedStyle(el).outlineStyle)
   expect(style).not.toBe('none')
 })
+
+test.describe('motion', () => {
+  test('block animations run by default', async ({ page }) => {
+    await page.goto('/')
+    const name = (sel: string) => page.locator(sel).first().evaluate((el) => getComputedStyle(el).animationName)
+    expect(await name('.vox-drop')).not.toBe('none')
+    expect(await name('.vox-cat')).not.toBe('none')
+  })
+
+  test.describe('reduced motion', () => {
+    test.use({ reducedMotion: 'reduce' })
+    test('block animations are off', async ({ page }) => {
+      await page.goto('/')
+      const name = (sel: string) => page.locator(sel).first().evaluate((el) => getComputedStyle(el).animationName)
+      expect(await name('.vox-drop')).toBe('none')
+      expect(await name('.vox-cat')).toBe('none')
+      expect(await name('.landing-name')).toBe('none')
+    })
+  })
+
+  test('no horizontal scroll at 360px', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 })
+    await page.goto('/')
+    const over = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)
+    expect(over).toBe(false)
+  })
+})

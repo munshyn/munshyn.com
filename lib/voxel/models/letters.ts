@@ -9,7 +9,13 @@ const FONT: Record<string, string[]> = {
 };
 
 /** Pixel block letters along +x, glyph face towards +y. Throws on a glyph with no bitmap. */
-export function wordModel(text: 'HUSNY' | (string & {}), origin: Origin, colors: string[]): Voxel[] {
+export function wordModel(
+  text: 'HUSNY' | (string & {}),
+  origin: Origin,
+  colors: string[],
+  /** optional animation tagging per voxel, given the letter index and the row counted bottom-up (0 = bottom) */
+  motion?: (letter: number, rowFromBottom: number) => Pick<Voxel, 'cls' | 'delay'>,
+): Voxel[] {
   const arr: Voxel[] = [];
   let x = origin.x;
   [...text].forEach((ch, i) => {
@@ -17,7 +23,7 @@ export function wordModel(text: 'HUSNY' | (string & {}), origin: Origin, colors:
     if (!g) throw new Error(`Unsupported glyph: ${ch}`);
     g.forEach((row, ri) =>
       [...row].forEach((b, ci) => {
-        if (b === '1') add(arr, x + ci, origin.y, origin.z + (4 - ri), colors[i % colors.length], { front: true, flat: true });
+        if (b === '1') add(arr, x + ci, origin.y, origin.z + (4 - ri), colors[i % colors.length], { front: true, flat: true, ...motion?.(i, 4 - ri) });
       }),
     );
     x += g[0].length + 2;

@@ -53,6 +53,20 @@ describe('renderIsoSvg', () => {
     expect(y2).toBeGreaterThan(t2);
     expect(y2).toBeGreaterThan(x2);
   });
+  it('emits class and --d only when set, leaving other output unchanged', () => {
+    const plain: Voxel[] = [{ x: 0, y: 0, z: 0, c: '#808080' }];
+    const tagged: Voxel[] = [{ x: 0, y: 0, z: 0, c: '#808080', cls: 'vox-drop', delay: 120 }];
+    const a = renderIsoSvg(plain);
+    const b = renderIsoSvg(tagged);
+    expect(a).not.toContain('class=');
+    expect(a).not.toContain('--d');
+    expect(count(b, /<polygon[^>]* class="vox-drop" style="--d:120ms"/g)).toBe(3);
+    // stripping the added attributes gives the same polygons (ids aside)
+    expect(b.replace(/ class="vox-drop" style="--d:120ms"/g, '').replace(/glow-\w+/g, '')).toBe(a.replace(/glow-\w+/g, ''));
+  });
+  it('rejects unsafe classes', () => {
+    expect(() => renderIsoSvg([{ x: 0, y: 0, z: 0, c: '#808080', cls: 'a" onload="x' }])).toThrow();
+  });
   it('supports half-size voxels', () => {
     const w = (s?: number) => vb(renderIsoSvg([{ x: 0, y: 0, z: 0, c: '#808080', s }], { pad: 0 }))[2];
     expect(w(0.5)).toBe(w(1) / 2);
