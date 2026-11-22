@@ -124,6 +124,119 @@ body {
   transform: translateY(2px);
 }
 
+/* Keycap (ported from mockup .key) */
+.keycap {
+  font-family: var(--font-display);
+  font-size: 20px;
+  line-height: 1;
+  display: inline-block;
+  padding: 3px 7px 5px;
+  margin: 0 4px;
+  background: var(--color-cream);
+  color: var(--color-ink);
+  box-shadow:
+    inset -3px -3px 0 #bfb49a,
+    0 0 0 3px var(--color-ink);
+}
+
+/* Item slot (ported from mockup .item) */
+.item-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.item-slot {
+  width: 52px;
+  height: 52px;
+  flex: none;
+  position: relative;
+  display: grid;
+  place-items: center;
+  background: #20182e;
+  box-shadow:
+    inset 3px 3px 0 var(--color-plum-lo),
+    inset -3px -3px 0 #3a2d50;
+}
+
+.item-slot[data-core='true'] {
+  box-shadow:
+    0 0 0 4px var(--color-lantern),
+    inset 3px 3px 0 var(--color-plum-lo);
+}
+
+.item-block {
+  width: 28px;
+  height: 28px;
+  box-shadow:
+    inset 4px 4px 0 rgb(255 255 255 / 0.35),
+    inset -4px -4px 0 rgb(0 0 0 / 0.3);
+}
+
+.item-count {
+  position: absolute;
+  right: 3px;
+  bottom: 0;
+  font-family: var(--font-display);
+  font-size: 20px;
+  line-height: 1;
+  color: var(--color-cream);
+  text-shadow: 2px 2px 0 var(--color-ink);
+}
+
+.item-label {
+  font-size: 15px;
+  color: var(--color-dim);
+  line-height: 1.35;
+}
+
+/* Dusk sky with pixel stars and clouds (ported from mockup .sky/.cloud) */
+.sky {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(
+    180deg,
+    var(--color-sky-top) 0%,
+    #9a72b5 40%,
+    var(--color-sky-bottom) 78%,
+    #f7c99a 100%
+  );
+}
+
+.sky::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(90deg, #fff8 4px, transparent 4px),
+    linear-gradient(90deg, #fff6 4px, transparent 4px),
+    linear-gradient(90deg, #fff5 4px, transparent 4px);
+  background-size: 4px 4px;
+  background-repeat: no-repeat;
+  background-position:
+    12% 9%,
+    47% 14%,
+    83% 6%;
+}
+
+.sky-cloud {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  background: #fce3d2;
+  opacity: 0.85;
+  pointer-events: none;
+  box-shadow:
+    16px -12px 0 0 #fce3d2,
+    40px -12px 0 0 #fce3d2,
+    56px 0 0 0 #fce3d2;
+}
+
+.sky-content {
+  position: relative;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
