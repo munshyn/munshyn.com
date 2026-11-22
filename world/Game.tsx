@@ -1,21 +1,19 @@
 'use client'
 
-import { Suspense, useState } from 'react'
-import { Canvas, useThree } from '@react-three/fiber'
+import { Suspense, useRef, useState } from 'react'
+import { Canvas } from '@react-three/fiber'
 import { Physics } from '@react-three/rapier'
+import { TOWN } from './logic/layout'
+import Cat from './scene/Cat'
 import Sky from './scene/Sky'
+import { TempFollow, useTempKeyboard } from './scene/TempHarness'
 import Town from './scene/Town'
-
-// Static camera framing the plaza; the follow camera replaces it in a later task.
-function StaticCamera() {
-  const camera = useThree((s) => s.camera)
-  camera.position.set(24, 30, 52)
-  camera.lookAt(24, 0, 20)
-  return null
-}
 
 export default function Game({ onReady }: { onReady?: () => void }) {
   const [lanterns, setLanterns] = useState<[number, number, number][]>([])
+  // TEMP (Task 5): keyboard + follow camera; Task 6 replaces with store intent and the camera rig.
+  const { intentRef, controlsRef } = useTempKeyboard()
+  const posRef = useRef<[number, number, number]>([...TOWN.spawn.rooftop])
   return (
     <Canvas
       dpr={[1, 2]}
@@ -23,11 +21,12 @@ export default function Game({ onReady }: { onReady?: () => void }) {
       style={{ position: 'absolute', inset: 0 }}
       onCreated={() => onReady?.()}
     >
-      <StaticCamera />
+      <TempFollow posRef={posRef} />
       <Sky lanterns={lanterns.slice(0, 8)} high />
       <Suspense fallback={null}>
         <Physics gravity={[0, -24, 0]}>
           <Town onLanterns={setLanterns} />
+          <Cat intentRef={intentRef} controlsRef={controlsRef} posRef={posRef} />
         </Physics>
       </Suspense>
     </Canvas>

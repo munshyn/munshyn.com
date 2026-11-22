@@ -17,3 +17,22 @@ test('webgl unavailable shows fallback', async ({ page }) => {
   await expect(page.locator('[data-state="no-webgl"]')).toBeVisible()
   await expect(page.getByRole('link', { name: 'Read the résumé' })).toHaveAttribute('href', '/resume')
 })
+
+test('cat moves while W is held and exposes data-cat', async ({ page }) => {
+  await page.goto('/play')
+  const root = page.locator('#game-root[data-state="ready"]')
+  await expect(root).toBeVisible({ timeout: 15_000 })
+  await expect(root).toHaveAttribute('data-cat', /^-?\d+(\.\d)?,-?\d+(\.\d)?,-?\d+(\.\d)?$/, { timeout: 10_000 })
+  // let the cat settle onto the rooftop before measuring
+  await page.waitForTimeout(800)
+  const start = await root.getAttribute('data-cat')
+  await page.keyboard.down('KeyW')
+  await page.waitForTimeout(1200)
+  await page.screenshot({ path: 'test-results/cat-walk.png' })
+  await page.keyboard.up('KeyW')
+  const end = await root.getAttribute('data-cat')
+  expect(end).not.toBe(start)
+  const [x0, , z0] = start!.split(',').map(Number)
+  const [x1, , z1] = end!.split(',').map(Number)
+  expect(Math.hypot(x1 - x0, z1 - z0)).toBeGreaterThan(1.5)
+})
