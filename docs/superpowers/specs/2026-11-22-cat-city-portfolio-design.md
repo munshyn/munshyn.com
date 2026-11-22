@@ -140,21 +140,24 @@ One continuous small map (no level loads). Each district owns one topic and has 
 
 ### 6.3 Camera and controls
 
-**Camera:** an **angled top-down follow camera** (orthographic or narrow-FOV perspective, ~35–45° down, fixed yaw). It follows the cat with gentle easing. **Blocks between the camera and the cat fade out** (cutaway) so the cat is never hidden. Movement is relative to the screen: W is up-screen. Optional: rotate the view in 90° steps (Q / mouse-wheel click; two-finger twist on mobile). That's the builder's call; it's not required for v1.
+**Camera:** an **angled top-down follow camera** (orthographic or narrow-FOV perspective, ~35–45° down, fixed yaw). It follows the cat with gentle easing. **Blocks between the camera and the cat fade out** (cutaway) so the cat is never hidden. Movement is relative to the screen: W is up-screen. No camera rotation in v1 (the fixed yaw keeps mobile one-thumb control simple).
 
-| Action | Desktop | Mobile |
+**Mobile is one-thumb only (owner decision, 2026-11-23).** Nothing ever needs two fingers at once: there is no separate jump button to hold while steering and no camera gesture. One finger does everything:
+
+| Action | Desktop | Mobile (one thumb) |
 |---|---|---|
-| Move | WASD / arrow keys | Square stick, bottom-left (appears where the thumb lands) |
-| Sprint | Shift (hold) | Stick pushed to the edge |
-| Jump | Space | **Jump** block button |
-| Read sign | E / Enter | **Read sign** button (appears in range) |
-| Meow | M | **Meow** button |
-| Close panel | Esc | ✕ / tap outside |
+| Move | WASD / arrow keys | **Drag anywhere** on the world: a floating square stick appears where the thumb lands and the cat walks that way; lift to stop. **Or tap** a spot on the ground: the cat walks there in a straight line (stops at obstacles) |
+| Sprint | Shift (hold) | Drag past the stick's edge |
+| Jump | Space (optional) | **Automatic**: walking into a 1-block step or a marked jump ledge makes the cat hop up |
+| Read sign | E / Enter | Tap the floating **Read** prompt (or the sign itself) |
+| Meow | M | Tap the cat |
+| Close panel | Esc | ✕ / tap outside / swipe the sheet down |
 | Résumé view | R | HUD button |
 | Fast travel | Click a visited hotbar slot | Tap a visited hotbar slot |
 
-- Jumping: one clean jump height; every intended climb is a 1-block step or a single jump. Falling off the map respawns at the nearest district.
-- First visit: a dismissible **controls card** (keycaps or touch buttons, by device).
+- **Auto-hop** applies on desktop too, so every intended climb works without Space; Space is a convenience. Every intended climb is a 1-block step or a single hop. Falling off the map respawns at the nearest district.
+- Touch gestures: a touch that moves < 10px and lasts < 250ms is a **tap**; anything else is a **drag**. Taps on HUD elements never move the cat.
+- First visit: a dismissible **controls card** (keycaps on desktop; "Drag to walk · tap to go there · tap signs to read" on touch).
 
 ### 6.4 HUD (see mockup screen 2)
 
@@ -171,7 +174,7 @@ One continuous small map (no level loads). Each district owns one topic and has 
 └──────────────────────────────────────────────────────────────┘
 ```
 
-- Mobile: the nameplate shrinks to a **"3 / 8"** chip; the hotbar becomes a tap-to-open grid; panels become **bottom sheets** (mockup screen 3).
+- Mobile: the nameplate shrinks to a **"3 / 8"** chip; the hotbar becomes a tap-to-open grid; panels become **bottom sheets**. There are **no on-screen action buttons** (no Jump/Meow/Read block buttons as in mockup screen 3): the floating stick, tap-to-walk, the floating Read prompt and tapping the cat replace them, so the whole game is playable with one thumb.
 - ⚙ Settings: sound, music volume, graphics quality (Auto / Low / High), reduced motion, show controls.
 
 ## 7. Art & audio direction (original)
