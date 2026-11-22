@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import type { Contact, Features, Profile } from '@/content/types';
 import { Bevel } from '@/components/ui/Bevel';
 import { Button } from '@/components/ui/Button';
@@ -13,9 +12,10 @@ export function ResumeHero({ profile, contact, features }: Props) {
   return (
     <section id="intro" className="qhero">
       <div>
-        <Link href="/" className="qhero-id">
+        {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+        <a href="/" className="qhero-id">
           {`${profile.name}, software engineer in ${profile.location}`}
-        </Link>
+        </a>
         <h1>{profile.headline}</h1>
         <p>{profile.intro}</p>
         <div className="qhero-ctas">
