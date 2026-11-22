@@ -1,0 +1,61 @@
+'use client'
+
+import dynamic from 'next/dynamic'
+import { useEffect, useState } from 'react'
+
+export function hasWebGL(): boolean {
+  try {
+    const canvas = document.createElement('canvas')
+    return Boolean(canvas.getContext('webgl2') || canvas.getContext('webgl'))
+  } catch {
+    return false
+  }
+}
+
+function Loader() {
+  return (
+    <div className="absolute inset-0 grid place-items-center">
+      <div className="bevel flex w-72 max-w-[85vw] flex-col gap-4 p-6 text-center" role="status">
+        <p className="font-display text-3xl text-cream">Building the town…</p>
+        <div className="h-4 w-full overflow-hidden bg-plum-lo" aria-hidden="true">
+          <div className="h-full w-1/3 animate-pulse bg-lantern motion-reduce:animate-none" />
+        </div>
+      </div>
+    </div>
+  )
+}
+
+const Game = dynamic(() => import('@/world/Game'), { ssr: false, loading: Loader })
+
+type Support = 'checking' | 'yes' | 'no'
+
+export function PlayClient() {
+  const [support, setSupport] = useState<Support>('checking')
+  const [ready, setReady] = useState(false)
+
+  useEffect(() => {
+    // Feature detection needs the browser, so it can only run after mount.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setSupport(hasWebGL() ? 'yes' : 'no')
+  }, [])
+
+  const state = support === 'no' ? 'no-webgl' : ready ? 'ready' : 'loading'
+
+  return (
+    <div id="game-root" data-state={state} className="fixed inset-0 overflow-hidden bg-ink">
+      {support === 'checking' && <Loader />}
+      {support === 'yes' && <Game onReady={() => setReady(true)} />}
+      {support === 'no' && (
+        <div className="absolute inset-0 grid place-items-center p-4">
+          <div className="bevel flex max-w-md flex-col items-center gap-5 p-8 text-center">
+            <p className="font-display text-3xl text-cream">Your browser can&apos;t show the 3D town.</p>
+            <p className="text-dim">The résumé has everything the town does, as plain pages.</p>
+            <a className="btn" href="/resume">
+              Read the résumé
+            </a>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
