@@ -333,6 +333,9 @@ body {
   text-shadow: none;
   padding: 6px 10px;
 }
+main:focus {
+  outline: none;
+}
 @media (max-width: 860px) {
   .landing {
     grid-template-columns: 1fr;
@@ -343,7 +346,7 @@ body {
   .topnav {
     left: 16px;
   }
-  .topnav-links {
+  .topnav-links a:not(:first-child) {
     display: none;
   }
   .landing-sky .sky-cloud {

@@ -21,7 +21,7 @@ export const metadata: Metadata = pageMetadata({
 export default function ResumePage() {
   return (
     <div className="qv">
-      <main id="main" className="qv-inner">
+      <main id="main" tabIndex={-1} className="qv-inner">
         <ResumeHero profile={content.profile} contact={content.contact} features={content.features} />
         <QuestLog roles={content.roles} />
         <Inventory skills={content.skills} />

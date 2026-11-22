@@ -14,7 +14,7 @@ export default function Home() {
   return (
     <SkyBackdrop className="landing-sky">
       <SiteNav content={content} />
-      <main id="main">
+      <main id="main" tabIndex={-1}>
         <Hero content={content} />
       </main>
     </SkyBackdrop>
