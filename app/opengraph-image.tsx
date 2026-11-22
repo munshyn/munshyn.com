@@ -10,7 +10,7 @@ export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'
 
 export default async function Image() {
-  const font = await readFile(join(process.cwd(), 'assets/fonts/Jersey10-Regular.ttf'))
+  const font = await readFile(join(process.cwd(), 'assets/fonts/Jersey15-Regular.ttf'))
   const svg = renderIsoSvg(heroScene())
   const vb = svg.match(/viewBox="([\d.\-\s]+)"/)?.[1].split(/\s+/).map(Number)
   const ratio = vb && vb[2] && vb[3] ? vb[2] / vb[3] : 3
@@ -37,7 +37,7 @@ export default async function Image() {
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
           <div
             style={{
-              fontFamily: 'Jersey 10',
+              fontFamily: 'Jersey 15',
               fontSize: 150,
               lineHeight: 1,
               color: '#F3E9D2',
@@ -46,7 +46,7 @@ export default async function Image() {
           >
             {content.profile.name}
           </div>
-          <div style={{ fontFamily: 'Jersey 10', fontSize: 48, color: '#1B1424', marginTop: 8 }}>
+          <div style={{ fontFamily: 'Jersey 15', fontSize: 48, color: '#1B1424', marginTop: 8 }}>
             {content.profile.role}
           </div>
         </div>
@@ -54,6 +54,6 @@ export default async function Image() {
         <img src={src} width={artW} height={artH} alt="" />
       </div>
     ),
-    { ...size, fonts: [{ name: 'Jersey 10', data: font, style: 'normal', weight: 400 }] },
+    { ...size, fonts: [{ name: 'Jersey 15', data: font, style: 'normal', weight: 400 }] },
   )
 }

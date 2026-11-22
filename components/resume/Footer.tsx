@@ -18,7 +18,7 @@ export function Footer({ projects = allProjects }: { projects?: Project[] }) {
         is public.
       </p>
       <p>Photos and block art by Husny.</p>
-      <p>Fonts: Jersey 10 and Pixelify Sans (SIL Open Font License)</p>
+      <p>Fonts: Jersey 15 and IBM Plex Mono (SIL Open Font License)</p>
     </footer>
   );
 }

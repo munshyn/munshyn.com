@@ -1,19 +1,19 @@
 import type { Metadata } from "next";
-import { Jersey_10, Pixelify_Sans } from "next/font/google";
+import { Jersey_15, IBM_Plex_Mono } from "next/font/google";
 import Script from "next/script";
 import { SITE_URL } from "@/lib/site";
 import { content } from "@/content";
 import "./globals.css";
 
-const jersey = Jersey_10({
-  variable: "--font-jersey",
+const jersey = Jersey_15({
+  variable: "--font-jersey15",
   weight: "400",
   subsets: ["latin"],
 });
 
-const pixelify = Pixelify_Sans({
-  variable: "--font-pixelify",
-  weight: ["400", "500", "700"],
+const plex = IBM_Plex_Mono({
+  variable: "--font-plex",
+  weight: ["400", "500", "600"],
   subsets: ["latin"],
 });
 
@@ -41,7 +41,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${jersey.variable} ${pixelify.variable}`}>
+    <html lang="en" className={`${jersey.variable} ${plex.variable}`}>
       <body>
         <a
           href="#main"

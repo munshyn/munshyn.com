@@ -51,7 +51,7 @@ A personal portfolio website where the visitor plays as **Husny's own cat explor
   - First meaningful paint of landing and Résumé view < 1.5 s on 4G; they **never** wait for 3D.
   - 3D world payload ≤ ~3 MB compressed for first playable (the town is generated in code, so there are few model files).
   - Target 60 fps desktop, ≥ 30 fps on a mid-range phone (e.g. Pixel 6a / iPhone 12).
-- **Accessibility:** the Résumé view is fully keyboard and screen-reader usable. 3D panels are HTML overlays (selectable text, focusable). `prefers-reduced-motion` turns off prompt bobbing, toast slide-ins, camera easing and lantern flicker. If WebGL is unavailable, the Résumé view is shown automatically. Pixel fonts are used at ≥ 14px only, with body text in the more readable Pixelify Sans.
+- **Accessibility:** the Résumé view is fully keyboard and screen-reader usable. 3D panels are HTML overlays (selectable text, focusable). `prefers-reduced-motion` turns off prompt bobbing, toast slide-ins, camera easing and lantern flicker. If WebGL is unavailable, the Résumé view is shown automatically. Pixel fonts are used at ≥ 14px only, with body text in the more readable IBM Plex Mono.
 - **SEO / sharing:** landing and Résumé view are server-rendered HTML with Open Graph image and metadata.
 
 ## 4. Approaches considered
@@ -195,8 +195,8 @@ One continuous small map (no level loads). Each district owns one topic and has 
 
   District ground/sign colours are listed in mockup screen 4 (Market `#E8475F`, Exchange `#3FB8C9`, Builds `#B5523B`, Darkroom `#7A2A2A`, Café `#E0B040`, Lab `#4E8E8E`, Tower `#3C2F63`, Rooftop `#C9A36A`).
 - **Typography:**
-  - **Jersey 10** for display (headings, names, numbers, buttons).
-  - **Pixelify Sans** (400/500/700) for body and UI text.
+  - **Jersey 15** for display (headings, names, numbers, buttons).
+  - **IBM Plex Mono** (400/500/600) for body and UI text.
   
   Both are Google Fonts / OFL. Sentence case everywhere. No all-caps labels.
 - **UI components:** every panel and button is a **bevelled block**: 4px "UI pixel" grid, an inset highlight top-left, an inset shadow bottom-right, a 4px ink outline, and **notched corners** (clip-path). Primary buttons are lantern yellow; secondary are stone grey `#6F6A7E`. Keys show as cream **keycaps**. Item cells (skills, hotbar) are recessed slots, and a **number in the corner = years of use**.

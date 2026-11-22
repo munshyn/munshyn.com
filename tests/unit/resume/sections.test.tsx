@@ -100,7 +100,7 @@ describe('Footer', () => {
     expect(screen.getByText(/Built with Next\.js and React Three Fiber/)).toBeTruthy();
     expect(screen.getByText(/Photos and block art by Husny/)).toBeTruthy();
     expect(
-      screen.getByText('Fonts: Jersey 10 and Pixelify Sans (SIL Open Font License)'),
+      screen.getByText('Fonts: Jersey 15 and IBM Plex Mono (SIL Open Font License)'),
     ).toBeTruthy();
   });
   it('renders no source link while the repo is a TODO', () => {

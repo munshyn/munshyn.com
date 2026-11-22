@@ -74,8 +74,8 @@ RELEASE=1 NEXT_PUBLIC_SITE_URL=https://your-domain.tld npx vitest run tests/unit
 
 ## Assets and licensing
 
-- Display font Jersey 10 is OFL-licensed and committed in `assets/fonts/` with its license (`OFL.txt`).
-- Body font Pixelify Sans is loaded through `next/font/google`.
+- Display font Jersey 15 is OFL-licensed and committed in `assets/fonts/` with its license (`OFL.txt`).
+- Body font IBM Plex Mono is loaded through `next/font/google`.
 - All other art is original or CC0. Do not add Minecraft or Stray logos, fonts, textures or creatures, and nothing with a non-CC0 license.
 
 ## Design docs
