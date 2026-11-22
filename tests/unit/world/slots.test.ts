@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { fillSlots } from '@/world/logic/slots';
-import { TOWN } from '@/world/logic/layout';
+import { fillSlots, LARGE_SLOTS, SMALL_SLOTS } from '@/world/logic/slots';
+import { TOWN, ROOFTOP_DECK } from '@/world/logic/layout';
+import { footprintCells, placedFootprint } from './grid';
 import { content } from '@/content';
 import type { Content, Skill } from '@/content/types';
 
@@ -41,7 +42,39 @@ describe('fillSlots', () => {
     const r = fillSlots(big);
     const n = r.placed.filter((p) => p.kind === 'skill').length;
     expect(n).toBeLessThan(40);
+    expect(n).toBe(LARGE_SLOTS.length + SMALL_SLOTS.length);
     expect(r.warnings).toContain(`market: 40 skills but only ${n} slots`);
+  });
+
+  it('warns about core skills beyond the large slots even when the total overflows', () => {
+    const many = manySkills(40).map((s, i) => ({ ...s, core: i < 6 }));
+    const r = fillSlots({ ...content, skills: many });
+    expect(r.warnings.some((w) => w.includes('6 core skills'))).toBe(true);
+    expect(r.warnings.some((w) => w.includes('40 skills'))).toBe(true);
+  });
+
+  it('derives the intro from the rooftop deck', () => {
+    const intro = placed.find((p) => p.kind === 'intro')!;
+    expect(footprintCells(intro.pos[0], intro.pos[2], { x: 1, z: 1 })[0]).toBeDefined();
+    expect(intro.pos[0]).toBeGreaterThanOrEqual(ROOFTOP_DECK.x0);
+    expect(intro.pos[0]).toBeLessThan(ROOFTOP_DECK.x1);
+    expect(intro.pos[2]).toBeGreaterThanOrEqual(ROOFTOP_DECK.z0);
+    expect(intro.pos[2]).toBeLessThan(ROOFTOP_DECK.z1);
+  });
+
+  it('keeps every footprint inside its district and never overlapping another', () => {
+    const projects = Array.from({ length: 4 }, (_, i) => ({ ...content.projects[0], slug: `p${i}` }));
+    const r = fillSlots({ ...content, skills: manySkills(40), projects });
+    const seen = new Map<string, string>();
+    for (const p of r.placed) {
+      for (const [x, z] of placedFootprint(p)) {
+        const d = TOWN.districts[p.district];
+        expect(x >= d.x0 && x < d.x1 && z >= d.z0 && z < d.z1, `${p.kind} cell ${x},${z} outside ${p.district}`).toBe(true);
+        const k = `${x},${z}`;
+        expect(seen.has(k), `${p.kind} overlaps ${seen.get(k)} at ${k}`).toBe(false);
+        seen.set(k, p.kind);
+      }
+    }
   });
 
   it('has at least 18 market slots and no overlapping footprints', () => {
