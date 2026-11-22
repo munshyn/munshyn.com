@@ -23,6 +23,15 @@ describe('ContactLinks', () => {
     const names = screen.getAllByRole('link').map((l) => l.textContent);
     expect(names).toEqual(['Email me', 'LinkedIn']);
   });
+  it('skips a placeholder email', () => {
+    render(<ContactLinks contact={{ ...base, email: 'TODO x' }} variant="buttons" />);
+    expect(screen.queryByText('Email me')).toBeNull();
+  });
+  it('skips a placeholder linkedin', () => {
+    render(<ContactLinks contact={{ ...base, linkedin: 'TODO x' }} variant="buttons" />);
+    expect(screen.queryByText('LinkedIn')).toBeNull();
+    expect(screen.getByText('Email me')).toBeTruthy();
+  });
   it('sets link attributes and umami events', () => {
     render(<ContactLinks contact={{ ...base, github: 'https://github.com/x', resumeUrl: '/r.pdf' }} variant="list" />);
     const li = screen.getByText('LinkedIn');

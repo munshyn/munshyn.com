@@ -19,7 +19,7 @@ export function EmailLink({ email, children, className = '', variant }: Props): 
     .trim();
   const label = children !== undefined ? escapeText(children) : encoded;
   const html =
-    `<a href="mailto:${encodeEmail(email)}"` +
+    `<a href="mailto:${encoded}"` +
     (classes ? ` class="${escapeAttr(classes)}"` : '') +
     ` data-umami-event="contact-email">${label}</a>`;
   return <span style={{ display: 'contents' }} dangerouslySetInnerHTML={{ __html: html }} />;

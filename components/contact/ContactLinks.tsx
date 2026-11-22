@@ -1,3 +1,4 @@
+import type { AnchorHTMLAttributes } from 'react';
 import type { Contact } from '@/content/types';
 import { Button } from '@/components/ui/Button';
 import { EmailLink } from './EmailLink';
@@ -9,16 +10,24 @@ export function ContactLinks({ contact, variant }: { contact: Contact; variant: 
   const linkClass = asButtons ? '' : 'underline underline-offset-4 hover:text-lantern';
   const items: { key: string; node: React.ReactNode }[] = [];
 
-  items.push({
-    key: 'email',
-    node: (
-      <EmailLink email={contact.email} variant={asButtons ? 'lantern' : undefined} className={linkClass}>
-        Email me
-      </EmailLink>
-    ),
-  });
+  if (real(contact.email)) {
+    items.push({
+      key: 'email',
+      node: (
+        <EmailLink email={contact.email} variant={asButtons ? 'lantern' : undefined} className={linkClass}>
+          Email me
+        </EmailLink>
+      ),
+    });
+  }
 
-  const ext = (key: string, href: string, label: string, event: string, extra: object = {}) => {
+  const ext = (
+    key: string,
+    href: string,
+    label: string,
+    event: string,
+    extra: AnchorHTMLAttributes<HTMLAnchorElement> = {},
+  ) => {
     const props = { 'data-umami-event': event, ...extra };
     items.push({
       key,
