@@ -11,6 +11,8 @@ for (const path of ['/', '/resume']) {
       expect(await attr(`meta[property="${p}"]`, 'content'), p).toBeTruthy()
     }
     expect(await attr('meta[property="og:image"]', 'content')).toMatch(/\/opengraph-image(\?.*)?$/)
+    expect(await attr('meta[property="og:image:width"]', 'content')).toBe('1200')
+    expect(await attr('meta[property="og:image:height"]', 'content')).toBe('630')
     expect(await attr('meta[name="twitter:card"]', 'content')).toBe('summary_large_image')
   })
 }

@@ -27,6 +27,11 @@ describe('primitives', () => {
     expect(screen.getByText('3')).toBeTruthy();
     expect(container.querySelector('[data-core="true"]')).not.toBeNull();
   });
+  it('ItemSlot exposes years to screen readers and hides the corner number', () => {
+    const { container } = render(<ItemSlot color="#fff" label="React" count={3} />);
+    expect(container.querySelector('.item-label')?.textContent).toBe('React, 3 years');
+    expect(container.querySelector('.item-count')?.getAttribute('aria-hidden')).toBe('true');
+  });
   it('ItemSlot without core sets data-core false', () => {
     const { container } = render(<ItemSlot color="#fff" label="Go" />);
     expect(container.querySelector('[data-core="false"]')).not.toBeNull();

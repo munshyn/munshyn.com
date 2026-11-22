@@ -4,7 +4,7 @@ export const SITE_NAME = 'Husny Musharraf'
 export const SITE_TITLE = 'Husny Musharraf, software engineer'
 
 // The file-based app/opengraph-image is dropped when a page sets its own openGraph, so point at it.
-const OG_IMAGE = '/opengraph-image'
+const OG_IMAGES = [{ url: '/opengraph-image', width: 1200, height: 630, alt: SITE_TITLE }]
 
 /**
  * Complete per-page metadata. Next shallow-merges metadata, so an openGraph or
@@ -25,7 +25,7 @@ export function pageMetadata({
     ...(title ? { title } : {}),
     description,
     alternates: { canonical: path },
-    openGraph: { title: full, description, url: path, siteName: SITE_NAME, type: 'website', images: [OG_IMAGE] },
-    twitter: { card: 'summary_large_image', title: full, description, images: [OG_IMAGE] },
+    openGraph: { title: full, description, url: path, siteName: SITE_NAME, type: 'website', images: OG_IMAGES },
+    twitter: { card: 'summary_large_image', title: full, description, images: OG_IMAGES },
   }
 }

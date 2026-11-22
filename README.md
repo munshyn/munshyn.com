@@ -54,6 +54,8 @@ Never commit real ids or secrets. `.env*` is ignored by version control except `
 
 Any `TODO` string in `content/` fails the build when `VERCEL_ENV=production` or `RELEASE=1`. In those modes `NEXT_PUBLIC_SITE_URL` must also be set and start with `https://`, and its host cannot be `example.com`, `localhost` or `127.0.0.1`. The check is `tests/unit/content/release.test.ts` and runs as `prebuild`, so a production deploy only succeeds once it passes. Outside release mode, TODOs are allowed so you can work on the site.
 
+The guard reads real environment variables only (`RELEASE`, `VERCEL_ENV`, `NEXT_PUBLIC_SITE_URL`), not `.env` files. On Vercel the build command must stay `npm run build` so `prebuild` runs; overriding it skips the guard.
+
 Check it any time:
 
 PowerShell:
@@ -111,7 +113,7 @@ $ RELEASE=1 npx vitest run tests/unit/content/release.test.ts
   contact.github: contains TODO
   contact.resumeUrl: contains TODO
  FAIL  NEXT_PUBLIC_SITE_URL is set to a real https URL
-  Set NEXT_PUBLIC_SITE_URL to the production https URL (for example https://your-domain.tld); otherwise canonicals fall back to localhost.
+  Set NEXT_PUBLIC_SITE_URL to your production https URL (for example https://your-domain.tld); otherwise canonicals fall back to localhost.
 ```
 
 Note: the `TODO confirm years` comment in `content/skills.ts` is a code comment, so the guard does not catch it. Check it by hand.

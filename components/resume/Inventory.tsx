@@ -9,9 +9,13 @@ export function Inventory({ skills }: { skills: Skill[] }) {
         Inventory
       </h2>
       <Bevel className="inv">
-        {skills.map((s) => (
-          <ItemSlot key={s.name} color={s.color} label={s.name} count={s.years} core={s.core} />
-        ))}
+        <ul className="inv-list">
+          {skills.map((s) => (
+            <li key={s.name}>
+              <ItemSlot color={s.color} label={s.name} count={s.years} core={s.core} />
+            </li>
+          ))}
+        </ul>
       </Bevel>
       <p className="invnote">Gold frame: the four I reach for first. Number: years of use.</p>
     </section>

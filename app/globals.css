@@ -96,7 +96,10 @@ body {
 /* The clip-path would hide an outline, so focus swaps the ink ring for lantern */
 .bevel:focus-visible,
 .btn:focus-visible {
-  outline: none;
+  /* Transparent outline: invisible normally, repainted by forced-colors mode (which strips box-shadow).
+     Inset so it stays inside the notched clip-path. */
+  outline: 3px solid transparent;
+  outline-offset: -3px;
 }
 
 .bevel:focus-visible {
@@ -184,6 +187,14 @@ body {
   text-shadow: 2px 2px 0 var(--color-ink);
 }
 
+.inv-list {
+  list-style: none;
+  margin: 0;
+}
+.inv-list > li {
+  display: block;
+  min-width: 0;
+}
 .item-label {
   font-size: 15px;
   color: var(--color-dim);
@@ -372,6 +383,18 @@ main:focus {
   gap: 32px;
   align-items: center;
 }
+.qhero .qhero-id {
+  display: inline-block;
+  margin: 0 0 12px;
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.3;
+  color: var(--color-cream);
+  max-width: none;
+}
+.qhero .qhero-id:hover {
+  color: var(--color-lantern);
+}
 .qhero h1 {
   font-family: var(--font-display);
   font-weight: 400;
@@ -457,10 +480,13 @@ main:focus {
   background: var(--color-moss);
 }
 .inv {
+  padding: 16px;
+}
+.inv-list {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
   gap: 12px 8px;
-  padding: 16px;
+  padding: 0;
 }
 .inv .item-row {
   flex-direction: column;
@@ -622,6 +648,13 @@ main:focus {
 .contact p {
   color: var(--color-dim);
   font-size: 15px;
+}
+.resume-footer a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.resume-footer a:hover {
+  color: var(--color-lantern);
 }
 .resume-footer {
   max-width: 1180px;

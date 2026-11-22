@@ -45,6 +45,14 @@ describe('validateContent', () => {
     c.profile.intro = 'call +60 12-345 6789';
     expect(validateContent(c).length).toBeGreaterThan(0);
   });
+  test('ignores URLs and paths when checking for phone numbers', () => {
+    const c = make();
+    c.contact.resumeUrl = '/husny-resume-2026-11-22.pdf';
+    c.profile.intro = 'https://player.vimeo.com/video/123456789012';
+    expect(validateContent(c).filter((e) => e.includes('phone'))).toEqual([]);
+    c.profile.intro = 'call +60 12-345 6789';
+    expect(validateContent(c).some((e) => e.includes('phone'))).toBe(true);
+  });
   test('requires roles sorted newest first', () => {
     const c = make();
     c.roles.reverse();

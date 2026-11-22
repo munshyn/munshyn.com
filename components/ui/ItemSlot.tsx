@@ -5,9 +5,16 @@ export function ItemSlot({ color, label, count, core = false }: Props) {
     <div className="item-row">
       <div className="item-slot" data-core={core ? 'true' : 'false'}>
         <span className="item-block" aria-hidden="true" style={{ background: color }} />
-        {count !== undefined && <span className="item-count">{count}</span>}
+        {count !== undefined && (
+          <span className="item-count" aria-hidden="true">
+            {count}
+          </span>
+        )}
       </div>
-      <span className="item-label">{label}</span>
+      <span className="item-label">
+        {label}
+        {count !== undefined && <span className="sr-only">{`, ${count} ${count === 1 ? 'year' : 'years'}`}</span>}
+      </span>
     </div>
   );
 }

@@ -46,3 +46,16 @@ test('keyboard focus is visible', async ({ page }) => {
   const shadow = await link.evaluate((el) => getComputedStyle(el).boxShadow)
   expect(shadow).toContain('rgb(255, 211, 78)')
 })
+
+test('keyboard focus shows an outline in forced-colors mode', async ({ page }) => {
+  await page.emulateMedia({ forcedColors: 'active' })
+  await page.goto('/')
+  const link = page.getByRole('link', { name: 'Read the résumé' })
+  for (let i = 0; i < 20; i++) {
+    await page.keyboard.press('Tab')
+    if (await link.evaluate((el) => el === document.activeElement)) break
+  }
+  await expect(link).toBeFocused()
+  const style = await link.evaluate((el) => getComputedStyle(el).outlineStyle)
+  expect(style).not.toBe('none')
+})

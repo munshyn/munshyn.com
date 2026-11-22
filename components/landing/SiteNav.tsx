@@ -1,9 +1,10 @@
 import type { Content } from '@/content/types';
+import { SITE_URL, siteLabel } from '@/lib/site';
 
 export function SiteNav({ content }: { content: Content }) {
   return (
     <nav aria-label="Site" className="topnav">
-      <span>husny.dev</span>
+      <span>{siteLabel(SITE_URL, content.profile.shortName)}</span>
       <span className="flex items-center">
         <span className="topnav-links">
           <a href="/resume#builds">Projects</a>

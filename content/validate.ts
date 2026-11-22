@@ -21,7 +21,7 @@ export function validateContent(c: Content): string[] {
   collectStrings(c, '', strings);
   for (const [path, s] of strings) {
     if (s.includes('TODO')) errors.push(`${path}: contains TODO`);
-    if (PHONE.test(s)) errors.push(`${path}: looks like a phone number`);
+    if (!/^(https?:\/\/|\/)/.test(s) && PHONE.test(s)) errors.push(`${path}: looks like a phone number`);
   }
 
   for (const name of CORE_SKILLS) {

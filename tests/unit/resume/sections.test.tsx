@@ -32,6 +32,7 @@ describe('Inventory', () => {
     const { container } = render(<Inventory skills={content.skills} />);
     expect(container.querySelectorAll('.item-slot').length).toBe(content.skills.length);
     expect(container.querySelectorAll('[data-core="true"]').length).toBe(4);
+    expect(container.querySelectorAll('ul > li').length).toBe(content.skills.length);
     expect(screen.getByText('Gold frame: the four I reach for first. Number: years of use.')).toBeTruthy();
   });
 });
@@ -83,6 +84,21 @@ describe('Footer', () => {
     render(<Footer />);
     expect(screen.getByText(/Built with Next\.js and React Three Fiber/)).toBeTruthy();
     expect(screen.getByText(/Photos and block art by Husny/)).toBeTruthy();
+    expect(
+      screen.getByText('Fonts: Jersey 10 and Pixelify Sans (SIL Open Font License)'),
+    ).toBeTruthy();
+  });
+  it('renders no source link while the repo is a TODO', () => {
+    const { container } = render(<Footer />);
+    expect(container.querySelectorAll('a').length).toBe(0);
+    expect(container.textContent).not.toContain('TODO');
+  });
+  it('links Source code when the repo url is real', () => {
+    const projects = content.projects.map((p) =>
+      p.slug === 'this-site' ? { ...p, links: { repo: 'https://github.com/x/y' } } : p,
+    );
+    render(<Footer projects={projects} />);
+    expect(screen.getByRole('link', { name: 'Source code' }).getAttribute('href')).toBe('https://github.com/x/y');
   });
 });
 
@@ -92,6 +108,11 @@ describe('ResumePage', () => {
     for (const h of ['Quest log', 'Inventory', "Things I've built", 'Achievements', 'My cat', 'Hiring? Say hi.']) {
       expect(screen.getByRole('heading', { name: h })).toBeTruthy();
     }
+    const id = screen.getByRole('link', { name: 'Husny Musharraf, software engineer in Johor Bahru, Malaysia' });
+    expect(id.getAttribute('href')).toBe('/');
+    const hero = container.querySelector('#intro') as HTMLElement;
+    expect(within(hero).getByRole('link', { name: 'LinkedIn' }).getAttribute('data-umami-event')).toBe('contact-linkedin');
+    expect(within(hero).getByRole('link', { name: 'Email me' }).getAttribute('data-umami-event')).toBe('contact-email');
     expect(screen.queryByRole('heading', { name: 'AI experiments' })).toBeNull();
     expect(screen.queryByRole('heading', { name: 'Photos and video' })).toBeNull();
     const html = container.innerHTML;

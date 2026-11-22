@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import type { Contact, Features, Profile } from '@/content/types';
 import { Bevel } from '@/components/ui/Bevel';
 import { Button } from '@/components/ui/Button';
@@ -12,6 +13,9 @@ export function ResumeHero({ profile, contact, features }: Props) {
   return (
     <section id="intro" className="qhero">
       <div>
+        <Link href="/" className="qhero-id">
+          {`${profile.name}, software engineer in ${profile.location}`}
+        </Link>
         <h1>{profile.headline}</h1>
         <p>{profile.intro}</p>
         <div className="qhero-ctas">
@@ -21,7 +25,13 @@ export function ResumeHero({ profile, contact, features }: Props) {
             </EmailLink>
           )}
           {isRealUrl(contact.linkedin) && (
-            <Button href={contact.linkedin} variant="stone" target="_blank" rel="noopener noreferrer">
+            <Button
+              href={contact.linkedin}
+              variant="stone"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-umami-event="contact-linkedin"
+            >
               LinkedIn
             </Button>
           )}
