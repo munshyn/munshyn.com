@@ -26,7 +26,7 @@ export function ResumeHero({ profile, contact, features }: Props) {
             </Button>
           )}
           {features.play && (
-            <Button href="/play" variant="stone" data-umami-event="play-open">
+            <Button href="/play" variant="stone" data-umami-event="play-start">
               Play as my cat
             </Button>
           )}

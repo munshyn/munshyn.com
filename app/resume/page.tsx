@@ -14,6 +14,9 @@ import { Footer } from '@/components/resume/Footer';
 export const metadata: Metadata = {
   title: 'Résumé',
   description: content.profile.pitch,
+  alternates: { canonical: '/resume' },
+  openGraph: { title: 'Résumé, Husny Musharraf', url: '/resume' },
+  twitter: { title: 'Résumé, Husny Musharraf' },
 };
 
 export default function ResumePage() {

@@ -15,7 +15,7 @@ export function Hero({ content }: { content: Content }) {
         <p className="landing-pitch">{content.profile.pitch}</p>
         <div className="landing-ctas">
           {content.features.play && (
-            <Button href="/play" variant="lantern" data-umami-event="play-open">
+            <Button href="/play" variant="lantern" data-umami-event="play-start">
               Play as my cat
             </Button>
           )}
