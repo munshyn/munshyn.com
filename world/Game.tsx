@@ -1,23 +1,35 @@
 'use client'
 
-import { Canvas } from '@react-three/fiber'
+import { Suspense, useState } from 'react'
+import { Canvas, useThree } from '@react-three/fiber'
+import { Physics } from '@react-three/rapier'
+import Sky from './scene/Sky'
+import Town from './scene/Town'
 
-// Placeholder scene: later tasks build the town, the cat and the HUD on top.
+// Static camera framing the plaza; the follow camera replaces it in a later task.
+function StaticCamera() {
+  const camera = useThree((s) => s.camera)
+  camera.position.set(24, 30, 52)
+  camera.lookAt(24, 0, 20)
+  return null
+}
+
 export default function Game({ onReady }: { onReady?: () => void }) {
+  const [lanterns, setLanterns] = useState<[number, number, number][]>([])
   return (
     <Canvas
       dpr={[1, 2]}
-      camera={{ position: [0, 12, 12], fov: 45 }}
+      camera={{ fov: 40, near: 0.1, far: 1000 }}
       style={{ position: 'absolute', inset: 0 }}
       onCreated={() => onReady?.()}
     >
-      <color attach="background" args={['#1b1424']} />
-      <ambientLight intensity={0.8} />
-      <directionalLight position={[8, 12, 6]} intensity={1.2} />
-      <mesh rotation={[-Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[40, 40]} />
-        <meshStandardMaterial color="#6e9a3e" />
-      </mesh>
+      <StaticCamera />
+      <Sky lanterns={lanterns.slice(0, 8)} high />
+      <Suspense fallback={null}>
+        <Physics gravity={[0, -24, 0]}>
+          <Town onLanterns={setLanterns} />
+        </Physics>
+      </Suspense>
     </Canvas>
   )
 }
