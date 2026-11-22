@@ -1,0 +1,43 @@
+export type SkillGroup = 'frontend' | 'mobile' | 'backend' | 'data' | 'tools' | 'ai';
+export type Skill = { name: string; group: SkillGroup; color: string; core?: boolean; years?: number; blurb?: string };
+export type Role = { company: string; title: string; start: string; end?: string; highlights: string[] };
+export type ProjectLinks = { live?: string; repo?: string };
+export type Project = {
+  slug: 'home-server' | 'vue-workshop' | 'this-site' | (string & {});
+  title: string;
+  year: number;
+  summary: string;
+  stack: string[];
+  highlights: string[];
+  links?: ProjectLinks;
+};
+export type AIProject = Project & { status: 'live' | 'wip' };
+export type Education = { school: string; degree: string; start: string; end: string; grade: string };
+export type Achievement = { title: string; detail: string; glyph: string; tone: 'lantern' | 'moss' };
+export type Media = { kind: 'photo' | 'video'; src: string; caption?: string; width: number; height: number };
+export type CatPhoto = { src: string; alt: string; width: number; height: number };
+export type Profile = {
+  name: string;
+  shortName: string;
+  role: string;
+  headline: string;
+  pitch: string;
+  intro: string;
+  location: string;
+  languages: string[];
+};
+export type Contact = { email: string; linkedin: string; github?: string; resumeUrl?: string };
+export type Features = { play: boolean };
+export type Content = {
+  profile: Profile;
+  roles: Role[];
+  projects: Project[];
+  ai: AIProject[];
+  skills: Skill[];
+  education: Education[];
+  achievements: Achievement[];
+  media: Media[];
+  cats: CatPhoto[];
+  contact: Contact;
+  features: Features;
+};
