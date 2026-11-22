@@ -72,10 +72,25 @@ describe('Achievements', () => {
 });
 
 describe('Cats', () => {
-  it('renders both images with alt text', () => {
+  it('renders each cat as a named block model', () => {
     render(<Cats cats={content.cats} />);
-    expect(screen.getAllByRole('img').length).toBe(2);
-    content.cats.forEach((c) => expect(screen.getByAltText(c.alt)).toBeTruthy());
+    expect(screen.getByText('Lonnie Lorem')).toBeTruthy();
+    expect(screen.getByRole('img', { name: 'Lonnie Lorem, a silver tabby Scottish Fold in blocks' })).toBeTruthy();
+    expect(document.querySelector('img')).toBeNull();
+  });
+  it('says "My cat" for one cat and "My cats" for several', () => {
+    const { unmount } = render(<Cats cats={[{ name: 'A' }]} />);
+    expect(screen.getByRole('heading', { name: 'My cat' })).toBeTruthy();
+    unmount();
+    render(<Cats cats={[{ name: 'A' }, { name: 'B' }]} />);
+    expect(screen.getByRole('heading', { name: 'My cats' })).toBeTruthy();
+  });
+  it('uses a custom coat colour in the SVG', () => {
+    const coat = { base: '#FF0000', light: '#00FF00', stripe: '#0000FF', muzzle: '#FFFFFF', eyes: '#123456', collar: '#654321', bell: '#ABCDEF' };
+    const { container } = render(<Cats cats={[{ name: 'Rusty', coat }]} />);
+    expect(screen.getByRole('img', { name: 'Rusty in blocks' })).toBeTruthy();
+    // base #FF0000 top face is shaded 1.12 -> rgb(255,0,0)
+    expect(container.innerHTML).toMatch(/fill="rgb\(255,0,0\)"/);
   });
 });
 

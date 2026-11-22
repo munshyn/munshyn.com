@@ -122,7 +122,7 @@ One continuous small map (no level loads). Each district owns one topic and has 
 | **Builds Yard** | Projects | Each project is a **walk-around build**: a server rack with blinking lights (home server), a classroom with a blackboard (Vue workshop app), and a tiny block model of the town itself (this website). Reading one opens the project panel. |
 | **The Lab** | AI work | Closed lab with a "Opens soon" sign and blinking terminals. When AI projects exist in content, each becomes a terminal and the door opens. |
 | **Darkroom** | Photography & video | Red-lit room with **photos pegged on lines** and a **projector** for the showreel. A photo opens the gallery viewer. |
-| **Cat Café** | About + cats | Warm café with sleeping **NPC cats**, a chalkboard bio, and Husny's real cat photos in frames. |
+| **Cat Café** | About + cats | Warm café with sleeping **NPC cats**, a chalkboard bio, and the cats as named block models (see §7). |
 | **Signal Tower** | Contact | The tallest climb. A mailbox and antenna at the top open the Contact panel. Contact is also always in the HUD; the tower is a reward, not a gate. |
 | **Plaza** (hub) | Navigation | A fountain and a signpost pointing to every district. |
 
@@ -207,7 +207,7 @@ One continuous small map (no level loads). Each district owns one topic and has 
   - **Body:** a chunky body with stripes along the back, and a banded tail with a dark tip.
   - **Collar:** black, with a **silver bell** that jingles when walking and meowing.
   - **Rig:** part-based (body, head, 4 legs, 3 tail segments), animated procedurally: idle breathe, walk/run leg cycle, jump squash, sit, sleep curl, meow head-tilt.
-  - **Café:** the real photos hang in frames in the Cat Café.
+  - **Café:** the cats are shown as block models, one entry per cat in `content/cats.ts`, each with a name (the first cat is Lonnie Lorem). No real photos.
 - **Audio (optional, off until first interaction, HUD toggle):** evening ambience, soft chiptune loop, paw steps, bell jingle, meows, UI blips. CC0 only.
 - **Post-processing (High quality only):** bloom on lanterns and sign bands, slight vignette. Low: none.
 
@@ -222,7 +222,7 @@ One scrolling page, server-rendered, in the Block Town style (mockup screen 5):
 5. **AI:** shown only when AI content exists; otherwise one line in the hero intro ("Now moving into AI engineering").
 6. **Achievements:** unlocked-achievement cards for CGPA 3.97 (UTM), CGPA 4.0 (UM Foundation), and team lead of 3.
 7. **Photography & video:** a block-framed grid plus an embedded showreel. Shown only when media exists.
-8. **Cats:** the real cat photos in bevelled frames.
+8. **Cats:** each cat shown as a block model in a bevelled card, named, one entry per cat in `content/cats.ts` (first cat: Lonnie Lorem). The heading reads "My cat" for one cat and "My cats" for several.
 9. **Contact:** "Hiring? Say hi." with Email, LinkedIn, GitHub and Résumé PDF.
 10. **Footer:** asset credits, "Built with Next.js and React Three Fiber", and a link to the public source repo.
 

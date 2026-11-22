@@ -1,3 +1,4 @@
+import type { CatCoat } from '@/content/types';
 import { add, box, type Voxel } from '../types';
 import { catModel } from './cat';
 import { wordModel } from './letters';
@@ -17,10 +18,10 @@ export function heroScene(): Voxel[] {
 }
 
 /** Checker slab with the cat on it. */
-export function catPortrait(): Voxel[] {
+export function catPortrait(coat?: CatCoat): Voxel[] {
   const a: Voxel[] = [];
   box(a, 0, 0, 0, 10, 5, 1, null, (x, y) => ((x + y) % 2 ? '#7E7A8C' : '#6E6A79'));
-  a.push(...catModel({ x: 2, y: 1, z: 1 }));
+  a.push(...catModel({ x: 2, y: 1, z: 1 }, 1, coat));
   return a;
 }
 

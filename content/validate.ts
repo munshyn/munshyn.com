@@ -34,6 +34,15 @@ export function validateContent(c: Content): string[] {
     if (!HEX6.test(s.color)) errors.push(`skills[${i}].color: ${s.name} must be a 6-digit hex colour`);
   });
 
+  c.cats.forEach((cat, i) => {
+    if (!cat.name.trim()) errors.push(`cats[${i}].name: must not be empty`);
+    if (cat.coat) {
+      for (const [k, v] of Object.entries(cat.coat)) {
+        if (!HEX6.test(v)) errors.push(`cats[${i}].coat.${k}: must be a 6-digit hex colour`);
+      }
+    }
+  });
+
   for (let i = 1; i < c.roles.length; i++) {
     if (c.roles[i].start > c.roles[i - 1].start) errors.push(`roles[${i}]: roles must be sorted newest first`);
   }

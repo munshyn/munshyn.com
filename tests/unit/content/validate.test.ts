@@ -53,6 +53,17 @@ describe('validateContent', () => {
     c.profile.intro = 'call +60 12-345 6789';
     expect(validateContent(c).some((e) => e.includes('phone'))).toBe(true);
   });
+  test('rejects an empty cat name', () => {
+    const c = make();
+    c.cats = [{ name: '  ' }];
+    expect(validateContent(c).some((e) => e.includes('cats[0].name'))).toBe(true);
+  });
+  test('rejects a bad cat coat hex', () => {
+    const c = make();
+    const coat = { base: '#B8BEC2', light: '#CDD2D5', stripe: '#4B4F57', muzzle: '#E4E6E3', eyes: 'amber', collar: '#15121C', bell: '#E7ECEF' };
+    c.cats = [{ name: 'Z', coat }];
+    expect(validateContent(c).some((e) => e.includes('cats[0].coat.eyes'))).toBe(true);
+  });
   test('requires roles sorted newest first', () => {
     const c = make();
     c.roles.reverse();

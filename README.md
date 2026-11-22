@@ -31,6 +31,7 @@ All copy lives in typed files under `content/`. Edit them, not the components.
 
 - `profile.ts`: name, headline, pitch, intro paragraph
 - `experience.ts`, `projects.ts`, `ai.ts`, `skills.ts`, `education.ts`, `achievements.ts`, `media.ts`, `cats.ts`, `features.ts`
+- `cats.ts`: one entry per cat, shown as a named block model on the résumé (first cat: Lonnie Lorem). Add an optional `coat` of 6-digit hex colours to recolour a cat; without it the cat is the default silver tabby
 - `contact.ts`: email, GitHub, résumé PDF link
 - `index.ts` combines all content into one object
 - `types.ts` defines the shapes. `validate.ts` checks them.

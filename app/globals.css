@@ -613,11 +613,27 @@ main:focus {
   gap: 16px;
   align-items: flex-start;
 }
-.cat-photo {
-  padding: 8px;
+.cat-card {
+  padding: 8px 8px 12px;
+  width: 280px;
   max-width: 100%;
 }
-.cat-photo img,
+.cat-art {
+  background: linear-gradient(180deg, var(--color-sky-top), var(--color-sky-bottom));
+  padding: 8px;
+}
+.cat-art svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.cat-name {
+  font-family: var(--font-display);
+  font-size: 28px;
+  line-height: 1;
+  color: var(--color-cream);
+  margin: 12px 4px 0;
+}
 .media-grid img,
 .media-grid video {
   display: block;
