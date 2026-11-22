@@ -21,3 +21,15 @@ test('skip link focus ring stays inside the notched clip-path', async ({ page })
   expect(style.shadow).toContain('rgb(255, 211, 78)')
   expect(style.clip).toContain('-4px')
 })
+
+test('landing nav and greeting use cream text for contrast', async ({ page }) => {
+  await page.goto('/')
+  const nav = await page
+    .getByRole('link', { name: 'Projects' })
+    .evaluate((el) => getComputedStyle(el).color)
+  expect(nav).toBe('rgb(243, 233, 210)')
+  const hello = await page
+    .getByText("Hi, I'm")
+    .evaluate((el) => getComputedStyle(el).color)
+  expect(hello).toBe('rgb(243, 233, 210)')
+})
