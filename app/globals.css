@@ -1,26 +1,114 @@
 @import "tailwindcss";
 
+@theme {
+  --color-ink: #1b1424;
+  --color-plum: #2e2340;
+  --color-plum-hi: #4a3a63;
+  --color-plum-lo: #170f22;
+  --color-cream: #f3e9d2;
+  --color-dim: #b9afc9;
+  --color-lantern: #ffd34e;
+  --color-lantern-lo: #c98a1e;
+  --color-stone: #6f6a7e;
+  --color-brick: #b5523b;
+  --color-moss: #6e9a3e;
+  --color-sky-top: #5b4c9e;
+  --color-sky-bottom: #f2a98a;
+  --color-silver: #b8bec2;
+
+  --font-display: var(--font-jersey), sans-serif;
+  --font-body: var(--font-pixelify), sans-serif;
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --px: 4px;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: var(--color-ink);
+  color-scheme: dark;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-ink);
+  color: var(--color-cream);
+  font-family: var(--font-body);
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+:focus-visible {
+  outline: var(--px) solid var(--color-lantern);
+  outline-offset: var(--px);
+}
+
+/* Boxy building blocks: 4px UI pixel, notched corners, inset bevel, ink outline */
+.bevel {
+  background: var(--color-plum);
+  box-shadow:
+    inset var(--px) var(--px) 0 var(--color-plum-hi),
+    inset calc(var(--px) * -1) calc(var(--px) * -1) 0 var(--color-plum-lo),
+    0 0 0 var(--px) var(--color-ink);
+  clip-path: polygon(
+    var(--px) 0,
+    calc(100% - var(--px)) 0,
+    100% var(--px),
+    100% calc(100% - var(--px)),
+    calc(100% - var(--px)) 100%,
+    var(--px) 100%,
+    0 calc(100% - var(--px)),
+    0 var(--px)
+  );
+}
+
+.btn {
+  font-family: var(--font-display);
+  font-size: 26px;
+  line-height: 1;
+  padding: 12px 20px 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--color-ink);
+  cursor: pointer;
+  border: 0;
+  text-decoration: none;
+  margin: var(--px);
+  background: var(--color-lantern);
+  box-shadow:
+    inset var(--px) var(--px) 0 #fff0a8,
+    inset calc(var(--px) * -1) calc(var(--px) * -1) 0 var(--color-lantern-lo),
+    0 0 0 var(--px) var(--color-ink);
+  clip-path: polygon(
+    var(--px) 0,
+    calc(100% - var(--px)) 0,
+    100% var(--px),
+    100% calc(100% - var(--px)),
+    calc(100% - var(--px)) 100%,
+    var(--px) 100%,
+    0 calc(100% - var(--px)),
+    0 var(--px)
+  );
+}
+
+.btn-stone {
+  background: var(--color-stone);
+  color: var(--color-cream);
+  box-shadow:
+    inset var(--px) var(--px) 0 #908aa1,
+    inset calc(var(--px) * -1) calc(var(--px) * -1) 0 #45405a,
+    0 0 0 var(--px) var(--color-ink);
+}
+
+.btn:active {
+  transform: translateY(2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }
