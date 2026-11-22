@@ -32,6 +32,7 @@ All copy lives in typed files under `content/`. Edit them, not the components.
 - `profile.ts`: name, headline, pitch, intro paragraph
 - `experience.ts`, `projects.ts`, `ai.ts`, `skills.ts`, `education.ts`, `achievements.ts`, `media.ts`, `cats.ts`, `features.ts`
 - `contact.ts`: email, GitHub, résumé PDF link
+- `index.ts` combines all content into one object
 - `types.ts` defines the shapes. `validate.ts` checks them.
 
 Optional sections (GitHub link, résumé PDF, media, AI) disappear when empty, so there are no dead links or empty headings.
@@ -44,19 +45,28 @@ Copy `.env.example` to `.env.local` for local work. In production, set them in V
 
 | Name | Required | Purpose |
 | --- | --- | --- |
-| `NEXT_PUBLIC_SITE_URL` | Yes, for production | Full https origin, no trailing slash. Used for canonicals, Open Graph, sitemap, robots. Falls back to `http://localhost:3000` when unset |
+| `NEXT_PUBLIC_SITE_URL` | Yes, for production | Full https origin, no trailing slash. Used for canonicals, Open Graph, sitemap, robots. Falls back to `http://localhost:3000` when unset. A trailing slash is stripped automatically (`lib/site.ts`) |
 | `NEXT_PUBLIC_UMAMI_WEBSITE_ID` | No | Umami Cloud website id. When empty, no analytics script is added |
 
 Never commit real ids or secrets. `.env*` is ignored by version control except `.env.example`.
 
 ## Release guard
 
-Any `TODO` string in `content/` fails the build when `VERCEL_ENV=production` or `RELEASE=1`. In those modes `NEXT_PUBLIC_SITE_URL` must also be set and start with `https://`. The check is `tests/unit/content/release.test.ts` and runs as `prebuild`, so a production deploy only succeeds once it passes. Outside release mode, TODOs are allowed so you can work on the site.
+Any `TODO` string in `content/` fails the build when `VERCEL_ENV=production` or `RELEASE=1`. In those modes `NEXT_PUBLIC_SITE_URL` must also be set and start with `https://`, and its host cannot be `example.com`, `localhost` or `127.0.0.1`. The check is `tests/unit/content/release.test.ts` and runs as `prebuild`, so a production deploy only succeeds once it passes. Outside release mode, TODOs are allowed so you can work on the site.
 
 Check it any time:
 
+PowerShell:
+
+```powershell
+$env:RELEASE='1'; $env:NEXT_PUBLIC_SITE_URL='https://your-domain.tld'; npx vitest run tests/unit/content/release.test.ts
+Remove-Item Env:RELEASE, Env:NEXT_PUBLIC_SITE_URL
+```
+
+Git Bash / macOS / Linux:
+
 ```bash
-RELEASE=1 NEXT_PUBLIC_SITE_URL=https://example.com npx vitest run tests/unit/content/release.test.ts
+RELEASE=1 NEXT_PUBLIC_SITE_URL=https://your-domain.tld npx vitest run tests/unit/content/release.test.ts
 ```
 
 ## Assets and licensing
@@ -79,7 +89,7 @@ Owner steps. None of these are automated.
 
 1. Create the GitHub repo and push this branch.
 2. Import the repo into Vercel.
-3. Set `NEXT_PUBLIC_SITE_URL` in Vercel to the production https URL.
+3. Set `NEXT_PUBLIC_SITE_URL` in Vercel to your real production https URL.
 4. Create an Umami Cloud site and set `NEXT_PUBLIC_UMAMI_WEBSITE_ID` in Vercel.
 5. Replace the placeholders the release guard reports (current output below):
    - `projects[1].links.live` (`content/projects.ts`): URL of the Vue app
@@ -91,7 +101,7 @@ Owner steps. None of these are automated.
 8. Confirm the intro paragraph in `content/profile.ts`. It is a first-person paraphrase.
 9. Run the release check and make sure it passes.
 
-Release check output today:
+Release check output today (as of 2026-11-22):
 
 ```
 $ RELEASE=1 npx vitest run tests/unit/content/release.test.ts
@@ -100,8 +110,8 @@ $ RELEASE=1 npx vitest run tests/unit/content/release.test.ts
   projects[2].links.repo: contains TODO
   contact.github: contains TODO
   contact.resumeUrl: contains TODO
- FAIL  NEXT_PUBLIC_SITE_URL is set to an https URL
-  Set NEXT_PUBLIC_SITE_URL to the production https URL (for example https://example.com); otherwise canonicals fall back to localhost.
+ FAIL  NEXT_PUBLIC_SITE_URL is set to a real https URL
+  Set NEXT_PUBLIC_SITE_URL to the production https URL (for example https://your-domain.tld); otherwise canonicals fall back to localhost.
 ```
 
 Note: the `TODO confirm years` comment in `content/skills.ts` is a code comment, so the guard does not catch it. Check it by hand.

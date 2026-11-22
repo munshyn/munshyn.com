@@ -13,11 +13,16 @@ describe('content release checks', () => {
     expect(validateContent(content)).toEqual([]);
   });
 
-  test.runIf(isRelease)('NEXT_PUBLIC_SITE_URL is set to an https URL', () => {
-    const url = process.env.NEXT_PUBLIC_SITE_URL;
+  test.runIf(isRelease)('NEXT_PUBLIC_SITE_URL is set to a real https URL', () => {
+    const raw = process.env.NEXT_PUBLIC_SITE_URL;
     expect(
-      url?.startsWith('https://'),
-      'Set NEXT_PUBLIC_SITE_URL to the production https URL (for example https://example.com); otherwise canonicals fall back to localhost.',
+      raw?.startsWith('https://'),
+      'Set NEXT_PUBLIC_SITE_URL to your production https URL (for example https://your-domain.tld); otherwise canonicals fall back to localhost.',
     ).toBe(true);
+    const host = new URL(raw as string).hostname.replace(/^www\./, '');
+    expect(
+      ['example.com', 'localhost', '127.0.0.1'].includes(host),
+      `NEXT_PUBLIC_SITE_URL host "${host}" is a placeholder. Set it to your real domain.`,
+    ).toBe(false);
   });
 });
