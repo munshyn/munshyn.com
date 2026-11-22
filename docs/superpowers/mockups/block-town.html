@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Block Town Mockups</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jersey+10&family=Pixelify+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* palette: dusk over a block town */
+  --ink:#1B1424;        /* outlines, deepest shadow */
+  --plum:#2E2340;       /* UI panels */
+  --plum-hi:#4A3A63;    /* panel bevel highlight */
+  --plum-lo:#170F22;    /* panel bevel shadow */
+  --cream:#F3E9D2;      /* text */
+  --dim:#B9AFC9;        /* secondary text */
+  --lantern:#FFD34E;    /* primary action / light */
+  --lantern-lo:#C98A1E;
+  --brick:#B5523B;
+  --moss:#6E9A3E;
+  --sky-top:#5B4C9E;
+  --sky-bot:#F2A98A;
+  --silver:#B8BEC2;     /* the cat */
+  --px:4px;             /* one UI pixel */
+  --display:'Jersey 10',sans-serif;
+  --body:'Pixelify Sans',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--ink)}
+body{background:var(--ink);color:var(--cream);font-family:var(--body);font-size:17px;line-height:1.5;padding:48px 16px 96px}
+.wrap{max-width:1180px;margin:0 auto}
+:focus-visible{outline:var(--px) solid var(--lantern);outline-offset:var(--px)}
+
+/* ---------- boxy building blocks ---------- */
+.bevel{background:var(--plum);
+  box-shadow:inset var(--px) var(--px) 0 var(--plum-hi), inset calc(var(--px)*-1) calc(var(--px)*-1) 0 var(--plum-lo), 0 0 0 var(--px) var(--ink);
+  clip-path:polygon(var(--px) 0,calc(100% - var(--px)) 0,100% var(--px),100% calc(100% - var(--px)),calc(100% - var(--px)) 100%,var(--px) 100%,0 calc(100% - var(--px)),0 var(--px));
+}
+.btn{font-family:var(--display);font-size:26px;line-height:1;padding:12px 20px 14px;display:inline-flex;align-items:center;gap:10px;color:var(--ink);cursor:pointer;border:0;
+  background:var(--lantern);
+  box-shadow:inset var(--px) var(--px) 0 #FFF0A8, inset calc(var(--px)*-1) calc(var(--px)*-1) 0 var(--lantern-lo), 0 0 0 var(--px) var(--ink);
+  clip-path:polygon(var(--px) 0,calc(100% - var(--px)) 0,100% var(--px),100% calc(100% - var(--px)),calc(100% - var(--px)) 100%,var(--px) 100%,0 calc(100% - var(--px)),0 var(--px));
+  margin:var(--px)}
+.btn.stone{background:#6F6A7E;color:var(--cream);box-shadow:inset var(--px) var(--px) 0 #908AA1, inset calc(var(--px)*-1) calc(var(--px)*-1) 0 #45405A, 0 0 0 var(--px) var(--ink)}
+.btn:active{transform:translateY(2px)}
+.key{font-family:var(--display);font-size:20px;line-height:1;display:inline-block;padding:3px 7px 5px;background:var(--cream);color:var(--ink);box-shadow:inset -3px -3px 0 #BFB49A, 0 0 0 3px var(--ink);margin:0 4px}
+
+/* ---------- doc chrome ---------- */
+.doc h1{font-family:var(--display);font-size:72px;line-height:.9;font-weight:400;color:var(--lantern);text-shadow:4px 4px 0 var(--brick)}
+.doc p{color:var(--dim);max-width:68ch;margin-top:14px}
+section.m{margin:72px 0}
+section.m > h2{font-family:var(--display);font-weight:400;font-size:44px;line-height:1;color:var(--cream)}
+section.m > h2 span{color:var(--lantern);margin-right:12px}
+section.m > p.note{color:var(--dim);max-width:70ch;margin:8px 0 22px}
+.frame{border:var(--px) solid var(--ink);box-shadow:0 0 0 var(--px) var(--plum-hi);position:relative;overflow:hidden;image-rendering:pixelated}
+.bar{display:flex;gap:8px;align-items:center;padding:8px 12px;background:var(--plum-lo);font-size:14px;color:var(--dim)}
+.bar i{width:12px;height:12px;background:var(--plum-hi);display:block}
+.bar span{margin-left:10px}
+
+/* ---------- sky ---------- */
+.sky{position:relative;background:linear-gradient(180deg,var(--sky-top) 0%,#9A72B5 40%,var(--sky-bot) 78%,#F7C99A 100%)}
+.sky::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:
+    linear-gradient(90deg,#fff8 4px,transparent 4px),linear-gradient(90deg,#fff6 4px,transparent 4px),linear-gradient(90deg,#fff5 4px,transparent 4px);
+  background-size:4px 4px;background-repeat:no-repeat;
+  background-position:12% 9%,47% 14%,83% 6%}
+.cloud{position:absolute;height:16px;background:#FCE3D2;box-shadow:16px -12px 0 0 #FCE3D2,40px -12px 0 0 #FCE3D2,56px 0 0 #FCE3D2;opacity:.85}
+svg.vox{display:block;width:100%;height:auto;shape-rendering:crispEdges}
+
+/* ---------- 1 landing ---------- */
+.landing{min-height:640px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:end}
+.landing .copy{padding:56px 0 64px 56px;position:relative;z-index:2;align-self:center}
+.hello{font-family:var(--display);font-size:30px;color:var(--ink);line-height:1}
+.landing h3{font-family:var(--display);font-weight:400;font-size:clamp(64px,9vw,112px);line-height:.85;color:var(--cream);text-shadow:6px 6px 0 var(--ink);margin:6px 0 14px}
+.landing .pitch{max-width:34ch;color:var(--ink);font-size:19px;font-weight:500}
+.landing .ctas{margin-top:26px;display:flex;flex-wrap:wrap;gap:8px}
+.landing .scene{align-self:end}
+.loadbar{display:inline-block;width:72px;height:12px;background:var(--lantern-lo);box-shadow:inset 0 0 0 2px var(--ink)}
+.loadbar b{display:block;height:100%;width:70%;background:var(--ink)}
+.topnav{position:absolute;top:18px;left:56px;right:24px;display:flex;justify-content:space-between;z-index:3;font-size:15px;color:var(--ink);font-weight:500}
+.topnav a{color:inherit;text-decoration:none;margin-left:18px}
+.topnav a.c{background:var(--ink);color:var(--lantern);padding:2px 10px}
+
+/* ---------- 2 game ---------- */
+.game{height:660px;position:relative}
+.game .world{position:absolute;inset:0;background:linear-gradient(180deg,#3C2F63,#7A5C9A 55%,#C98A8A)}
+.game .world svg{position:absolute;left:44%;top:50%;transform:translate(-50%,-50%);width:88%}
+.nameplate{position:absolute;top:16px;left:16px;padding:10px 16px 12px;z-index:5}
+.nameplate b{font-family:var(--display);font-weight:400;font-size:32px;line-height:1;display:block;color:var(--lantern)}
+.nameplate small{color:var(--dim);font-size:14px}
+.topbtns{position:absolute;top:16px;right:16px;z-index:5;display:flex}
+.topbtns .btn{font-size:22px;padding:9px 14px 11px}
+.hotbar{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:5;display:flex;gap:0;padding:6px}
+.slot{width:62px;height:62px;position:relative;display:grid;place-items:center;margin:2px;background:#20182E;box-shadow:inset 3px 3px 0 var(--plum-lo),inset -3px -3px 0 #3A2D50}
+.slot.on{box-shadow:0 0 0 4px var(--lantern),inset 3px 3px 0 var(--plum-lo)}
+.slot svg{width:36px;height:36px;shape-rendering:crispEdges}
+.slot .tick{position:absolute;right:3px;bottom:1px;font-family:var(--display);font-size:18px;color:var(--moss);line-height:1}
+.hotlabel{position:absolute;left:50%;bottom:104px;transform:translateX(-50%);z-index:5;font-family:var(--display);font-size:24px;color:var(--cream);text-shadow:3px 3px 0 var(--ink);white-space:nowrap}
+.prompt{position:absolute;left:40%;top:30%;z-index:5;padding:8px 14px 10px;font-size:16px;display:flex;align-items:center;gap:4px;animation:bob 1.6s steps(2) infinite}
+@keyframes bob{50%{transform:translateY(-4px)}}
+.sign{position:absolute;right:16px;top:84px;width:380px;padding:22px 24px 24px;z-index:6}
+.sign .where{color:var(--dim);font-size:14px}
+.sign h4{font-family:var(--display);font-weight:400;font-size:56px;line-height:.9;color:var(--cream);margin:4px 0 12px}
+.stackrow{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.item{width:52px;height:52px;position:relative;background:#20182E;box-shadow:inset 3px 3px 0 var(--plum-lo),inset -3px -3px 0 #3A2D50;display:grid;place-items:center}
+.item b{font-family:var(--display);font-weight:400;font-size:26px;line-height:1}
+.item .n{position:absolute;right:3px;bottom:0;font-family:var(--display);font-size:20px;color:var(--cream);text-shadow:2px 2px 0 var(--ink)}
+.stackrow p{font-size:15px;color:var(--dim);line-height:1.35}
+.sign ul{list-style:none}
+.sign li{padding-left:22px;position:relative;margin:6px 0;font-size:16px}
+.sign li::before{content:"";position:absolute;left:2px;top:9px;width:8px;height:8px;background:var(--lantern);box-shadow:2px 2px 0 var(--lantern-lo)}
+.sign .close{position:absolute;right:16px;top:14px;font-size:14px;color:var(--dim)}
+.controls{position:absolute;left:16px;bottom:22px;z-index:5;font-size:14px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.toast{position:absolute;left:16px;top:96px;z-index:6;display:flex;gap:12px;align-items:center;padding:10px 16px 12px 10px;max-width:300px}
+.toast .item{width:44px;height:44px}
+.toast b{font-family:var(--display);font-weight:400;font-size:22px;color:var(--lantern);display:block;line-height:1}
+.toast span{font-size:14px;color:var(--cream)}
+
+/* ---------- 3 mobile ---------- */
+.phones{display:flex;gap:48px;flex-wrap:wrap}
+.phone{width:300px;height:620px;position:relative;overflow:hidden;background:#000;border:10px solid var(--ink);box-shadow:0 0 0 4px var(--plum-hi);flex:none}
+.phone .world{position:absolute;inset:0;background:linear-gradient(180deg,#3C2F63,#7A5C9A 50%,#C98A8A)}
+.phone .world svg{position:absolute;left:42%;top:40%;transform:translate(-50%,-50%);width:190%}
+.m-top{position:absolute;top:14px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;z-index:5}
+.m-chip{font-family:var(--display);font-size:22px;line-height:1;padding:6px 10px 8px}
+.pad{position:absolute;left:18px;bottom:30px;width:104px;height:104px;z-index:5;background:#20182Ecc;box-shadow:inset 4px 4px 0 var(--plum-lo),inset -4px -4px 0 #3A2D50,0 0 0 4px var(--ink)}
+.pad b{position:absolute;left:46px;top:18px;width:44px;height:44px;background:var(--lantern);box-shadow:inset 4px 4px 0 #FFF0A8,inset -4px -4px 0 var(--lantern-lo),0 0 0 4px var(--ink)}
+.pad i{position:absolute;width:12px;height:12px;background:#4A3A63}
+.mbtns{position:absolute;right:16px;bottom:30px;z-index:5;display:grid;grid-template-columns:auto auto;gap:12px;justify-items:end;align-items:end}
+.mb{width:52px;height:52px;font-size:19px;display:grid;place-items:center;font-family:var(--display);font-size:22px;color:var(--cream);background:#6F6A7E;box-shadow:inset 4px 4px 0 #908AA1,inset -4px -4px 0 #45405A,0 0 0 4px var(--ink)}
+.mb.jump{width:64px;height:64px;background:var(--lantern);color:var(--ink);box-shadow:inset 4px 4px 0 #FFF0A8,inset -4px -4px 0 var(--lantern-lo),0 0 0 4px var(--ink)}
+.mb.read{grid-column:1/3;width:auto;height:auto;padding:8px 14px 10px;font-size:22px}
+.sheet{position:absolute;left:0;right:0;bottom:0;height:64%;z-index:8;padding:20px 18px}
+.sheet h5{font-family:var(--display);font-weight:400;font-size:38px;line-height:.9;color:var(--cream)}
+.sheet .where{color:var(--dim);font-size:13px}
+.quest{margin-top:12px;border-left:4px solid var(--lantern);padding-left:12px}
+.quest p{font-size:14px;margin:4px 0;line-height:1.35}
+.sheet .nav{position:absolute;left:18px;right:18px;bottom:16px;display:flex;justify-content:space-between}
+.sheet .nav .btn{font-size:20px;padding:6px 10px 8px}
+.caption{max-width:300px;color:var(--dim);font-size:15px;margin-top:14px}
+
+/* ---------- 4 map ---------- */
+.mapwrap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start}
+.mapcard{padding:16px}
+.mapcard svg{display:block;width:100%;height:auto;shape-rendering:crispEdges}
+.legend{display:flex;flex-direction:column;gap:12px}
+.leg{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:start;padding:10px 12px 12px}
+.leg .sw{width:44px;height:44px;box-shadow:inset 4px 4px 0 #fff4,inset -4px -4px 0 #0005,0 0 0 3px var(--ink);display:grid;place-items:center;font-family:var(--display);font-size:24px;color:var(--ink)}
+.leg b{font-family:var(--display);font-weight:400;font-size:26px;line-height:1;display:block}
+.leg span{font-size:14px;color:var(--dim)}
+
+/* ---------- 5 quick view ---------- */
+.qv{background:#241B33}
+.qv .inner{padding:40px 48px 56px;display:grid;gap:40px}
+.qhero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px;align-items:center}
+.qhero h3{font-family:var(--display);font-weight:400;font-size:clamp(48px,6vw,76px);line-height:.88;color:var(--cream)}
+.qhero p{color:var(--dim);margin:14px 0 18px;max-width:46ch}
+.qhero .scene{padding:10px;background:linear-gradient(180deg,var(--sky-top),var(--sky-bot))}
+.qh{font-family:var(--display);font-weight:400;font-size:40px;line-height:1;color:var(--lantern);margin-bottom:14px}
+.questlog{display:grid;gap:16px}
+.qrole{padding:18px 22px 20px;display:grid;grid-template-columns:150px minmax(0,1fr);gap:20px}
+.qrole .when{font-family:var(--display);font-size:24px;line-height:1;color:var(--lantern)}
+.qrole .when small{display:block;font-family:var(--body);font-size:14px;color:var(--dim);margin-top:6px}
+.qrole h6{font-family:var(--display);font-weight:400;font-size:30px;line-height:1;margin-bottom:8px}
+.qrole ul{list-style:none;display:grid;gap:4px}
+.qrole li{font-size:15px;padding-left:18px;position:relative;color:#E5DCCB}
+.qrole li::before{content:"";position:absolute;left:0;top:8px;width:7px;height:7px;background:var(--moss)}
+.inv{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;padding:16px}
+.inv .cell{aspect-ratio:1;position:relative;background:#20182E;box-shadow:inset 3px 3px 0 var(--plum-lo),inset -3px -3px 0 #3A2D50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px}
+.inv .cell.core{box-shadow:0 0 0 3px var(--lantern),inset 3px 3px 0 var(--plum-lo)}
+.inv .ico{width:30px;height:30px;box-shadow:inset 3px 3px 0 #fff5,inset -3px -3px 0 #0006}
+.inv .nm{font-size:12px;text-align:center;line-height:1.1;color:var(--cream)}
+.inv .n{position:absolute;right:5px;top:2px;font-family:var(--display);font-size:20px;color:var(--cream);text-shadow:2px 2px 0 var(--ink)}
+.invnote{font-size:14px;color:var(--dim);margin-top:10px}
+.builds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.build{padding:0 0 16px}
+.build .pic{height:130px;margin:4px 4px 12px;background:#20182E;display:grid;place-items:center;overflow:hidden}
+.build .pic svg{height:112px;width:auto;max-width:90%;shape-rendering:crispEdges}
+.build h6{font-family:var(--display);font-weight:400;font-size:28px;line-height:1;padding:0 18px}
+.build p{font-size:14px;color:var(--dim);padding:6px 18px 0}
+.tags{display:flex;flex-wrap:wrap;gap:6px;padding:10px 18px 0}
+.tag{font-size:12px;padding:2px 8px 3px;background:#20182E;color:var(--cream);box-shadow:0 0 0 2px #3A2D50}
+.adv{display:flex;flex-wrap:wrap;gap:16px}
+.adv .toastq{display:flex;gap:12px;align-items:center;padding:10px 18px 12px 10px}
+.adv b{font-family:var(--display);font-weight:400;font-size:22px;color:var(--lantern);display:block;line-height:1}
+.adv span{font-size:14px}
+.contact{padding:24px 28px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px;background:var(--plum)}
+.contact h6{font-family:var(--display);font-weight:400;font-size:40px;line-height:1}
+.contact p{color:var(--dim);font-size:15px}
+
+@media (max-width:860px){
+  .landing{grid-template-columns:1fr}
+  .landing .copy{padding:72px 16px 8px}
+  .topnav{left:16px}
+  .topnav .links{display:none}
+  .sign{display:none}
+  .mapwrap,.qhero{grid-template-columns:1fr}
+  .builds{grid-template-columns:1fr}
+  .qv .inner{padding:28px 16px 40px}
+  .qrole{grid-template-columns:1fr;gap:8px}
+  .hotbar .slot{width:40px;height:40px}
+  .hotbar .slot svg{width:24px;height:24px}
+  .controls,.toast{display:none}
+}
+@media (prefers-reduced-motion:reduce){.prompt{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="doc">
+  <h1>Block Town</h1>
+  <p>Redesign of Husny's cat-city portfolio. The city is now built from blocks, the camera looks down at an angle like a diorama, and every piece of UI is a chunky bevelled panel set in pixel type. The same five screens as before, so you can compare them side by side with the neon version.</p>
+</header>
+
+<!-- 1 LANDING -->
+<section class="m">
+  <h2><span>1</span>Landing</h2>
+  <p class="note">Your name is built out of blocks, and your cat sits next to it. Everything a recruiter needs is still in the first screen, and the page loads without waiting for 3D.</p>
+  <div class="frame">
+    <div class="bar"><i></i><i></i><i></i><span>husny.dev</span></div>
+    <div class="sky landing">
+      <div class="cloud" style="left:58%;top:70px;width:64px"></div>
+      <div class="cloud" style="left:82%;top:150px;width:40px"></div>
+      <nav class="topnav"><span>husny.dev</span><span><span class="links"><a href="#">Projects</a><a href="#">Experience</a><a href="#">Photos</a></span><a class="c" href="#">Contact</a></span></nav>
+      <div class="copy">
+        <div class="hello">Hi, I'm</div>
+        <h3>Husny Musharraf</h3>
+        <p class="pitch">Software engineer with 3 years building crypto payment systems in React, React Native, Laravel and NestJS. Now moving into AI engineering.</p>
+        <div class="ctas">
+          <span class="btn">Play as my cat <span class="loadbar"><b></b></span></span>
+          <span class="btn stone">Read the résumé</span>
+        </div>
+      </div>
+      <div class="scene"><svg class="vox" id="hero" aria-label="The name HUSNY built from blocks, with a silver tabby cat sitting beside it"></svg></div>
+    </div>
+  </div>
+</section>
+
+<!-- 2 IN GAME -->
+<section class="m">
+  <h2><span>2</span>In the world on desktop</h2>
+  <p class="note">The camera follows the cat from above at an angle instead of over its shoulder. Districts sit in a hotbar at the bottom; the highlighted slot is where you are, and a tick marks places you've visited. Walk up to a shop and press E to read its sign.</p>
+  <div class="frame">
+    <div class="bar"><i></i><i></i><i></i><span>husny.dev/play</span></div>
+    <div class="game">
+      <div class="world"><svg class="vox" id="street" aria-hidden="true"></svg></div>
+      <div class="nameplate bevel"><b>Husny</b><small>Software engineer, AI engineer</small></div>
+      <div class="topbtns"><span class="btn stone">Résumé <span class="key">Q</span></span><span class="btn">Contact</span></div>
+      <div class="toast bevel"><div class="item"><b style="color:var(--moss)">3</b></div><div><b>New place found</b><span>Market Street, 3 of 8</span></div></div>
+      <div class="prompt bevel"><span class="key">E</span> Read the NestJS sign</div>
+      <aside class="sign bevel">
+        <span class="close"><span class="key" style="font-size:16px">Esc</span></span>
+        <div class="where">Market Street, backend shop</div>
+        <h4>NestJS</h4>
+        <div class="stackrow"><div class="item"><b style="color:#E8475F">N</b><span class="n">3</span></div><p>3 years in my stack. The number on each item is years of use.</p></div>
+        <ul>
+          <li>Built the services behind a crypto card program</li>
+          <li>Retries, dead-letter queues and resilient job scheduling</li>
+          <li>Ledger-safe flows for deposits, swaps and top-ups</li>
+        </ul>
+      </aside>
+      <div class="controls bevel"><span><span class="key">W</span><span class="key">A</span><span class="key">S</span><span class="key">D</span> walk</span><span><span class="key">Space</span> jump <span class="key">M</span> meow</span></div>
+      <div class="hotlabel">Market Street</div>
+      <div class="hotbar bevel" id="hotbar"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 MOBILE -->
+<section class="m">
+  <h2><span>3</span>On a phone</h2>
+  <p class="note">A square stick on the left and block buttons on the right. Signs open as a sheet from the bottom so the cat stays in view.</p>
+  <div class="phones">
+    <div>
+      <div class="phone">
+        <div class="world"><svg class="vox" id="street-m" aria-hidden="true"></svg></div>
+        <div class="m-top"><span class="m-chip bevel" style="color:var(--lantern)">3 / 8</span><span class="m-chip bevel">Contact</span></div>
+        <div class="pad"><i style="left:46px;top:6px"></i><i style="left:46px;bottom:6px"></i><i style="left:6px;top:46px"></i><i style="right:6px;top:46px"></i><b></b></div>
+        <div class="mbtns"><span class="mb read">Read sign</span><span class="mb">Meow</span><span class="mb jump">Jump</span></div>
+      </div>
+      <p class="caption">Walking: drag the stick, tap Jump, and Read sign shows up when you're next to one.</p>
+    </div>
+    <div>
+      <div class="phone">
+        <div class="world"><svg class="vox" id="street-m2" aria-hidden="true"></svg></div>
+        <div class="m-top"><span class="m-chip bevel" style="color:var(--lantern)">5 / 8</span><span class="m-chip bevel">Contact</span></div>
+        <div class="sheet bevel">
+          <div class="where">The Exchange, floor 2</div>
+          <h5>Software Developer</h5>
+          <div class="where" style="margin-top:4px">Clarity Techworks, Jan 2025 to May 2026</div>
+          <div class="quest">
+            <p>Led and mentored a team of 2 to 3 developers</p>
+            <p>Shipped a crypto card program across web, mobile and backend</p>
+            <p>Rebuilt transaction jobs with retries and dead-letter queues</p>
+          </div>
+          <div class="nav"><span class="btn stone">Earlier role</span><span class="btn">Close</span></div>
+        </div>
+      </div>
+      <p class="caption">Reading: a role from The Exchange, with a button to step back to the earlier job.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 4 MAP -->
+<section class="m">
+  <h2><span>4</span>Town map</h2>
+  <p class="note">Seen from straight above. Each district is its own kind of block, so you can tell where you are by the ground under the cat. Paths loop back to the plaza in the middle.</p>
+  <div class="mapwrap">
+    <div class="mapcard bevel"><svg id="map" aria-label="Top-down map of Block Town"></svg></div>
+    <div class="legend" id="legend"></div>
+  </div>
+</section>
+
+<!-- 5 QUICK VIEW -->
+<section class="m">
+  <h2><span>5</span>Résumé view</h2>
+  <p class="note">The plain page for recruiters, in the same blocks and type. Experience reads like a quest log, skills sit in an inventory where the number is years of use, and milestones show up as unlocked achievements.</p>
+  <div class="frame qv">
+    <div class="bar"><i></i><i></i><i></i><span>husny.dev/resume</span></div>
+    <div class="inner">
+      <div class="qhero">
+        <div>
+          <h3>I build payment systems that don't drop a cent.</h3>
+          <p>Full-stack engineer from Johor Bahru, Malaysia. Three years on crypto and fintech products, from card programs to staking. Open to any industry. Off the clock I shoot photos and video, and I live with a very round cat.</p>
+          <span class="btn">Email me</span><span class="btn stone">LinkedIn</span><span class="btn stone">Play as my cat</span>
+        </div>
+        <div class="scene bevel"><svg class="vox" id="qcat" aria-label="The silver tabby cat in blocks"></svg></div>
+      </div>
+
+      <div>
+        <div class="qh">Quest log</div>
+        <div class="questlog">
+          <div class="qrole bevel">
+            <div class="when">2025 to 2026<small>Jan 2025 to May 2026</small></div>
+            <div><h6>Software Developer at Clarity Techworks</h6>
+              <ul>
+                <li>Led and mentored a team of 2 to 3 developers: planning, reviews, standards</li>
+                <li>Built an end-to-end crypto card program in Node.js, React and React Native</li>
+                <li>Added retries, dead-letter queues and resilient scheduling to transaction jobs</li>
+                <li>Designed fiat deposits, fiat-to-crypto swaps and card top-ups with atomic ledger updates</li>
+              </ul></div>
+          </div>
+          <div class="qrole bevel">
+            <div class="when">2023 to 2024<small>Sep 2023 to Dec 2024</small></div>
+            <div><h6>Junior Software Developer at Clarity Techworks</h6>
+              <ul>
+                <li>Owned backend architecture for crypto purchases through the Nuvei payment API</li>
+                <li>Designed a crypto staking feature with yield, lock-ups and automated rewards</li>
+                <li>Built real-time admin dashboards in Vue.js, ChartJS and Laravel</li>
+              </ul></div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="qh">Inventory</div>
+        <div class="inv bevel" id="inv"></div>
+        <p class="invnote">Gold frame: the four I reach for first. Number: years of use.</p>
+      </div>
+
+      <div>
+        <div class="qh">Things I've built</div>
+        <div class="builds">
+          <div class="build bevel"><div class="pic"><svg id="b1" aria-hidden="true"></svg></div><h6>Home server</h6><p>Old hardware turned into a headless Linux box running modded game servers in Docker, with dynamic DNS scripts.</p><div class="tags"><span class="tag">Linux</span><span class="tag">Docker</span><span class="tag">Bash</span></div></div>
+          <div class="build bevel"><div class="pic"><svg id="b2" aria-hidden="true"></svg></div><h6>Vue workshop app</h6><p>An open-source app I used to teach students components, state and reactivity, live.</p><div class="tags"><span class="tag">Vue.js</span><span class="tag">Teaching</span></div></div>
+          <div class="build bevel"><div class="pic"><svg id="b3" aria-hidden="true"></svg></div><h6>This website</h6><p>A block town you can walk around as my cat. Source code is public.</p><div class="tags"><span class="tag">Next.js</span><span class="tag">Three.js</span><span class="tag">Rapier</span></div></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="qh">Achievements</div>
+        <div class="adv">
+          <div class="toastq bevel"><div class="item"><b style="color:var(--lantern)">A</b></div><div><b>Top of the class</b><span>CS degree, UTM, CGPA 3.97</span></div></div>
+          <div class="toastq bevel"><div class="item"><b style="color:var(--lantern)">4</b></div><div><b>Perfect score</b><span>Foundation, Universiti Malaya, CGPA 4.0</span></div></div>
+          <div class="toastq bevel"><div class="item"><b style="color:var(--moss)">3</b></div><div><b>Party leader</b><span>Led a team of 3 developers</span></div></div>
+        </div>
+      </div>
+
+      <div class="contact bevel">
+        <div><h6>Hiring? Say hi.</h6><p>Open to roles in any industry. I work in English and Malay.</p></div>
+        <div><span class="btn">Email me</span><span class="btn stone">LinkedIn</span><span class="btn stone">GitHub</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<script>
+/* ---------- tiny isometric voxel renderer ---------- */
+function hex2rgb(h){h=h.replace('#','');return [0,2,4].map(i=>parseInt(h.slice(i,i+2),16))}
+function shade(h,f){return 'rgb('+hex2rgb(h).map(v=>Math.max(0,Math.min(255,Math.round(v*f)))).join(',')+')'}
+function rnd(seed){let s=seed;return()=>{s=(s*16807)%2147483647;return s/2147483647}}
+function renderVox(svg,vox,{s=14,pad=10,noise=0.08,seed=7}={}){
+  const r=rnd(seed), key=(x,y,z)=>x+','+y+','+z, set=new Set(vox.map(v=>key(v.x,v.y,v.z)));
+  const P=(x,y,z)=>[(x-y)*s,(x+y)*s/2-z*s];
+  let minX=1e9,minY=1e9,maxX=-1e9,maxY=-1e9;
+  vox.forEach(v=>{[[0,0,0],[1,0,0],[0,1,0],[1,1,0],[0,0,1],[1,0,1],[0,1,1],[1,1,1]].forEach(([a,b,c])=>{const[px,py]=P(v.x+a,v.y+b,v.z+c);minX=Math.min(minX,px);maxX=Math.max(maxX,px);minY=Math.min(minY,py);maxY=Math.max(maxY,py)})});
+  vox.sort((a,b)=>(a.x+a.y+a.z)-(b.x+b.y+b.z)||a.z-b.z);
+  let out='';
+  const poly=(pts,fill,glow)=>{out+='<polygon points="'+pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')+'" fill="'+fill+'" stroke="'+fill+'" stroke-width=".6"'+(glow?' filter="url(#glow)"':'')+'/>'};
+  vox.forEach(v=>{
+    const n=v.flat?1:1+(r()-.5)*noise*2, {x,y,z}=v, d=v.s||1;
+    const f=v.front?[.62,1.18,.42]:[1.12,.86,.66];   // letters: the glyph face is the brightest
+    if(!set.has(key(x,y,z+d)))poly([P(x,y,z+d),P(x+d,y,z+d),P(x+d,y+d,z+d),P(x,y+d,z+d)],shade(v.c,f[0]*n),v.glow);
+    if(!set.has(key(x,y+d,z)))poly([P(x,y+d,z),P(x+d,y+d,z),P(x+d,y+d,z+d),P(x,y+d,z+d)],shade(v.c,f[1]*n),v.glow);
+    if(!set.has(key(x+d,y,z)))poly([P(x+d,y,z),P(x+d,y+d,z),P(x+d,y+d,z+d),P(x+d,y,z+d)],shade(v.c,f[2]*n),v.glow);
+  });
+  const w=maxX-minX+pad*2,h=maxY-minY+pad*2;
+  svg.setAttribute('viewBox',(minX-pad)+' '+(minY-pad)+' '+w+' '+h);
+  svg.innerHTML='<defs><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>'+out;
+}
+const V=[]; function add(arr,x,y,z,c,o={}){arr.push(Object.assign({x,y,z,c},o))}
+function box(arr,x0,y0,z0,dx,dy,dz,c,fn){for(let x=x0;x<x0+dx;x++)for(let y=y0;y<y0+dy;y++)for(let z=z0;z<z0+dz;z++)add(arr,x,y,z,fn?fn(x,y,z):c)}
+
+/* the cat: silver classic tabby, folded ears, amber eyes, black collar, silver bell. faces +x */
+const SIL='#B8BEC2', SIL2='#CDD2D5', STR='#4B4F57', PALE='#E4E6E3';
+function cat(arr,ox,oy,oz,sc=1){
+  const A=(x,y,z,c,o)=>add(arr,ox+x*sc,oy+y*sc,oz+z*sc,c,Object.assign({s:sc},o));
+  // legs
+  [[0,0],[0,2],[4,0],[4,2]].forEach(([x,y])=>A(x,y,0,SIL2));
+  // body
+  for(let x=0;x<5;x++)for(let y=0;y<3;y++)for(let z=1;z<3;z++){
+    const stripe=z===2&&x%2===1&&y!==1;
+    A(x,y,z,stripe?STR:(z===1?SIL2:SIL));
+  }
+  // head (3x3x3), x 5..7
+  for(let x=5;x<8;x++)for(let y=0;y<3;y++)for(let z=2;z<5;z++){
+    let c=SIL;
+    if(z===4&&y===1&&x<7)c=STR;            // forehead stripe
+    if(z===4&&x===5)c=STR;                 // back of head stripe
+    if(x===7&&z===2)c=PALE;                // muzzle
+    A(x,y,z,c);
+  }
+  A(7,0,3,'#E8A53A',{glow:true}); A(7,2,3,'#E8A53A',{glow:true}); // amber eyes
+  A(7,1,2,'#D9A3A0');                     // nose
+  // folded ears: low flat blocks tipped forward
+  A(6,0,5,STR); A(6,2,5,STR);
+  // collar + bell
+  for(let y=0;y<3;y++)A(5,y,2,'#15121C');
+  A(8,1,1,'#E7ECEF');
+  // tail, banded with dark tip
+  A(-1,1,2,SIL); A(-2,1,3,STR); A(-2,1,4,SIL); A(-2,1,5,STR);
+}
+
+/* pixel letters */
+const FONT={H:['1001','1001','1111','1001','1001'],U:['1001','1001','1001','1001','0110'],S:['0111','1000','0110','0001','1110'],N:['1001','1101','1011','1001','1001'],Y:['10001','01010','00100','00100','00100']};
+function word(arr,str,ox,oy,oz,colors){let x=ox;[...str].forEach((ch,i)=>{const g=FONT[ch];g.forEach((row,ri)=>[...row].forEach((b,ci)=>{if(b==='1'){add(arr,x+ci,oy,oz+(4-ri),colors[i%colors.length],{front:true,flat:true})}}));x+=g[0].length+2})}
+
+/* HERO */
+(()=>{const a=[];
+  box(a,0,0,0,42,7,1,null,(x,y)=>((x*7+y*3)%5===0)?'#6E6A79':'#7E7A8C');        // stone plaza
+  box(a,0,0,1,42,1,1,null,()=> '#6E9A3E');                                        // moss edge back
+  word(a,'HUSNY',1,2,1,['#C2553C','#D9B074','#C2553C','#D9B074','#C2553C']);     // brick + sandstone letters
+  cat(a,32,3,1);                                                                  // the cat sits at the end of the name
+  // lantern posts
+  box(a,0,6,1,1,1,3,'#7A5434'); add(a,0,6,4,'#FFD34E',{glow:true});
+  box(a,41,6,1,1,1,3,'#7A5434'); add(a,41,6,4,'#FFD34E',{glow:true});
+  renderVox(document.getElementById('hero'),a,{s:15,pad:16});
+})();
+
+/* STREET (game) */
+function street(seed){const a=[];
+  box(a,0,0,0,26,18,1,null,(x,y)=>(y>=7&&y<=10)?((x+y)%3?'#5D5868':'#686373'):((x*3+y)%4?'#6E9A3E':'#7BA847'));
+  // left row of shops (along x, y=0..5)
+  const shops=[{x:1,c:'#B5523B',s:'#3FB8C9'},{x:8,c:'#A87B4F',s:'#E8475F'},{x:15,c:'#8E8AA0',s:'#F2675A'},{x:21,c:'#B5523B',s:'#8BC34A'}];
+  shops.forEach((sh,i)=>{box(a,sh.x,0,1,5,5,5+(i%2)*2,sh.c);
+    box(a,sh.x,5,4,5,1,1,sh.s,null); a.slice(-5).forEach(v=>v.glow=true);            // glowing sign band
+    box(a,sh.x+1,5,1,3,1,2,'#2A2038');                                              // door/window
+    add(a,sh.x+2,5,2,'#FFD34E',{glow:true});});
+  // right row
+  // near side kept low so the camera can see the cat: hedges and a bench
+  box(a,2,14,1,7,2,1,'#4F7A2C'); box(a,12,14,1,4,1,1,'#A87B4F'); box(a,19,14,1,6,2,1,'#4F7A2C');
+  // street lamps + crates
+  [4,12,20].forEach(x=>{box(a,x,6,1,1,1,3,'#3A3346');add(a,x,6,4,'#FFD34E',{glow:true})});
+  box(a,10,11,1,2,1,1,'#A87B4F');add(a,10,11,2,'#A87B4F');
+  // NPC cat snoozing
+  cat(a,4,11,1,.5);
+  // player cat, heading toward the NestJS shop
+  cat(a,11,8,1,.5);
+  renderVox(document.getElementById(seed),a,{s:16,pad:10});
+}
+street('street'); street('street-m'); street('street-m2');
+
+/* sign labels on top of street shops: hotbar */
+const DIST=[
+  {n:'Rooftop',c:'#C9A36A',g:'R',v:1},{n:'Plaza',c:'#8E8AA0',g:'P',v:1},{n:'Market',c:'#E8475F',g:'M',v:1,on:1},
+  {n:'Exchange',c:'#3FB8C9',g:'E'},{n:'Builds',c:'#B5523B',g:'B'},{n:'Darkroom',c:'#D63A3A',g:'D'},{n:'Café',c:'#FFD34E',g:'C'},{n:'Tower',c:'#6E9A3E',g:'T'}];
+document.getElementById('hotbar').innerHTML=DIST.map(d=>`<div class="slot${d.on?' on':''}" title="${d.n}"><svg viewBox="0 0 9 9"><rect x="1" y="1" width="7" height="7" fill="${d.c}"/><rect x="1" y="1" width="7" height="1" fill="#fff5"/><rect x="1" y="7" width="7" height="1" fill="#0005"/><text x="4.5" y="6.6" font-family="Jersey 10" font-size="6" text-anchor="middle" fill="#1B1424">${d.g}</text></svg>${d.v?'<span class="tick">✓</span>':''}</div>`).join('');
+
+/* MAP */
+(()=>{const T={
+  '.':'#6E9A3E', ',':'#7BA847', '=':'#5D5868', 'R':'#C9A36A','M':'#E8475F','P':'#8E8AA0','E':'#3FB8C9','B':'#B5523B','D':'#7A2A2A','C':'#E0B040','T':'#3C2F63','L':'#4E8E8E','~':'#3E6FA0'};
+  const rows=[
+  '..,...,....,....,...,..~~',
+  '.LLLL..,..TTTT..,..DDDD.~',
+  '.LLLL.....TTTT.....DDDD..',
+  '.LLLL..,..TTTT.,...DDDD..',
+  '...=.......=.......=..,..',
+  '...=========.=========...',
+  '.,.=.......PPP.......=...',
+  'BBBB=......PPP......=CCCC',
+  'BBBB=======PPP=======CCCC',
+  'BBBB.......PPP.......CCCC',
+  '.,.=........=........=.,.',
+  'EEEE=.......=....,...=...',
+  'EEEE=.....MMMMM......=...',
+  'EEEE......MMMMM...,..,...',
+  '..,.......MMMMM......~~..',
+  '...,..,.....=.....,..~~~.',
+  '.,........RRRRR..........',
+  '..........RRRRR...,......'];
+  const sz=12;let out='';rows.forEach((r,y)=>[...r].forEach((ch,x)=>{const c=T[ch]||T['.'];out+=`<rect x="${x*sz}" y="${y*sz}" width="${sz}" height="${sz}" fill="${c}"/>`;if('RMPEBDCTL'.includes(ch))out+=`<rect x="${x*sz}" y="${y*sz}" width="${sz}" height="2" fill="#ffffff30"/><rect x="${x*sz}" y="${y*sz+sz-2}" width="${sz}" height="2" fill="#00000035"/>`;}));
+  const labels=[['L','Lab',2.5,2],['T','Tower',12,2],['D','Darkroom',21,2],['B','Builds',2,8],['P','Plaza',12.5,7.9],['C','Café',23,8],['E','Exchange',3.6,12],['M','Market',12.5,13],['R','Rooftop',12.5,16.9]];
+  labels.forEach(([k,n,x,y])=>{out+=`<text x="${x*sz}" y="${y*sz+8}" font-family="Jersey 10" font-size="15" text-anchor="middle" fill="#F3E9D2" stroke="#1B1424" stroke-width="3" paint-order="stroke">${n}</text>`});
+  // cat marker
+  out+=`<rect x="${12*sz+2}" y="${11*sz+2}" width="8" height="8" fill="#B8BEC2" stroke="#1B1424" stroke-width="2"/>`;
+  const m=document.getElementById('map');m.setAttribute('viewBox',`0 0 ${rows[0].length*sz} ${rows.length*sz}`);m.innerHTML=out;
+  const L=[
+    ['R','#C9A36A','Rooftop','Where you start. Your name in blocks and the first jump down.'],
+    ['M','#E8475F','Market Street','One shop per tool. The four biggest are React, React Native, Laravel and NestJS.'],
+    ['E','#3FB8C9','The Exchange','Your two roles, one floor each, plus a trophy wall for both CGPAs.'],
+    ['B','#B5523B','Builds Yard','Your projects as things you can walk around: a server rack, a classroom, a tiny model of this town.'],
+    ['D','#7A2A2A','Darkroom','Photos pegged on lines under red light, and a projector for your showreel.'],
+    ['C','#E0B040','Cat Café','About you, your cat, and a few sleepy cats to meow at.'],
+    ['L','#4E8E8E','The Lab','Closed for now. Opens when your AI projects are ready.'],
+    ['T','#3C2F63','Signal Tower','The highest climb. Contact is waiting at the top, and in the corner of every screen.']];
+  document.getElementById('legend').innerHTML=L.map(([g,c,n,t])=>`<div class="leg bevel"><span class="sw" style="background:${c}">${g}</span><div><b>${n}</b><span>${t}</span></div></div>`).join('');
+})();
+
+/* INVENTORY */
+(()=>{const S=[['React','#3FB8C9',3,1],['React Native','#5AA9E6',3,1],['Laravel','#F2675A',3,1],['NestJS','#E8475F',3,1],['TypeScript','#4A7FD1',3],['Node.js','#6E9A3E',3],['Vue.js','#4FB286',2],['PHP','#8B87C4',3],['PostgreSQL','#5B83B5',2],['MySQL','#D99A3C',3],['Docker','#3D9BD9',2],['Next.js','#E7E2D6',1],['ChartJS','#E8475F',1],['Linux','#E0B040',1]];
+  document.getElementById('inv').innerHTML=S.map(([n,c,y,core])=>`<div class="cell${core?' core':''}"><span class="ico" style="background:${c}"></span><span class="nm">${n}</span><span class="n">${y}</span></div>`).join('');})();
+
+/* small builds + quick-view cat */
+(()=>{let a=[];box(a,0,0,0,4,3,1,'#5D5868');box(a,1,1,1,2,1,4,'#2A2038');for(let z=1;z<5;z++)add(a,1,2,z,z%2?'#6E9A3E':'#3FB8C9',{glow:true});renderVox(document.getElementById('b1'),a,{s:12});
+  a=[];box(a,0,0,0,5,3,1,'#A87B4F');box(a,0,0,1,5,1,3,'#2F4A3A');add(a,1,1,1,'#E7E2D6');add(a,3,1,1,'#E7E2D6');renderVox(document.getElementById('b2'),a,{s:12});
+  a=[];box(a,0,0,0,5,4,1,'#6E9A3E');box(a,0,0,1,2,2,3,'#B5523B');box(a,3,0,1,2,2,2,'#8E8AA0');add(a,3,3,1,'#B8BEC2');add(a,4,3,1,'#B8BEC2');renderVox(document.getElementById('b3'),a,{s:12});
+  a=[];box(a,0,0,0,10,5,1,null,(x,y)=>(x+y)%2?'#7E7A8C':'#6E6A79');cat(a,2,1,1);renderVox(document.getElementById('qcat'),a,{s:18,pad:12});
+})();
+</script>
+</body>
+</html>
