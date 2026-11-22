@@ -19,9 +19,14 @@ describe('content release checks', () => {
       raw?.startsWith('https://'),
       'Set NEXT_PUBLIC_SITE_URL to your production https URL (for example https://your-domain.tld); otherwise canonicals fall back to localhost.',
     ).toBe(true);
-    const host = new URL(raw as string).hostname.replace(/^www\./, '');
+    let host = '';
+    try {
+      host = new URL(raw as string).hostname.replace(/^www\./, '');
+    } catch {
+      expect.fail(`NEXT_PUBLIC_SITE_URL "${raw}" is not a valid URL. Set it to your real https domain.`);
+    }
     expect(
-      ['example.com', 'localhost', '127.0.0.1'].includes(host),
+      ['example.com', 'your-domain.tld', 'localhost', '127.0.0.1', '[::1]', '::1'].includes(host),
       `NEXT_PUBLIC_SITE_URL host "${host}" is a placeholder. Set it to your real domain.`,
     ).toBe(false);
   });
