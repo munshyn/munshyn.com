@@ -29,6 +29,6 @@ export const projects: Project[] = [
     summary: 'Next.js, React Three Fiber and Rapier. Public repo.',
     stack: ['Next.js', 'React Three Fiber', 'Rapier'],
     highlights: ['Public repository.'],
-    links: { repo: 'TODO repo url' },
+    links: { repo: 'https://github.com/munshyn/munshyn.com' },
   },
 ];

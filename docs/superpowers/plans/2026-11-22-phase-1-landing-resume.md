@@ -339,7 +339,7 @@ export function IsoArt(props: { voxels: Voxel[]; label?: string; className?: str
   - **`Achievements`:** shows `Top of the class` and `CS degree, UTM, CGPA 3.97`.
   - **`Cats`:** two images with the content alt text.
   - **`Footer`:** contains `Built with Next.js and React Three Fiber` and a credits line.
-  - **Privacy:** rendering the whole `ResumePage` contains no `+60`, `1234567` or `Sample Street`.
+  - **Privacy:** rendering the whole `ResumePage` contains no `+60` or `tel:` link.
 - [ ] **Step 2: Run** `npx vitest run tests/unit/resume`, expected FAIL.
 - [ ] **Step 3: Implement** to match mockup screen 5.
   - **Page frame:** background `#241B33`, inner `max-w-[1180px]`, sections separated by 40px.

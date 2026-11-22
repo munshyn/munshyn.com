@@ -39,9 +39,10 @@ describe('Inventory', () => {
 
 describe('Builds', () => {
   it('renders an article per project with hidden thumbnails and tags, skipping TODO links', () => {
-    const { container } = render(<Builds projects={content.projects} />);
+    const todoProjects = content.projects.map((p) => ({ ...p, links: { live: 'TODO live', repo: 'TODO repo' } }));
+    const { container } = render(<Builds projects={todoProjects} />);
     const articles = container.querySelectorAll('article');
-    expect(articles.length).toBe(content.projects.length);
+    expect(articles.length).toBe(todoProjects.length);
     articles.forEach((a) => {
       expect(a.querySelector('svg[aria-hidden="true"]')).toBeTruthy();
     });
@@ -104,7 +105,10 @@ describe('Footer', () => {
     ).toBeTruthy();
   });
   it('renders no source link while the repo is a TODO', () => {
-    const { container } = render(<Footer />);
+    const projects = content.projects.map((p) =>
+      p.slug === 'this-site' ? { ...p, links: { repo: 'TODO repo url' } } : p,
+    );
+    const { container } = render(<Footer projects={projects} />);
     expect(container.querySelectorAll('a').length).toBe(0);
     expect(container.textContent).not.toContain('TODO');
   });
@@ -132,8 +136,7 @@ describe('ResumePage', () => {
     expect(screen.queryByRole('heading', { name: 'Photos and video' })).toBeNull();
     const html = container.innerHTML;
     expect(html).not.toContain('+60');
-    expect(html).not.toContain('1234567');
-    expect(html).not.toContain('Sample Street');
+    expect(html).not.toContain('tel:');
     expect(html).not.toContain('TODO');
     // raw-address-in-source is pinned by the EmailLink test; jsdom decodes entities in innerHTML.
   });

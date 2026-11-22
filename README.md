@@ -1,44 +1,85 @@
-# Block Town
+# munshyn.com
 
-Husny's portfolio site, built as a small block-style pixel town. Phase 1 is the landing page (`/`) and a plain resume view (`/resume`). Phase 2, the 3D town at `/play`, comes next.
+The personal portfolio of **Husny Musharraf**, a software engineer. It's built as **Block Town**: a small block-built town at dusk, retro pixel type, and chunky bevelled UI. My cat, Lonnie Lorem, lives here too.
 
-Stack: Next.js 16 (App Router), React 19, Tailwind 4, TypeScript. Both pages are server-rendered with no client components except the optional analytics script.
+- **`/`**: the landing page. My name is built from blocks and assembles itself when the page loads.
+- **`/resume`**: a plain, fast résumé for recruiters. Experience is a quest log, skills are an inventory, projects are things I've built, and there are achievements and my cats.
+- **`/play`** *(coming in Phase 2)*: a 3D town you explore as Lonnie, with WASD on desktop and a joystick on mobile. Every shop sign and poster is part of my résumé.
 
-This Next.js version has breaking changes from older releases. Check `node_modules/next/dist/docs/` before using an API you are unsure about.
+## Highlights
 
-## Run it
+- **No client JavaScript on the main pages.** Both pages are React Server Components. The block art is drawn as SVG on the server by a small isometric voxel renderer (`lib/voxel`). The landing motion is pure CSS and turns off when your system asks for reduced motion.
+- **One content source.** Everything I say about myself lives in typed files under `content/`, and the pages (and later the 3D town) read from it.
+- **Release guard.** A production build fails if any placeholder (`TODO`) is left in the content, a phone-number-like string appears, or the site URL is missing or a placeholder.
+- **Privacy by default.** No phone number or street address. The email is HTML-entity-encoded, so it isn't sitting in the page source for scrapers.
+- **Tested.**
+  - Vitest unit tests.
+  - Playwright end-to-end tests on desktop and mobile, covering 360px layouts, keyboard focus, JS-disabled email links and SEO tags.
+  - axe accessibility scans.
+  - A screenshot-based contrast check for text on the gradient sky.
+
+## Tech stack
+
+Next.js 16 (App Router, Turbopack) · React 19 · TypeScript · Tailwind CSS 4 · Vitest + Testing Library · Playwright + axe · Umami analytics (optional). Phase 2 adds React Three Fiber and Rapier.
+
+> This Next.js version has breaking changes from older releases. Before using an API you're unsure about, check `node_modules/next/dist/docs/`.
+
+## Getting started
+
+Requires Node.js 20 or newer.
 
 ```bash
 npm install
-npm run dev        # http://localhost:3000
+npm run dev            # http://localhost:3000
 ```
 
 | Script | What it does |
 | --- | --- |
-| `npm run dev` | Dev server (Turbopack) |
+| `npm run dev` | Development server |
 | `npm run build` | Production build. Runs the release guard first (`prebuild`) |
 | `npm start` | Serve the production build |
 | `npm test` | Unit tests (Vitest) |
-| `npm run test:e2e` | End-to-end, accessibility and responsive checks (Playwright) |
+| `npm run test:e2e` | End-to-end, accessibility and responsive tests (Playwright) |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run lint` | ESLint |
 
-Playwright needs a browser once: `npx playwright install chromium`.
+Playwright needs its browser once: `npx playwright install chromium`.
 
-## Edit the content
+## Project structure
 
-All copy lives in typed files under `content/`. Edit them, not the components.
+```
+app/                 routes: / (landing), /resume, OG image, icon, robots, sitemap
+components/
+  landing/           hero and nav
+  resume/            résumé sections (quest log, inventory, builds, cats, …)
+  ui/                bevelled panels, buttons, item slots, sky backdrop, IsoArt
+  contact/           encoded email link and contact buttons
+content/             all copy and data (typed), plus the validator
+lib/
+  voxel/             voxel models (the cat, HUSNY letters, props) and the isometric SVG renderer
+  seo.ts, site.ts    per-page metadata and the site URL
+tests/unit, tests/e2e
+docs/superpowers/    design spec, implementation plan and mockups
+assets/fonts/        Jersey 15 (OFL), used by the OG image
+```
 
-- `profile.ts`: name, headline, pitch, intro paragraph
-- `experience.ts`, `projects.ts`, `ai.ts`, `skills.ts`, `education.ts`, `achievements.ts`, `media.ts`, `cats.ts`, `features.ts`
-- `cats.ts`: one entry per cat, shown as a named block model on the résumé (first cat: Lonnie Lorem). Add an optional `coat` of 6-digit hex colours to recolour a cat; without it the cat is the default silver tabby
-- `contact.ts`: email, GitHub, résumé PDF link
-- `index.ts` combines all content into one object
-- `types.ts` defines the shapes. `validate.ts` checks them.
+## Editing the content
 
-Optional sections (GitHub link, résumé PDF, media, AI) disappear when empty, so there are no dead links or empty headings.
+Edit the files in `content/`, not the components.
 
-Privacy: the phone number and street address are never rendered. Location is "Johor Bahru, Malaysia". The email is HTML-entity-encoded, so the raw address is not in the page source.
+| File | What's in it |
+| --- | --- |
+| `profile.ts` | Name, headline, pitch, intro, location |
+| `experience.ts` | Roles, newest first |
+| `projects.ts` | Things I've built, with links |
+| `skills.ts` | Inventory. The core four get a gold frame; the number shown is years of use |
+| `education.ts`, `achievements.ts` | Degrees and unlocked achievements |
+| `cats.ts` | One entry per cat, shown as a named block model. Add an optional `coat` of 6-digit hex colours to give a cat its own look |
+| `ai.ts`, `media.ts` | AI projects and photos/videos. Their sections stay hidden while these are empty |
+| `contact.ts` | Email, LinkedIn, GitHub, résumé PDF |
+| `features.ts` | Feature flags (e.g. `play` for the 3D town) |
+
+`types.ts` defines the shapes, `validate.ts` checks them, and `index.ts` combines everything. Optional links and sections disappear when they're empty, so there are no dead links or empty headings.
 
 ## Environment variables
 
@@ -46,75 +87,67 @@ Copy `.env.example` to `.env.local` for local work. In production, set them in V
 
 | Name | Required | Purpose |
 | --- | --- | --- |
-| `NEXT_PUBLIC_SITE_URL` | Yes, for production | Full https origin, no trailing slash. Used for canonicals, Open Graph, sitemap, robots. Falls back to `http://localhost:3000` when unset. A trailing slash is stripped automatically (`lib/site.ts`) |
-| `NEXT_PUBLIC_UMAMI_WEBSITE_ID` | No | Umami Cloud website id. When empty, no analytics script is added |
+| `NEXT_PUBLIC_SITE_URL` | Production | Full https origin, e.g. `https://munshyn.com`. Used for canonical URLs, Open Graph, the sitemap and robots. Falls back to `http://localhost:3000` when unset; a trailing slash is stripped |
+| `NEXT_PUBLIC_UMAMI_WEBSITE_ID` | No | Umami Cloud website id. When empty, no analytics script loads |
 
-Never commit real ids or secrets. `.env*` is ignored by version control except `.env.example`.
+Never commit real ids or secrets. `.env*` files are git-ignored, except `.env.example`.
 
 ## Release guard
 
-Any `TODO` string in `content/` fails the build when `VERCEL_ENV=production` or `RELEASE=1`. In those modes `NEXT_PUBLIC_SITE_URL` must also be set and start with `https://`, and its host cannot be `example.com`, `localhost` or `127.0.0.1`. The check is `tests/unit/content/release.test.ts` and runs as `prebuild`, so a production deploy only succeeds once it passes. Outside release mode, TODOs are allowed so you can work on the site.
+When `VERCEL_ENV=production` or `RELEASE=1`, `prebuild` runs `tests/unit/content/release.test.ts`. The build fails if:
 
-The guard reads real environment variables only (`RELEASE`, `VERCEL_ENV`, `NEXT_PUBLIC_SITE_URL`), not `.env` files. On Vercel the build command must stay `npm run build` so `prebuild` runs; overriding it skips the guard.
+- any string in `content/` contains `TODO`
+- something that looks like a phone number appears in the content
+- `NEXT_PUBLIC_SITE_URL` is missing, isn't `https://`, isn't a valid URL, or uses a placeholder host (`example.com`, `your-domain.tld`, `localhost`)
 
-Check it any time:
+The guard reads real environment variables only, not `.env` files. On Vercel, keep the build command as `npm run build` so `prebuild` runs.
 
-PowerShell:
+Run it by hand:
 
 ```powershell
-$env:RELEASE='1'; $env:NEXT_PUBLIC_SITE_URL='https://your-domain.tld'; npx vitest run tests/unit/content/release.test.ts
+# PowerShell
+$env:RELEASE='1'; $env:NEXT_PUBLIC_SITE_URL='https://munshyn.com'; npx vitest run tests/unit/content/release.test.ts
 Remove-Item Env:RELEASE, Env:NEXT_PUBLIC_SITE_URL
 ```
 
-Git Bash / macOS / Linux:
-
 ```bash
-RELEASE=1 NEXT_PUBLIC_SITE_URL=https://your-domain.tld npx vitest run tests/unit/content/release.test.ts
+# Git Bash / macOS / Linux
+RELEASE=1 NEXT_PUBLIC_SITE_URL=https://munshyn.com npx vitest run tests/unit/content/release.test.ts
 ```
 
-## Assets and licensing
+## Deploying
 
-- Display font Jersey 15 is OFL-licensed and committed in `assets/fonts/` with its license (`OFL.txt`).
-- Body font IBM Plex Mono is loaded through `next/font/google`.
-- All other art is original or CC0. Do not add Minecraft or Stray logos, fonts, textures or creatures, and nothing with a non-CC0 license.
+1. Import this repo into Vercel and keep the default build command.
+2. Set `NEXT_PUBLIC_SITE_URL` (e.g. `https://munshyn.com`) and, optionally, `NEXT_PUBLIC_UMAMI_WEBSITE_ID`.
+3. Point the domain at Vercel.
 
-## Design docs
+Production deploys stay blocked until the release guard passes.
 
-Under `docs/superpowers/`:
+### Before launch
 
-- `specs/2026-11-22-cat-city-portfolio-design.md`: design spec
-- `plans/2026-11-22-phase-1-landing-resume.md`: Phase 1 plan
-- `mockups/block-town.html`: the current visual mockup (`neon-cat-city-superseded.html` is the old direction)
+- [ ] `content/projects.ts`: add the Vue workshop app's live URL (currently a `TODO`)
+- [ ] `content/contact.ts`: add a web-safe résumé PDF, without phone number or address, under `public/` and link it in `resumeUrl` (currently a `TODO`)
+- [ ] `content/skills.ts`: confirm the years for skills beyond the core four (marked with a `TODO confirm years` comment, which the guard can't see)
+- [ ] `content/profile.ts`: confirm the headline, pitch and intro copy
+- [ ] Create the Umami site (optional)
 
-## Before launch
+## Design
 
-Owner steps. None of these are automated.
+The full design lives in `docs/superpowers/`:
 
-1. Create the GitHub repo and push this branch.
-2. Import the repo into Vercel.
-3. Set `NEXT_PUBLIC_SITE_URL` in Vercel to your real production https URL.
-4. Create an Umami Cloud site and set `NEXT_PUBLIC_UMAMI_WEBSITE_ID` in Vercel.
-5. Replace the placeholders the release guard reports (current output below):
-   - `projects[1].links.live` (`content/projects.ts`): URL of the Vue app
-   - `projects[2].links.repo` (`content/projects.ts`): URL of this repo
-   - `contact.github` (`content/contact.ts`): GitHub profile URL
-   - `contact.resumeUrl` (`content/contact.ts`): web-safe résumé PDF without phone number or address (put it in `public/` and link to it)
-6. Confirm skill years in `content/skills.ts` (`TODO confirm years`). Years beyond the core four are estimates.
-7. Confirm the headline ("I build payment systems that don't drop a cent.") and the pitch line in `content/profile.ts`. They are proposed copy.
-8. Confirm the intro paragraph in `content/profile.ts`. It is a first-person paraphrase.
-9. Run the release check and make sure it passes.
+- `specs/2026-11-22-cat-city-portfolio-design.md`: the design spec (vision, town layout, art direction, phases)
+- `plans/2026-11-22-phase-1-landing-resume.md`: the Phase 1 implementation plan
+- `mockups/block-town.html`: the approved visual mockup. Open it in a browser. `neon-cat-city-superseded.html` is the earlier direction.
 
-Release check output today (as of 2026-11-22):
+## Roadmap
 
-```
-$ RELEASE=1 npx vitest run tests/unit/content/release.test.ts
- FAIL  content has no release errors
-  projects[1].links.live: contains TODO
-  projects[2].links.repo: contains TODO
-  contact.github: contains TODO
-  contact.resumeUrl: contains TODO
- FAIL  NEXT_PUBLIC_SITE_URL is set to a real https URL
-  Set NEXT_PUBLIC_SITE_URL to your production https URL (for example https://your-domain.tld); otherwise canonicals fall back to localhost.
-```
+- **Phase 1:** landing page and résumé view. ✅
+- **Phase 2:** the 3D town at `/play`: Lonnie's controls and camera, HUD and sign panels, Rooftop, Market Street, Plaza, Builds Yard, Signal Tower.
+- **Phase 3:** the full town: The Exchange, Darkroom, Cat Café, The Lab (AI work), NPC cats, sound, easter eggs.
 
-Note: the `TODO confirm years` comment in `content/skills.ts` is a code comment, so the guard does not catch it. Check it by hand.
+## Credits and licensing
+
+- **Fonts:** [Jersey 15](https://fonts.google.com/specimen/Jersey+15) and [IBM Plex Mono](https://fonts.google.com/specimen/IBM+Plex+Mono), both under the SIL Open Font License. The Jersey 15 file and its licence are in `assets/fonts/`.
+- **Art:** all block art and models are original and generated in code.
+- **Inspiration:** the voxel look is a genre. This project uses no Minecraft or Stray logos, fonts, textures, creatures or UI.
+- **Code:** © Husny Musharraf. Feel free to read it and learn from it. Please don't redeploy it as your own portfolio.
