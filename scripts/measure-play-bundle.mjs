@@ -82,7 +82,7 @@ try {
       res
         .body()
         .then((buf) => {
-          files.set(url.pathname, { gz: gzipSync(buf, { level: 9 }).length, game: /three|rapier|WebGLRenderer/.test(buf.toString('latin1')) })
+          files.set(url.pathname, { gz: gzipSync(buf, { level: 9 }).length, game: /WebGLRenderer|rapier/.test(buf.toString('latin1')) })
         })
         .catch((e) => failures.push(`${url.pathname}: ${e.message}`)),
     )

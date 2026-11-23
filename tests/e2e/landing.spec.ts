@@ -86,3 +86,26 @@ test.describe('motion', () => {
     expect(over).toBe(false)
   })
 })
+
+test('Play as my cat opens the town with a ready canvas', async ({ page }) => {
+  await page.goto('/')
+  const play = page.getByRole('link', { name: 'Play as my cat' })
+  await expect(play).toHaveAttribute('href', '/play')
+  await expect(play).toHaveAttribute('data-umami-event', 'play-start')
+  await play.click()
+  await expect(page).toHaveURL(/\/play$/)
+  await expect(page.locator('#game-root[data-state="ready"] canvas')).toBeVisible({ timeout: 20_000 })
+})
+
+test('the landing play bar completes once the bundle is warm', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.locator('[data-loadbar]')).toHaveAttribute('data-state', 'ready', { timeout: 30_000 })
+})
+
+test('the landing play link works without JavaScript', async ({ browser }) => {
+  const ctx = await browser.newContext({ javaScriptEnabled: false })
+  const page = await ctx.newPage()
+  await page.goto('/')
+  await expect(page.getByRole('link', { name: 'Play as my cat' })).toHaveAttribute('href', '/play')
+  await ctx.close()
+})

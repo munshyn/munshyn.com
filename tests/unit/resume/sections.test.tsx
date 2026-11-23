@@ -8,6 +8,7 @@ import { AiSection } from '@/components/resume/AiSection';
 import { Media } from '@/components/resume/Media';
 import { Achievements } from '@/components/resume/Achievements';
 import { Cats } from '@/components/resume/Cats';
+import { ResumeHero } from '@/components/resume/ResumeHero';
 import { Footer } from '@/components/resume/Footer';
 import ResumePage from '@/app/resume/page';
 
@@ -118,6 +119,18 @@ describe('Footer', () => {
     );
     render(<Footer projects={projects} />);
     expect(screen.getByRole('link', { name: 'Source code' }).getAttribute('href')).toBe('https://github.com/x/y');
+  });
+});
+
+describe('ResumeHero play link', () => {
+  it('shows Play as my cat linking to /play', () => {
+    render(<ResumeHero profile={content.profile} contact={content.contact} features={{ play: true }} />);
+    const a = screen.getByRole('link', { name: /play as my cat/i });
+    expect(a.getAttribute('href')).toBe('/play');
+    expect(a.getAttribute('data-umami-event')).toBe('play-start');
+  });
+  it('is on in the shipped content', () => {
+    expect(content.features.play).toBe(true);
   });
 });
 

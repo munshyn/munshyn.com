@@ -2,6 +2,7 @@ import type { Content } from '@/content/types';
 import { heroScene } from '@/lib/voxel/models/scenes';
 import { IsoArt } from '@/components/ui/IsoArt';
 import { Button } from '@/components/ui/Button';
+import { PlayButton } from './PlayButton';
 import { ContactLinks } from '@/components/contact/ContactLinks';
 
 const ART_LABEL = "The name HUSNY built from blocks, with Husny's silver tabby cat sitting at the end";
@@ -14,11 +15,7 @@ export function Hero({ content }: { content: Content }) {
         <h1 className="landing-name">{content.profile.name}</h1>
         <p className="landing-pitch">{content.profile.pitch}</p>
         <div className="landing-ctas">
-          {content.features.play && (
-            <Button href="/play" variant="lantern" data-umami-event="play-start">
-              Play as my cat
-            </Button>
-          )}
+          {content.features.play && <PlayButton />}
           <Button
             href="/resume"
             variant={content.features.play ? 'stone' : 'lantern'}

@@ -345,10 +345,18 @@ Each phase deploys on its own. **Placeholder content never goes live.**
    - Landing with the block-name hero.
    - Résumé view, contact, analytics, OG image.
    - Useful to recruiters by itself. The Play button is hidden.
-2. **Phase 2: The town, core.**
+2. **Phase 2: The town, core. Done.**
    - Cat rig and controller, camera with cutaway, keyboard and stick input, HUD (nameplate, hotbar, prompt, sign panels, toast), quality tiers.
    - Districts: Rooftop, Market Street, Plaza, Builds Yard, Signal Tower.
    - `/play` goes live. Districts not built yet show as locked hotbar slots.
+   - Layout changes made during the build (the diagram in §6.1 is the full-town target; these are what shipped):
+     - The town is 48x46 blocks.
+     - Market Street has 4 large shops (the core four) and 18 small slots, with 2-wide aisles.
+     - Builds Yard props are 1:1 on plinths.
+     - Camera: distance 34, fov 30, pitch 40 degrees, fixed yaw.
+     - Cat visual scale 0.45, drawn as an x-ray silhouette when blocks hide her.
+     - No shadows on touch devices.
+   - The landing Play button is the one client island on `/`: a plain link that warms the game chunk when idle and shows the block progress bar. `/resume` keeps a plain link.
 3. **Phase 3: Full town.**
    - Districts: The Exchange, Darkroom, Cat Café, The Lab.
    - NPC cats, audio, easter eggs, final art and perf pass.

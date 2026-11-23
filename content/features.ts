@@ -1,3 +1,3 @@
 import type { Features } from './types';
 
-export const features: Features = { play: false };
+export const features: Features = { play: true };

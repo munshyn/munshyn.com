@@ -1,8 +1,10 @@
 import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { Hero } from '@/components/landing/Hero';
 import { SiteNav } from '@/components/landing/SiteNav';
 import { content } from '@/content';
+
+vi.mock('@/world/Game', () => ({ default: () => null }));
 
 const fixture = {
   ...content,
@@ -37,9 +39,18 @@ describe('Hero', () => {
     expect(screen.queryByRole('link', { name: /play as my cat/i })).toBeNull();
     expect(screen.queryByRole('button', { name: /play as my cat/i })).toBeNull();
   });
-  it('shows Play button when features.play is true', () => {
+  it('shows Play as the lantern button and switches the résumé link to stone', () => {
     render(<Hero content={{ ...fixture, features: { play: true } }} />);
-    expect(screen.getByRole('link', { name: /play as my cat/i }).getAttribute('href')).toBe('/play');
+    const play = screen.getByRole('link', { name: /play as my cat/i });
+    expect(play.getAttribute('href')).toBe('/play');
+    expect(play.getAttribute('data-umami-event')).toBe('play-start');
+    expect(play.className).toContain('btn');
+    expect(play.className).not.toContain('btn-stone');
+    expect(screen.getByRole('link', { name: 'Read the résumé' }).className).toContain('btn-stone');
+  });
+  it('keeps the résumé link as the lantern button without Play', () => {
+    render(<Hero content={{ ...fixture, features: { play: false } }} />);
+    expect(screen.getByRole('link', { name: 'Read the résumé' }).className).not.toContain('btn-stone');
   });
 });
 

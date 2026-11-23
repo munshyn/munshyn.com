@@ -4,7 +4,7 @@ The personal portfolio of **Husny Musharraf**, a software engineer. It's built a
 
 - **`/`**: the landing page. My name is built from blocks and assembles itself when the page loads.
 - **`/resume`**: a plain, fast résumé for recruiters. Experience is a quest log, skills are an inventory, projects are things I've built, and there are achievements and my cats.
-- **`/play`** *(coming in Phase 2)*: a 3D town you explore as Lonnie, with WASD on desktop and a joystick on mobile. Every shop sign and poster is part of my résumé.
+- **`/play`**: a 3D town you explore as Lonnie, with WASD on desktop and a joystick on mobile. Every shop sign and poster is part of my résumé.
 
 ## Highlights
 
@@ -48,9 +48,14 @@ Playwright needs its browser once: `npx playwright install chromium`.
 ## Project structure
 
 ```
-app/                 routes: / (landing), /resume, OG image, icon, robots, sitemap
+app/                 routes: / (landing), /resume, /play, OG image, icon, robots, sitemap
+world/               the 3D town (React Three Fiber + Rapier), loaded only by /play
+  logic/             pure rules: movement, layout, districts, picking, quality tiers
+  models/            the town and signs, generated in code
+  scene/, hud/       3D scene pieces and the DOM HUD and panels
 components/
-  landing/           hero and nav
+  play/              /play shell: loader, WebGL check, fallback
+  landing/           hero, nav and the Play button island
   resume/            résumé sections (quest log, inventory, builds, cats, …)
   ui/                bevelled panels, buttons, item slots, sky backdrop, IsoArt
   contact/           encoded email link and contact buttons
@@ -62,6 +67,37 @@ tests/unit, tests/e2e
 docs/superpowers/    design spec, implementation plan and mockups
 assets/fonts/        Jersey 15 (OFL), used by the OG image
 ```
+
+## Play
+
+`/play` is a small block town at dusk. You walk Lonnie around it and read the shop signs, builds and posters, which all come from `content/`. The camera sits above at an angle and follows her. Blocks between the camera and the cat fade out, and the cat shows as a silhouette behind walls.
+
+| Input | What it does |
+| --- | --- |
+| `W` `A` `S` `D` or arrow keys | Walk (relative to the screen) |
+| `Space` | Jump (optional: Lonnie hops up 1-block steps on her own) |
+| `E` or `Enter` | Read the sign or build you're standing next to |
+| `M` | Meow |
+| `Esc` | Close a panel |
+| Hotbar (click, or Tab and Enter) | Fast travel to a district |
+
+On a phone it's one thumb, never two:
+
+| Gesture | What it does |
+| --- | --- |
+| Drag | Walk, with a floating stick |
+| Tap the ground | Walk there |
+| Tap a sign | Read it |
+| Tap the cat | Meow |
+| Tap the hotbar | Fast travel |
+
+Notes:
+
+- The 3D code only loads on `/play`. The landing page's Play button is the one small client island on `/`: it's a normal link, and once the browser is idle it warms the game chunk and fills a block progress bar.
+- Quality tiers (Low, Medium, High) drop automatically on a slow device. Bloom is High only, and touch devices render without shadows.
+- `prefers-reduced-motion` turns off camera easing, idle animation and panel slides.
+- With no WebGL, `/play` shows a message and a link to the résumé.
+- `node scripts/measure-play-bundle.mjs` builds, serves and measures the first-playable JS and wasm (budget: 3 MB gzip).
 
 ## Editing the content
 
@@ -142,7 +178,7 @@ The full design lives in `docs/superpowers/`:
 ## Roadmap
 
 - **Phase 1:** landing page and résumé view. ✅
-- **Phase 2:** the 3D town at `/play`: Lonnie's controls and camera, HUD and sign panels, Rooftop, Market Street, Plaza, Builds Yard, Signal Tower.
+- **Phase 2:** the 3D town at `/play`: Lonnie's controls and camera, HUD and sign panels, Rooftop, Market Street, Plaza, Builds Yard, Signal Tower. ✅
 - **Phase 3:** the full town: The Exchange, Darkroom, Cat Café, The Lab (AI work), NPC cats, sound, easter eggs.
 
 ## Credits and licensing
