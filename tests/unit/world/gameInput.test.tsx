@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { cleanup, render } from '@testing-library/react';
+import { act, cleanup, render } from '@testing-library/react';
 import { useRef } from 'react';
 import { shouldIgnoreKey } from '@/world/logic/input';
 import { useGameInput } from '@/world/useGameInput';
@@ -65,6 +65,18 @@ describe('useGameInput keyboard', () => {
     expect(useGame.getState().intent).toEqual({ dir: [0, -1], run: false });
     expect(press(document.body, 'Space').defaultPrevented).toBe(true);
     press(document.body, 'KeyW', 'keyup');
+    expect(useGame.getState().intent).toBeNull();
+  });
+
+  it('focusing a HUD control while a key is held stops the cat and drops the key', () => {
+    const { getByTestId } = render(<Host />);
+    press(document.body, 'KeyW');
+    expect(useGame.getState().intent).not.toBeNull();
+    act(() => getByTestId('hud-btn').focus());
+    expect(useGame.getState().intent).toBeNull();
+    // a stale held key must not come back when another key is released
+    press(document.body, 'KeyD');
+    press(document.body, 'KeyD', 'keyup');
     expect(useGame.getState().intent).toBeNull();
   });
 

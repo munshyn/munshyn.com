@@ -148,6 +148,13 @@ export function useGameInput(opts: {
       showStick(false)
       settle() // held keys keep working; only the thumb is dropped
     }
+    // focus moving into a control (button, HUD, dialog, input) hands the keyboard to it: a key held
+    // across the focus change must not keep walking the cat, nor come back on the next key-up
+    const onFocusIn = (e: FocusEvent) => {
+      if (!shouldIgnoreKey(e.target)) return
+      pressed.clear()
+      if (!active?.dragging) settle()
+    }
     const onVisibility = () => {
       if (document.visibilityState === 'hidden') clearAll()
     }
@@ -165,6 +172,7 @@ export function useGameInput(opts: {
     window.addEventListener('keydown', onKeyDown)
     window.addEventListener('keyup', onKeyUp)
     window.addEventListener('blur', clearAll)
+    document.addEventListener('focusin', onFocusIn)
     document.addEventListener('visibilitychange', onVisibility)
     el.addEventListener('pointerdown', onDown)
     el.addEventListener('pointermove', onMove)
@@ -175,6 +183,7 @@ export function useGameInput(opts: {
       window.removeEventListener('keydown', onKeyDown)
       window.removeEventListener('keyup', onKeyUp)
       window.removeEventListener('blur', clearAll)
+      document.removeEventListener('focusin', onFocusIn)
       document.removeEventListener('visibilitychange', onVisibility)
       el.removeEventListener('pointerdown', onDown)
       el.removeEventListener('pointermove', onMove)

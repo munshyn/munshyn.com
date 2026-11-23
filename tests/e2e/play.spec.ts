@@ -113,7 +113,7 @@ test('a tap on a [data-hud] element does not move the cat', async ({ page }, inf
   test.skip(info.project.name !== 'mobile', 'touch; mobile project only')
   const root = await ready(page)
   const [x0, z0] = await posOf(root)
-  const box = (await page.getByTestId('hud-zone').boundingBox())!
+  const box = (await page.getByRole('button', { name: /places found/i }).boundingBox())!
   const cdp = await page.context().newCDPSession(page)
   const pt = [{ x: box.x + box.width / 2, y: box.y + box.height / 2, id: 1 }]
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: pt })
@@ -157,4 +157,71 @@ test('walking down from the rooftop into the market sets data-district', async (
   await expect(root).toHaveAttribute('data-district', 'market', { timeout: 6000 })
   await page.keyboard.up('KeyW')
   await page.keyboard.up('KeyD')
+})
+
+test('desktop HUD: E opens a skill panel, Esc closes it and focus returns to the game', async ({ page }, info) => {
+  test.skip(info.project.name !== 'chromium', 'keyboard; chromium only')
+  await page.setViewportSize({ width: 1280, height: 800 })
+  const root = await ready(page, '/play?spawn=19,32')
+  await expect(page.getByText('Software engineer, AI engineer')).toBeVisible()
+  await expect(page.getByRole('group', { name: 'Fast travel' }).getByRole('button')).toHaveCount(8)
+  await expect(page.getByRole('button', { name: /^Read the .+ sign$/ })).toBeVisible()
+  await page.keyboard.press('KeyE')
+  const dlg = page.getByRole('dialog')
+  await expect(dlg).toBeVisible()
+  await expect(dlg.getByRole('heading')).toBeFocused()
+  await page.waitForTimeout(400)
+  await page.screenshot({ path: 'test-results/task-8-desktop.png' })
+  await page.keyboard.press('Escape')
+  await expect(dlg).toHaveCount(0)
+  await expect(root).not.toHaveAttribute('data-panel', /./)
+  await expect(root).toBeFocused()
+})
+
+test('hotbar tap does not move the cat', async ({ page }, info) => {
+  test.skip(info.project.name !== 'mobile', 'touch; mobile project only')
+  await page.setViewportSize({ width: 375, height: 812 })
+  const root = await ready(page, '/play?spawn=19,32')
+  const before = await root.getAttribute('data-cat')
+  const chip = page.getByRole('button', { name: /places found/i })
+  await expect(chip).toContainText(/\d \/ 5/)
+  await chip.tap()
+  const grid = page.getByRole('group', { name: 'Fast travel' })
+  await expect(grid).toBeVisible()
+  await page.screenshot({ path: 'test-results/task-8-mobile-hotbar.png' })
+  await grid.getByRole('button', { name: 'Plaza' }).tap({ force: true }) // aria-disabled (not found yet): stays put
+  await page.waitForTimeout(500)
+  expect(await root.getAttribute('data-cat')).toBe(before)
+})
+
+test('mobile: the prompt opens a bottom sheet that a swipe closes, with no action buttons', async ({ page }, info) => {
+  test.skip(info.project.name !== 'mobile', 'touch; mobile project only')
+  await page.setViewportSize({ width: 375, height: 812 })
+  const root = await ready(page, '/play?spawn=19,32')
+  await expect(page.getByRole('button', { name: /^(Jump|Meow|Read)$/ })).toHaveCount(0)
+  const prompt = page.getByRole('button', { name: /^Read the .+ sign$/ })
+  await expect(prompt).toBeVisible()
+  await expect(page.locator('.hud .keycap')).toHaveCount(0)
+  await prompt.tap()
+  const dlg = page.getByRole('dialog')
+  await expect(dlg).toBeVisible()
+  await expect(dlg).toHaveClass(/sheet/)
+  await expect(root).toHaveAttribute('data-panel', /^skill:/)
+  await page.waitForTimeout(500)
+  await page.screenshot({ path: 'test-results/task-8-mobile-sheet.png' })
+  const box = (await page.getByTestId('sheet-grab').boundingBox())!
+  const cdp = await page.context().newCDPSession(page)
+  const x = box.x + box.width / 2
+  const y = box.y + box.height / 2
+  const send = (type: string, dy?: number) =>
+    cdp.send('Input.dispatchTouchEvent', {
+      type,
+      touchPoints: dy === undefined ? [] : [{ x, y: y + dy, id: 1 }],
+    } as never)
+  await send('touchStart', 0)
+  await send('touchMove', 40)
+  await send('touchMove', 90)
+  await send('touchEnd')
+  await expect(dlg).toHaveCount(0)
+  await expect(root).not.toHaveAttribute('data-panel', /./)
 })

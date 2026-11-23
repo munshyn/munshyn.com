@@ -42,7 +42,7 @@ export function PlayClient() {
   const state = support === 'no' ? 'no-webgl' : ready ? 'ready' : 'loading'
 
   return (
-    <div id="game-root" data-state={state} className="fixed inset-0 overflow-hidden bg-ink">
+    <div id="game-root" data-state={state} tabIndex={-1} className="fixed inset-0 overflow-hidden bg-ink outline-none">
       {support === 'checking' && <Loader />}
       {support === 'yes' && <Game onReady={() => setReady(true)} />}
       {support === 'no' && (

@@ -10,6 +10,8 @@ import { CAMERA, CameraRig } from './scene/CameraRig'
 import { Picker, type PickFn } from './scene/Picker'
 import { TapTarget } from './scene/TapTarget'
 import { Interactables } from './scene/Interactables'
+import { CatScreenProbe } from './scene/CatScreenProbe'
+import { Hud } from './hud/Hud'
 import { useFastTravel } from './useFastTravel'
 import { useGameInput } from './useGameInput'
 import Sky from './scene/Sky'
@@ -51,6 +53,7 @@ export default function Game({ onReady }: { onReady?: () => void }) {
       >
         <CameraRig catRef={catRef} />
         <Picker pickRef={pickRef} catRef={catRef} />
+        <CatScreenProbe />
         <Sky lanterns={lanterns.slice(0, 8)} high />
         <Suspense fallback={null}>
           {/* World gravity applies to dynamic bodies only; the cat's kinematic controller uses CAT_GRAVITY. */}
@@ -69,8 +72,7 @@ export default function Game({ onReady }: { onReady?: () => void }) {
         className="pointer-events-none absolute inset-0 bg-ink"
         style={{ opacity: 0 }}
       />
-      {/* Placeholder for the Task 8 HUD (hotbar): pointers that start here never move the cat. */}
-      <div data-hud data-testid="hud-zone" className="absolute inset-x-0 bottom-0 h-16" />
+      <Hud />
       {/* Floating thumb stick: decorative, positioned at the drag origin by useGameInput. */}
       <div
         ref={stick}
