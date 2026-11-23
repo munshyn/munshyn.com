@@ -2,14 +2,22 @@
 
 import { useEffect, type MutableRefObject, type RefObject } from 'react'
 import { classifyTouch, isHudTarget, keysToIntent, shouldIgnoreKey, stickVector, type MoveIntent } from './logic/input'
+import { track } from './analytics'
+import { panelOf } from './logic/pick'
 import type { PickFn } from './scene/Picker'
-import { useGame } from './store'
+import { useGame, type PanelId } from './store'
 
 const STICK_RADIUS = 48
 /** A drag shorter than this from its origin produces no intent (finger jitter). */
 const DEADZONE = 10
 
 const isDir = (i: MoveIntent) => !!i && 'dir' in i
+
+/** Open a sign's panel (also drops held input) and count it. */
+function open(panel: Exclude<PanelId, null>) {
+  useGame.getState().openPanel(panel)
+  track('panel-open', { panel: panel.kind })
+}
 
 /**
  * Keyboard + one-thumb pointer input, all written to the store's `intent`.
@@ -63,6 +71,10 @@ export function useGameInput(opts: {
       }
       if (e.code === 'KeyM') {
         if (!e.repeat) g.meow()
+        return
+      }
+      if (e.code === 'KeyE' || e.code === 'Enter') {
+        if (!e.repeat && g.nearby) open(panelOf(g.nearby))
         return
       }
       pressed.add(e.code)
@@ -126,7 +138,7 @@ export function useGameInput(opts: {
         const p = pickRef.current?.(g.x, g.y)
         const gs = useGame.getState()
         if (p?.type === 'cat') gs.meow()
-        else if (p?.type === 'sign') gs.openPanel(p.panel)
+        else if (p?.type === 'sign') open(p.panel)
         else if (p?.type === 'ground') gs.setIntent({ walkTo: [p.x, p.z] }) // fresh object per tap
       } else if (wasDragging) settle()
     }

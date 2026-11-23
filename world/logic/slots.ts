@@ -78,3 +78,29 @@ export function fillSlots(content: Content): { placed: Placed[]; warnings: strin
 
   return { placed, warnings };
 }
+
+/**
+ * Where the cat stands to use an item. Shops are solid, so their prompt sits on the street in
+ * front of the sign band (the south face); everything else is used from its own spot.
+ */
+export function interactPoint(p: Placed): Pos {
+  if (p.kind === 'skill') {
+    const s = p.size === 'large' ? LARGE_SLOT : SMALL_SLOT;
+    return [p.pos[0], 0, p.pos[2] + s.z / 2 + 0.5];
+  }
+  return p.pos;
+}
+
+/** Closest placed item within `radius` blocks of `pos` (x, z); ties go to the lower index. */
+export function nearestInteractable(pos: [number, number], placed: Placed[], radius = 1.6): Placed | null {
+  let best: Placed | null = null;
+  let bestD = Infinity;
+  for (const p of placed) {
+    const d = Math.hypot(p.pos[0] - pos[0], p.pos[2] - pos[1]);
+    if (d <= radius && d < bestD) {
+      best = p;
+      bestD = d;
+    }
+  }
+  return best;
+}

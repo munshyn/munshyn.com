@@ -133,3 +133,28 @@ test('tapping the ground walks the cat there', async ({ page }, info) => {
   const [x1, z1] = await posOf(root)
   expect(Math.hypot(x1 - x0, z1 - z0)).toBeGreaterThan(1)
 })
+
+test('E near a market shop opens its panel', async ({ page }, info) => {
+  test.skip(info.project.name !== 'chromium', 'keyboard; chromium only')
+  const root = await ready(page, '/play?spawn=19,32')
+  await expect(root).not.toHaveAttribute('data-panel', /./)
+  await page.keyboard.press('KeyE')
+  await expect(root).toHaveAttribute('data-panel', /^skill:.+/)
+})
+
+test('walking down from the rooftop into the market sets data-district', async ({ page }, info) => {
+  test.skip(info.project.name !== 'chromium', 'keyboard; chromium only')
+  const root = await ready(page)
+  await expect(root).toHaveAttribute('data-district', 'rooftop')
+  const xOf = async () => (await posOf(root))[0]
+  // D + S is due east: line up with the 2-wide crate stair (x 27 to 29)
+  await page.keyboard.down('KeyD')
+  await page.keyboard.down('KeyS')
+  for (let i = 0; i < 40 && (await xOf()) < 27.6; i++) await page.waitForTimeout(50)
+  await page.keyboard.up('KeyS')
+  // D + W is due north: down the stair and out onto the street
+  await page.keyboard.down('KeyW')
+  await expect(root).toHaveAttribute('data-district', 'market', { timeout: 6000 })
+  await page.keyboard.up('KeyW')
+  await page.keyboard.up('KeyD')
+})

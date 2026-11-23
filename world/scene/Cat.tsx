@@ -40,8 +40,10 @@ export type CatProps = {
   jumpRef?: MutableRefObject<boolean>
   /** The rendered (interpolated) cat group; the camera and tap picking read its world position. */
   catRef?: MutableRefObject<Group | null>
-  /** Respawn point; Task 7 swaps in the last entered district's spawn. */
+  /** Where the cat first appears. Respawns go to the last entered district's spawn. */
   spawn?: [number, number, number]
+  /** Filled with an imperative teleport used by fast travel. */
+  teleportRef?: MutableRefObject<((p: [number, number, number]) => void) | null>
 }
 
 type PartId = 'body' | 'head' | 'tail' | 'legFL' | 'legFR' | 'legBL' | 'legBR'
@@ -88,7 +90,7 @@ function BatchMesh({ batch }: { batch: Batch }) {
 
 const wrapAngle = (a: number) => Math.atan2(Math.sin(a), Math.cos(a))
 
-export default function Cat({ jumpRef, catRef, spawn = TOWN.spawn.rooftop }: CatProps) {
+export default function Cat({ jumpRef, catRef, teleportRef, spawn = TOWN.spawn.rooftop }: CatProps) {
   const { world, rapier } = useRapier()
   const bodyRef = useRef<RapierRigidBody>(null)
   const colliderRef = useRef<Collider>(null)
@@ -142,6 +144,33 @@ export default function Cat({ jumpRef, catRef, spawn = TOWN.spawn.rooftop }: Cat
       world.removeCharacterController(c)
     }
   }, [world])
+
+  /** Put the cat on a spawn point: clears vertical velocity, walk-to state and heading. */
+  const teleport = (to: [number, number, number]) => {
+    const s = sim.current
+    s.pos = [to[0], to[1] + FOOT + 0.05, to[2]]
+    s.vy = 0
+    s.grounded = false
+    s.speed = 0
+    s.heading = 0
+    s.walk = null
+    s.walkSrc = null
+    const g = useGame.getState()
+    if (g.intent && 'walkTo' in g.intent) g.setIntent(null)
+    const rb = bodyRef.current
+    if (rb) {
+      rb.setTranslation({ x: s.pos[0], y: s.pos[1], z: s.pos[2] }, true)
+      rb.setNextKinematicTranslation({ x: s.pos[0], y: s.pos[1], z: s.pos[2] })
+    }
+  }
+  useEffect(() => {
+    if (!teleportRef) return
+    // teleport only touches refs and the store, so the first render's closure stays valid
+    teleportRef.current = teleport
+    return () => {
+      teleportRef.current = null
+    }
+  }, [teleportRef])
 
   // Fixed-step movement, so it matches Rapier's own stepping and the body's render interpolation.
   useBeforePhysicsStep((w) => {
@@ -210,16 +239,7 @@ export default function Cat({ jumpRef, catRef, spawn = TOWN.spawn.rooftop }: Cat
     s.speed = Math.hypot(m.x, m.z) / dt
     if (moving) s.heading = Math.atan2(vz, vx)
 
-    if (needsRespawn(s.pos[1] - FOOT)) {
-      s.pos = [spawn[0], spawn[1] + FOOT + 0.05, spawn[2]]
-      s.vy = 0
-      s.speed = 0
-      s.heading = 0
-      s.walk = null
-      s.walkSrc = null
-      const cur = useGame.getState().intent
-      if (cur && 'walkTo' in cur) useGame.getState().setIntent(null)
-    }
+    if (needsRespawn(s.pos[1] - FOOT)) teleport(TOWN.spawn[useGame.getState().district ?? 'rooftop'])
     rb.setNextKinematicTranslation({ x: s.pos[0], y: s.pos[1], z: s.pos[2] })
   })
 
