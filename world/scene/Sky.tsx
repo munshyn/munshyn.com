@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useRef, type MutableRefObject } from 'react'
+import { useEffect, useMemo, useRef, type MutableRefObject } from 'react'
 import { BackSide, Color, Vector3, type DirectionalLight, type Group, type PointLight } from 'three'
 import { useFrame } from '@react-three/fiber'
 import { nearestLanterns } from '../logic/quality'
@@ -59,6 +59,19 @@ export default function Sky({
   const sun = useRef<DirectionalLight>(null)
   const since = useRef(Infinity)
   const tmp = useRef(new Vector3())
+
+  // no shadows: free the 2048 map instead of leaving the render target allocated
+  useEffect(() => {
+    if (shadowMap === 0) {
+      const sh = sun.current?.shadow
+      sh?.dispose()
+      if (sh) sh.map = null
+    }
+  }, [shadowMap])
+  // a new light set (tier change, lanterns loaded) re-picks immediately rather than after up to 0.5 s
+  useEffect(() => {
+    since.current = Infinity
+  }, [pointLights, lanterns])
 
   useFrame((_, delta) => {
     const cat = catRef?.current

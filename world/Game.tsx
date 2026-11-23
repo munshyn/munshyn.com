@@ -4,11 +4,19 @@ import { Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import type { Group } from 'three'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { PerformanceMonitor } from '@react-three/drei'
-import { Bloom, EffectComposer } from '@react-three/postprocessing'
+import { Bloom, EffectComposer, ToneMapping } from '@react-three/postprocessing'
+import { ToneMappingMode } from 'postprocessing'
 import { Physics } from '@react-three/rapier'
 import { TOWN } from './logic/layout'
 import { devHooksEnabled, parseDevParams } from './logic/dev'
-import { initialQuality, qualityConfig, resolveQuality, type Quality } from './logic/quality'
+import {
+  createDeclineGate,
+  initialQuality,
+  monitorArmed,
+  qualityConfig,
+  resolveQuality,
+  type Quality,
+} from './logic/quality'
 import { useGame } from './store'
 import Cat from './scene/Cat'
 import { CAMERA, CameraRig } from './scene/CameraRig'
@@ -50,6 +58,35 @@ function PerfProbe() {
   return null
 }
 
+/**
+ * Frame-rate monitor, mounted only after load: it waits for the cat and 60 rendered frames (so wasm
+ * init, shader compiles and the town build never count), then demotes after two declines in a row.
+ * `devFps` (?fps=N, dev/E2E only) feeds the same gate with two simulated declines.
+ */
+function GatedMonitor({ onDemote, devFps }: { onDemote: () => void; devFps?: number }) {
+  const frames = useRef(0)
+  const [armed, setArmed] = useState(false)
+  const gate = useRef(createDeclineGate(2))
+  useFrame(() => {
+    if (armed) return
+    frames.current += 1
+    if (monitorArmed(!!document.getElementById('game-root')?.hasAttribute('data-cat'), frames.current)) setArmed(true)
+  })
+  const decline = useCallback(() => {
+    if (gate.current.decline()) onDemote()
+  }, [onDemote])
+  useEffect(() => {
+    if (!armed || devFps === undefined || devFps >= 50) return
+    const t = setTimeout(() => {
+      decline()
+      decline()
+    }, 500)
+    return () => clearTimeout(t)
+  }, [armed, devFps, decline])
+  if (!armed) return null
+  return <PerformanceMonitor onDecline={decline} onIncline={() => gate.current.incline()} />
+}
+
 function detectQuality(): Quality {
   const nav = navigator as Navigator & { deviceMemory?: number }
   return initialQuality({
@@ -65,7 +102,7 @@ export default function Game({ onReady, onFail }: { onReady?: () => void; onFail
   const [dev] = useState(() => parseDevParams(window.location.search))
   const [spawn] = useState(() => dev.spawn ?? TOWN.spawn.rooftop)
   const [isMobile] = useState(() => window.matchMedia('(pointer: coarse)').matches)
-  const [detected, setDetected] = useState<Quality>(detectQuality)
+  const [detected, setDetected] = useState<Quality>(() => dev.quality ?? detectQuality())
   const setting = useGame((g) => g.settings.quality)
   const quality = resolveQuality(setting, detected)
   const cfg = qualityConfig(quality, isMobile)
@@ -74,12 +111,8 @@ export default function Game({ onReady, onFail }: { onReady?: () => void; onFail
     useGame.getState().setQuality(quality)
     document.getElementById('game-root')?.setAttribute('data-quality', quality)
   }, [quality])
-  // ?fps=N stands in for a measured frame rate: below PerformanceMonitor's 50 fps floor it takes the decline path
-  useEffect(() => {
-    if (dev.fps === undefined || dev.fps >= 50) return
-    const t = setTimeout(decline, 800)
-    return () => clearTimeout(t)
-  }, [dev.fps, decline])
+  const lostTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  useEffect(() => () => clearTimeout(lostTimer.current), [])
   const surface = useRef<HTMLDivElement>(null)
   const stick = useRef<HTMLDivElement>(null)
   const knob = useRef<HTMLDivElement>(null)
@@ -99,16 +132,16 @@ export default function Game({ onReady, onFail }: { onReady?: () => void; onFail
         style={{ position: 'absolute', inset: 0 }}
         onCreated={({ gl }) => {
           // a lost context that does not come back leaves a dead canvas: fall back to the message
-          let t: ReturnType<typeof setTimeout> | undefined
           gl.domElement.addEventListener('webglcontextlost', (e) => {
             e.preventDefault()
-            t = setTimeout(() => onFail?.(), 2000)
+            clearTimeout(lostTimer.current)
+            lostTimer.current = setTimeout(() => onFail?.(), 2000)
           })
-          gl.domElement.addEventListener('webglcontextrestored', () => clearTimeout(t))
+          gl.domElement.addEventListener('webglcontextrestored', () => clearTimeout(lostTimer.current))
           onReady?.()
         }}
       >
-        <PerformanceMonitor onDecline={decline} />
+        {dev.quality === undefined && <GatedMonitor onDemote={decline} devFps={dev.fps} />}
         <CameraRig catRef={catRef} />
         <Picker pickRef={pickRef} catRef={catRef} />
         <CatScreenProbe />
@@ -125,6 +158,8 @@ export default function Game({ onReady, onFail }: { onReady?: () => void; onFail
         {cfg.bloom && (
           <EffectComposer>
             <Bloom luminanceThreshold={0.9} intensity={0.6} mipmapBlur />
+            {/* the composer renders offscreen, so renderer tone mapping needs repeating as the last pass */}
+            <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
           </EffectComposer>
         )}
         {devHooksEnabled() && <PerfProbe />}

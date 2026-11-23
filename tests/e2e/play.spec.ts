@@ -40,7 +40,7 @@ test('keyboard moves the cat', async ({ page }, info) => {
 
 test('cat hops up a 1-block step (rooftop stairs)', async ({ page }, info) => {
   test.skip(info.project.name !== 'chromium', 'keyboard-driven; chromium only')
-  await page.goto('/play?spawn=26.3,38.6')
+  await page.goto('/play?spawn=26.3,38.6&quality=low')
   const root = page.locator('#game-root[data-state="ready"]')
   await expect(root).toBeVisible({ timeout: 15_000 })
   await expect(root).toHaveAttribute('data-cat-y', /./, { timeout: 10_000 })
@@ -60,8 +60,12 @@ test('cat hops up a 1-block step (rooftop stairs)', async ({ page }, info) => {
   expect(maxY - y0).toBeGreaterThanOrEqual(0.95)
 })
 
+/**
+ * Functional tests pin the Low tier: software-rendered High frames take seconds, and (now that the
+ * frame-rate monitor only runs after load) nothing demotes the tier for us. Tier tests pass their own.
+ */
 async function ready(page: Page, url = '/play') {
-  await page.goto(url)
+  await page.goto(url.includes('quality=') ? url : `${url}${url.includes('?') ? '&' : '?'}quality=low`)
   const root = page.locator('#game-root[data-state="ready"]')
   await expect(root).toBeVisible({ timeout: 15_000 })
   await expect(root).toHaveAttribute('data-cat', /,/, { timeout: 10_000 })
@@ -333,16 +337,39 @@ test.describe('reduced motion', () => {
 
 test('quality tier downgrades when the frame rate is low', async ({ page }, info) => {
   test.skip(info.project.name !== 'chromium', 'chromium only')
+  test.setTimeout(90_000)
   await page.goto('/play?fps=10')
   const root = page.locator('#game-root')
-  await expect(root).toHaveAttribute('data-quality', 'low', { timeout: 5000 })
+  await expect(root).toHaveAttribute('data-quality', 'high') // not demoted while loading
+  // the monitor arms after the cat exists and 60 frames have rendered (slow on a software GL), then needs two declines
+  await expect(root).toHaveAttribute('data-quality', 'low', { timeout: 60_000 })
   await expect(root).toHaveAttribute('data-state', 'ready')
 })
 
-test('draw calls stay within the 150 budget on the starting view', async ({ page }, info) => {
-  test.setTimeout(120_000)
-  test.skip(info.project.name !== 'chromium', 'chromium only')
-  const root = await ready(page)
-  await expect(root).toHaveAttribute('data-draw-calls', /^\d+$/, { timeout: 15_000 })
-  expect(Number(await root.getAttribute('data-draw-calls'))).toBeLessThanOrEqual(150)
+for (const tier of ['low', 'high'] as const) {
+  test(`draw calls stay within the 150 budget on the starting view (${tier})`, async ({ page }, info) => {
+    test.setTimeout(120_000)
+    test.skip(info.project.name !== 'chromium', 'chromium only')
+    const root = await ready(page, `/play?quality=${tier}`)
+    await expect(root).toHaveAttribute('data-quality', tier)
+    await expect(root).toHaveAttribute('data-draw-calls', /^\d+$/, { timeout: 60_000 })
+    expect(Number(await root.getAttribute('data-draw-calls'))).toBeLessThanOrEqual(150)
+  })
+}
+
+test('renderer creation failing after a successful probe still shows the fallback', async ({ page }) => {
+  await page.addInitScript(() => {
+    const orig = HTMLCanvasElement.prototype.getContext
+    let calls = 0
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, type: string, ...rest: unknown[]) {
+      if (type === 'webgl' || type === 'webgl2' || type === 'experimental-webgl') {
+        // the first call is the hasWebGL probe: let it succeed. Every later one (the renderer) fails.
+        if (++calls > 1) return null
+      }
+      return (orig as (...a: unknown[]) => unknown).call(this, type, ...rest)
+    } as typeof HTMLCanvasElement.prototype.getContext
+  })
+  await page.goto('/play')
+  await expect(page.locator('#game-root[data-state="no-webgl"]')).toBeVisible({ timeout: 10_000 })
+  await expect(page.getByRole('link', { name: 'Read the résumé' })).toHaveAttribute('href', '/resume')
 })

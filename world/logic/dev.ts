@@ -8,7 +8,7 @@ export function devHooksEnabled(
   return nodeEnv !== 'production' || e2e === '1'
 }
 
-export type DevParams = { spawn?: [number, number, number]; fps?: number }
+export type DevParams = { spawn?: [number, number, number]; fps?: number; quality?: 'low' | 'high' }
 
 const clampPos = (v: number, max: number) => Math.min(max - 0.5, Math.max(0.5, v))
 
@@ -34,5 +34,7 @@ export function parseDevParams(search: string, enabled: boolean = devHooksEnable
   const raw = q.get('fps')
   const fps = Number(raw)
   if (raw !== null && raw.trim() !== '' && Number.isFinite(fps)) out.fps = Math.min(240, Math.max(1, Math.round(fps)))
+  const quality = q.get('quality')
+  if (quality === 'low' || quality === 'high') out.quality = quality
   return out
 }

@@ -32,7 +32,36 @@ export type QualityConfig = {
 
 export function qualityConfig(q: Quality, isMobile: boolean): QualityConfig {
   if (q === 'low') return { dpr: [1, 1.5], shadows: false, shadowMap: 0, bloom: false, pointLights: 0 };
-  return { dpr: [1, 2], shadows: true, shadowMap: isMobile ? 1024 : 2048, bloom: true, pointLights: LANTERN_LIGHTS };
+  // touch devices get no shadow map at all (30 fps phone target): High there is bloom only
+  return {
+    dpr: [1, 2],
+    shadows: !isMobile,
+    shadowMap: isMobile ? 0 : 2048,
+    bloom: true,
+    pointLights: LANTERN_LIGHTS,
+  };
+}
+
+/** The frame-rate monitor only starts once the cat exists and this many frames have been drawn. */
+export const MONITOR_WARMUP_FRAMES = 60;
+export const monitorArmed = (catReady: boolean, frames: number): boolean =>
+  catReady && frames >= MONITOR_WARMUP_FRAMES;
+
+/**
+ * Demotes only after `needed` declines in a row; any incline resets the streak, so a single hitch
+ * (shader compile, tab switch) never costs a capable machine its High tier.
+ */
+export function createDeclineGate(needed = 2) {
+  let streak = 0;
+  return {
+    decline(): boolean {
+      streak += 1;
+      return streak >= needed;
+    },
+    incline() {
+      streak = 0;
+    },
+  };
 }
 
 type V3 = [number, number, number];

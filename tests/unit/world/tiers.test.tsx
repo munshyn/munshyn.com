@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import { nearestLanterns, qualityConfig, resolveQuality } from '@/world/logic/quality';
+import { createDeclineGate, monitorArmed, nearestLanterns, qualityConfig, resolveQuality } from '@/world/logic/quality';
 import { devHooksEnabled, parseDevParams } from '@/world/logic/dev';
 import { GameBoundary } from '@/components/play/GameBoundary';
 import { hasWebGL } from '@/components/play/PlayClient';
@@ -20,10 +20,27 @@ describe('qualityConfig', () => {
     expect(c.dpr[1]).toBeLessThanOrEqual(1.5);
     expect(c).toMatchObject({ shadows: false, bloom: false, pointLights: 0 });
   });
-  it('high: soft shadow (2048 desktop, 1024 mobile), bloom, lanterns', () => {
+  it('high on touch: bloom and lanterns but no shadow map', () => {
+    expect(qualityConfig('high', true)).toMatchObject({ shadows: false, shadowMap: 0, bloom: true });
+  });
+  it('high on desktop: one 2048 shadow, bloom, lanterns', () => {
     expect(qualityConfig('high', false)).toMatchObject({ shadows: true, shadowMap: 2048, bloom: true });
     expect(qualityConfig('high', false).pointLights).toBeGreaterThan(0);
-    expect(qualityConfig('high', true).shadowMap).toBe(1024);
+  });
+});
+
+describe('performance monitor gating', () => {
+  it('arms only once the cat exists and 60 frames have rendered', () => {
+    expect(monitorArmed(false, 500)).toBe(false);
+    expect(monitorArmed(true, 59)).toBe(false);
+    expect(monitorArmed(true, 60)).toBe(true);
+  });
+  it('needs two declines in a row; an incline resets the streak', () => {
+    const g = createDeclineGate(2);
+    expect(g.decline()).toBe(false);
+    g.incline();
+    expect(g.decline()).toBe(false);
+    expect(g.decline()).toBe(true);
   });
 });
 
@@ -63,6 +80,12 @@ describe('dev hooks', () => {
     expect(parseDevParams('?spawn=22,35', true).spawn).toEqual([22, 0, 35]);
     expect(parseDevParams('?spawn=-5,9999', true).spawn?.[0]).toBe(0.5);
     expect(parseDevParams('?spawn=NaN,3', true).spawn).toBeUndefined();
+  });
+  it('parse a quality pin', () => {
+    expect(parseDevParams('?quality=low', true).quality).toBe('low');
+    expect(parseDevParams('?quality=high', true).quality).toBe('high');
+    expect(parseDevParams('?quality=ultra', true).quality).toBeUndefined();
+    expect(parseDevParams('?quality=low', false).quality).toBeUndefined();
   });
   it('parse and clamp fps', () => {
     expect(parseDevParams('?fps=10', true).fps).toBe(10);
