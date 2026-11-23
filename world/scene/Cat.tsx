@@ -22,6 +22,7 @@ import {
   type WalkTo,
 } from '../logic/movement'
 import { toBatches, type Batch } from '../logic/voxelMesh'
+import { makeXrayMaterial } from './xray'
 
 const UNIT = new BoxGeometry(1, 1, 1)
 const RADIUS = 0.3
@@ -69,7 +70,7 @@ function partOf(v: { x: number; y: number; z: number }): PartId {
   return 'body'
 }
 
-function BatchMesh({ batch }: { batch: Batch }) {
+function BatchMesh({ batch, xray = false }: { batch: Batch; xray?: boolean }) {
   const ref = useRef<InstancedMesh>(null)
   useLayoutEffect(() => {
     const m = ref.current
@@ -78,8 +79,14 @@ function BatchMesh({ batch }: { batch: Batch }) {
     m.instanceMatrix.needsUpdate = true
   }, [batch])
   return (
-    <instancedMesh ref={ref} args={[UNIT, undefined, batch.count]} frustumCulled={false}>
-      {batch.glow ? (
+    <instancedMesh
+      ref={ref}
+      args={[UNIT, undefined, batch.count]}
+      frustumCulled={false}
+      material={xray ? XRAY : undefined}
+      renderOrder={xray ? 10 : 0}
+    >
+      {xray ? null : batch.glow ? (
         <meshLambertMaterial color={batch.color} emissive={batch.color} emissiveIntensity={1.2} toneMapped={false} />
       ) : (
         <meshLambertMaterial color={batch.color} />
@@ -87,6 +94,9 @@ function BatchMesh({ batch }: { batch: Batch }) {
     </instancedMesh>
   )
 }
+
+/** One flat material shared by every x-ray mesh. */
+const XRAY = makeXrayMaterial()
 
 const wrapAngle = (a: number) => Math.atan2(Math.sin(a), Math.cos(a))
 
@@ -96,12 +106,25 @@ export default function Cat({ jumpRef, catRef, teleportRef, spawn = TOWN.spawn.r
   const colliderRef = useRef<Collider>(null)
   const facingRef = useRef<Group>(null)
   const partRefs = useRef<Partial<Record<PartId, Group | null>>>({})
+  const xrayRefs = useRef<Partial<Record<PartId, Group | null>>>({})
 
   const parts = useMemo(() => {
     const voxels = catModel({ x: 0, y: 0, z: 0 }, 0.5, content.cats[0].coat)
     const by: Record<PartId, typeof voxels> = { body: [], head: [], tail: [], legFL: [], legFR: [], legBL: [], legBR: [] }
     for (const v of voxels) by[partOf(v)].push(v)
-    return PART_ORDER.map((id) => ({ id, batches: toBatches(by[id]) }))
+    return PART_ORDER.map((id) => {
+      const batches = toBatches(by[id])
+      // x-ray draws each part as ONE mesh regardless of colour
+      const count = batches.reduce((n, b) => n + b.count, 0)
+      const matrices = new Float32Array(count * 16)
+      let o = 0
+      for (const b of batches) {
+        matrices.set(b.matrices.subarray(0, b.count * 16), o)
+        o += b.count * 16
+      }
+      const merged = { ...batches[0], count, matrices, glow: false } as Batch
+      return { id, batches, xray: count > 0 ? [merged] : [] }
+    })
   }, [])
 
   const reduced = useRef(false)
@@ -266,8 +289,10 @@ export default function Cat({ jumpRef, catRef, teleportRef, spawn = TOWN.spawn.r
     }
     const p = pose(s.state, s.t, reduced.current)
     const set = (id: PartId, a: number) => {
-      const g = partRefs.current[id]
-      if (g) g.rotation.z = a
+      for (const refs of [partRefs, xrayRefs]) {
+        const g = refs.current[id]
+        if (g) g.rotation.z = a
+      }
     }
     set('body', p.body)
     set('head', p.head)
@@ -276,8 +301,11 @@ export default function Cat({ jumpRef, catRef, teleportRef, spawn = TOWN.spawn.r
     set('legFR', p.legs[1])
     set('legBL', p.legs[2])
     set('legBR', p.legs[3])
-    const tail = partRefs.current.tail
-    if (tail) tail.rotation.y = reduced.current ? 0 : Math.sin(s.t * 2.2) * 0.25 * (s.state === 'sleep' ? 0.2 : 1)
+    const tailY = reduced.current ? 0 : Math.sin(s.t * 2.2) * 0.25 * (s.state === 'sleep' ? 0.2 : 1)
+    for (const refs of [partRefs, xrayRefs]) {
+      const tail = refs.current.tail
+      if (tail) tail.rotation.y = tailY
+    }
 
     // 10 Hz position for the store and the e2e hook
     s.posTick += dt
@@ -298,14 +326,33 @@ export default function Cat({ jumpRef, catRef, teleportRef, spawn = TOWN.spawn.r
     PIVOT[id][1] - bp[1],
     PIVOT[id][2] - bp[2],
   ]
-  const meshes = (id: PartId) =>
-    parts.find((p) => p.id === id)!.batches.map((b, i) => <BatchMesh key={`${b.color}${b.glow}${i}`} batch={b} />)
-  const inner = (id: PartId) => <group position={[-PIVOT[id][0], -PIVOT[id][1], -PIVOT[id][2]]}>{meshes(id)}</group>
-  const part = (id: PartId) => (
-    <group key={id} position={rel(id)} ref={(g) => void (partRefs.current[id] = g)}>
-      {inner(id)}
-    </group>
-  )
+  const tree = (xray: boolean) => {
+    const refs = xray ? xrayRefs : partRefs
+    const meshes = (id: PartId) => {
+      const p = parts.find((q) => q.id === id)!
+      return (xray ? p.xray : p.batches).map((b, i) => (
+        <BatchMesh key={`${b.color}${b.glow}${i}`} batch={b} xray={xray} />
+      ))
+    }
+    const part = (id: PartId) => (
+      <group key={id} position={rel(id)} ref={(g) => void (refs.current[id] = g)}>
+        <group position={[-PIVOT[id][0], -PIVOT[id][1], -PIVOT[id][2]]}>{meshes(id)}</group>
+      </group>
+    )
+    return (
+      <group scale={sc} position={[-bp[0] * sc, -FOOT, -bp[2] * sc]}>
+        <group position={bp} ref={(g) => void (refs.current.body = g)}>
+          <group position={[-bp[0], -bp[1], -bp[2]]}>{meshes('body')}</group>
+          {part('head')}
+          {part('tail')}
+          {part('legFL')}
+          {part('legFR')}
+          {part('legBL')}
+          {part('legBR')}
+        </group>
+      </group>
+    )
+  }
 
   return (
     <RigidBody
@@ -323,17 +370,9 @@ export default function Cat({ jumpRef, catRef, teleportRef, spawn = TOWN.spawn.r
         }}
       >
         {/* model centre (model units) -> capsule centre, feet at -FOOT */}
-        <group scale={sc} position={[-bp[0] * sc, -FOOT, -bp[2] * sc]}>
-          <group position={bp} ref={(g) => void (partRefs.current.body = g)}>
-            <group position={[-bp[0], -bp[1], -bp[2]]}>{meshes('body')}</group>
-            {part('head')}
-            {part('tail')}
-            {part('legFL')}
-            {part('legFR')}
-            {part('legBL')}
-            {part('legBR')}
-          </group>
-        </group>
+        {tree(false)}
+        {/* x-ray silhouette: visible only where the cat is hidden behind something */}
+        {tree(true)}
       </group>
     </RigidBody>
   )

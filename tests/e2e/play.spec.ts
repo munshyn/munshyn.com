@@ -123,6 +123,14 @@ test('a tap on a [data-hud] element does not move the cat', async ({ page }, inf
   expect(Math.hypot(x1 - x0, z1 - z0)).toBeLessThan(0.3)
 })
 
+test('cat stays visible behind market stalls', async ({ page }, info) => {
+  test.skip(info.project.name !== 'chromium', 'screenshot; chromium only')
+  const root = await ready(page, '/play?spawn=22,35')
+  await expect(root).toHaveAttribute('data-state', 'ready')
+  await page.waitForTimeout(1500)
+  await page.screenshot({ path: '.superpowers/sdd/2026-11-23-phase-2-the-town/fix-cat-visible.png' })
+})
+
 test('tapping the ground walks the cat there', async ({ page }, info) => {
   test.skip(info.project.name !== 'chromium', 'mouse tap; chromium only')
   const root = await ready(page)
@@ -192,6 +200,11 @@ test('hotbar tap does not move the cat', async ({ page }, info) => {
   await grid.getByRole('button', { name: 'Plaza' }).tap({ force: true }) // aria-disabled (not found yet): stays put
   await page.waitForTimeout(500)
   expect(await root.getAttribute('data-cat')).toBe(before)
+  // opening a panel closes the grid
+  await expect(grid).toBeVisible()
+  await page.getByRole('button', { name: 'Contact' }).tap()
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await expect(grid).toHaveCount(0)
 })
 
 test('mobile: the prompt opens a bottom sheet that a swipe closes, with no action buttons', async ({ page }, info) => {

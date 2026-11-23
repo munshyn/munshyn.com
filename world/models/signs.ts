@@ -31,6 +31,13 @@ export function signGroup(p: Placed): string | null {
   if (p.kind === 'intro') return 'building:rooftop';
   if (p.kind === 'contact') return 'building:tower';
   if (p.kind === 'skill' && p.size === 'large') return `building:shop-${p.skill.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+  if (p.kind === 'skill') {
+    // small stalls fade by row segment (split at the stair gap) so draw calls stay low
+    const x = p.pos[0];
+    const z = p.pos[2];
+    if (x > 40 && z < 32) return 'building:stalls-pocket';
+    return `building:stalls-${Math.round(z)}-${x < 28 ? 'w' : 'e'}`;
+  }
   return null;
 }
 
