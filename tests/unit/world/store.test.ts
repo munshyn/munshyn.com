@@ -30,7 +30,43 @@ describe('game store', () => {
   it('visiting every phase-2 district celebrates', () => {
     useGame.setState({ visited: ['rooftop', 'plaza', 'market', 'builds'] });
     useGame.getState().enterDistrict('tower');
-    expect(useGame.getState().toast).toEqual({ title: "You've seen the whole town", body: 'Say hi?' });
+    expect(useGame.getState().toast).toEqual({ title: "You've seen the whole town", body: 'Say hi?', action: 'contact' });
+  });
+
+  it('phase-3 areas are not places: no district change, no discovery, no all-found re-toast', () => {
+    useGame.setState({ visited: ['rooftop', 'plaza', 'market', 'builds', 'tower'], district: 'tower', toast: null, laterSeen: [] });
+    for (const id of ['exchange', 'cafe', 'darkroom', 'lab'] as const) {
+      expect(useGame.getState().enterDistrict(id).firstVisit).toBe(false);
+      expect(useGame.getState().district).toBe('tower');
+      expect(useGame.getState().visited).toEqual(['rooftop', 'plaza', 'market', 'builds', 'tower']);
+    }
+    expect(useGame.getState().toast?.title).not.toBe("You've seen the whole town");
+  });
+
+  it('each phase-3 area says "opens later" once', () => {
+    useGame.setState({ visited: ['rooftop'], district: 'rooftop', toast: null, laterSeen: [] });
+    useGame.getState().enterDistrict('cafe');
+    expect(useGame.getState().toast).toEqual({ title: 'Cat Café opens later', body: 'Not built yet' });
+    useGame.setState({ toast: null });
+    useGame.getState().enterDistrict('cafe');
+    expect(useGame.getState().toast).toBeNull();
+    useGame.getState().enterDistrict('lab');
+    expect(useGame.getState().toast?.title).toBe('The Lab opens later');
+    expect(useGame.getState().visited).toEqual(['rooftop']);
+  });
+
+  it('setCatPos skips an unchanged tuple (same array identity kept)', () => {
+    const a: [number, number, number] = [1, 0, 2];
+    useGame.getState().setCatPos(a);
+    const stored = useGame.getState().catPos;
+    const calls = vi.fn();
+    const unsub = useGame.subscribe(calls);
+    useGame.getState().setCatPos([1, 0, 2]);
+    expect(calls).not.toHaveBeenCalled();
+    expect(useGame.getState().catPos).toBe(stored);
+    useGame.getState().setCatPos([1, 0.1, 2]);
+    expect(calls).toHaveBeenCalledTimes(1);
+    unsub();
   });
 
   it('requestTravel ignores unvisited and phase-3 districts', () => {

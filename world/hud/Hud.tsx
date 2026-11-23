@@ -9,7 +9,7 @@ import { useCatScreenPos } from './catScreen'
 import { ControlsCard } from './ControlsCard'
 import { Hotbar } from './Hotbar'
 import { Nameplate } from './Nameplate'
-import { openPanel } from './open'
+import { openPanel, swallowTap } from './open'
 import { Prompt } from './Prompt'
 import { Settings } from './Settings'
 import { Toast } from './Toast'
@@ -52,6 +52,16 @@ function PromptHost({ isMobile }: { isMobile: boolean }) {
   return <Prompt isMobile={isMobile} screen={screen} />
 }
 
+/** Polite live region for short announcements (a locked hotbar slot). Always mounted so changes are read out. */
+function Notice() {
+  const notice = useGame((s) => s.notice)
+  return (
+    <div role="status" aria-live="polite" className="sr-only">
+      {notice}
+    </div>
+  )
+}
+
 export function Hud() {
   const isMobile = useIsTouch()
   const reduced = useReducedMotion()
@@ -61,7 +71,7 @@ export function Hud() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.code !== 'KeyR' || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return
-      if (shouldIgnoreKey(e.target) || useGame.getState().panel) return
+      if (shouldIgnoreKey(e.target, e.code) || useGame.getState().panel) return
       window.location.assign('/resume')
     }
     window.addEventListener('keydown', onKey)
@@ -79,7 +89,11 @@ export function Hud() {
       if (e.key === 'Escape') close()
     }
     const onDown = (e: Event) => {
-      if (!(e.target as Element | null)?.closest?.('.hotgrid, .hud-chip')) close()
+      const t = e.target as Element | null
+      if (t?.closest?.('.hotgrid, .hud-chip')) return
+      close()
+      // an outside tap on the world only closes the grid: it must not also walk the cat or open a sign
+      if (!t?.closest?.('[data-hud]')) swallowTap(e)
     }
     document.addEventListener('keydown', onKey)
     document.addEventListener('pointerdown', onDown, true)
@@ -116,6 +130,7 @@ export function Hud() {
           <span aria-hidden="true">⚙</span>
         </button>
       </div>
+      <Notice />
       <PromptHost isMobile={isMobile} />
       <ControlsCard isMobile={isMobile} />
       <PanelHost isMobile={isMobile} />

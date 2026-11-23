@@ -1,7 +1,7 @@
 import { add, box, type Voxel } from '@/lib/voxel/types';
 import { buildThumb } from '@/lib/voxel/models/scenes';
 import { wordModel } from '@/lib/voxel/models/letters';
-import { LARGE_SLOT, PLOT, SMALL_SLOT, type Placed } from '../logic/slots';
+import { LARGE_SLOT, PLOT, SMALL_SLOT, STALL_ROWS, STALL_STAIR_X, type Placed } from '../logic/slots';
 import { ROOFTOP_BODY } from '../logic/layout';
 
 /**
@@ -35,8 +35,9 @@ export function signGroup(p: Placed): string | null {
     // small stalls fade by row segment (split at the stair gap) so draw calls stay low
     const x = p.pos[0];
     const z = p.pos[2];
-    if (x > 40 && z < 32) return 'building:stalls-pocket';
-    return `building:stalls-${Math.round(z)}-${x < 28 ? 'w' : 'e'}`;
+    // the east pocket sits north of the first stall row
+    if (z - SMALL_SLOT.z / 2 < STALL_ROWS[0]) return 'building:stalls-pocket';
+    return `building:stalls-${Math.round(z)}-${x < STALL_STAIR_X ? 'w' : 'e'}`;
   }
   return null;
 }

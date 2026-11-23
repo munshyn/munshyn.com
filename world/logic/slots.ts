@@ -26,10 +26,19 @@ export const LARGE_SLOTS: Pos[] = [16, 22, 30, 36].map((x) => centre(x, 26, LARG
  * 3x3 stalls on a 4-block pitch: two rows of eight with a 2-wide gap (x 27 to 29)
  * leading to the rooftop stair, plus a two-stall pocket in the east.
  */
+export const STALL_COLS = [16, 20, 24, 29, 33, 37, 41, 45];
+export const STALL_ROWS = [33, 37];
+export const STALL_POCKET = { x: 43, zs: [26, 29] };
 export const SMALL_SLOTS: Pos[] = [
-  ...[33, 37].flatMap((z) => [16, 20, 24, 29, 33, 37, 41, 45].map((x) => centre(x, z, SMALL_SLOT))),
-  ...[26, 29].map((z) => centre(43, z, SMALL_SLOT)),
+  ...STALL_ROWS.flatMap((z) => STALL_COLS.map((x) => centre(x, z, SMALL_SLOT))),
+  ...STALL_POCKET.zs.map((z) => centre(STALL_POCKET.x, z, SMALL_SLOT)),
 ];
+
+/** x of the middle of the stair gap that splits each stall row (between the two columns that are not one pitch apart). */
+export const STALL_STAIR_X = (() => {
+  const i = STALL_COLS.findIndex((x, k) => k > 0 && x - STALL_COLS[k - 1] > SMALL_SLOT.x + 1);
+  return (STALL_COLS[i - 1] + SMALL_SLOT.x + STALL_COLS[i]) / 2;
+})();
 
 /** 6x6 project plots in the Builds Yard (a 2-wide strip on the east side joins the path). */
 export const BUILD_PLOTS: Pos[] = [1, 8].flatMap((x) => [15, 22].map((z) => centre(x, z, PLOT)));

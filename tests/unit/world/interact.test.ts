@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { content } from '@/content';
 import { fillSlots, interactPoint, nearestInteractable, type Placed } from '@/world/logic/slots';
-import { pulledBack } from '@/world/logic/pick';
+import { pulledBack, surfaceTarget } from '@/world/logic/pick';
 
 const at = (x: number, z: number): Placed => ({ kind: 'signpost', district: 'plaza', pos: [x, 0, z] });
 
@@ -43,5 +43,21 @@ describe('pulledBack', () => {
   });
   it('is a no-op when the cat is on the hit point', () => {
     expect(pulledBack([5, 5], [5, 5], 0.6)).toEqual([5, 5]);
+  });
+});
+
+describe('surfaceTarget', () => {
+  it('walks up to a tall wall, stopping short of it', () => {
+    const [x, z] = surfaceTarget({ x: 10, y: 3, z: 10 }, 0, [10, 20]);
+    expect(x).toBeCloseTo(10);
+    expect(z).toBeCloseTo(10.6);
+  });
+  it('walks to the tapped point on ground within reach at another height (no projection onto the cat level)', () => {
+    expect(surfaceTarget({ x: 12.5, y: 1, z: 8.25 }, 0, [10, 20])).toEqual([12.5, 8.25]);
+    expect(surfaceTarget({ x: 12.5, y: -1, z: 8.25 }, 0, [10, 20])).toEqual([12.5, 8.25]);
+  });
+  it('the reach limit is one hop plus a hair above the cat', () => {
+    expect(surfaceTarget({ x: 5, y: 1.05, z: 5 }, 0, [5, 15])).toEqual([5, 5]);
+    expect(surfaceTarget({ x: 5, y: 1.06, z: 5 }, 0, [5, 15])[1]).toBeCloseTo(5.6);
   });
 });

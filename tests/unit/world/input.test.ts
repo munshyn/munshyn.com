@@ -5,6 +5,7 @@ import {
   stickVector,
   screenDirToWorld,
   isHudTarget,
+  shouldIgnoreKey,
   type TouchSample,
 } from '@/world/logic/input';
 
@@ -26,6 +27,33 @@ describe('keysToIntent', () => {
   });
   it('shift runs', () => {
     expect(keysToIntent(new Set(['ArrowLeft', 'ShiftLeft']))).toEqual({ dir: [-1, 0], run: true });
+  });
+});
+
+describe('keysToIntent (mixed keys)', () => {
+  it('W + ArrowUp is still unit length', () => {
+    const i = keysToIntent(new Set(['KeyW', 'ArrowUp']));
+    expect(i).toEqual({ dir: [0, -1], run: false });
+  });
+  it('A + ArrowRight cancel', () => {
+    expect(keysToIntent(new Set(['KeyA', 'ArrowRight']))).toBeNull();
+  });
+  it('Shift alone is not a move', () => {
+    expect(keysToIntent(new Set(['ShiftLeft']))).toBeNull();
+  });
+});
+
+describe('classifyTouch boundaries', () => {
+  it('exactly 10px is a drag, 9.99px is a tap', () => {
+    expect(classifyTouch(s(0, 0, 0), s(10, 0, 100), true).type).toBe('drag');
+    expect(classifyTouch(s(0, 0, 0), s(9.99, 0, 100), true).type).toBe('tap');
+  });
+  it('249ms is a tap, exactly 250ms is a drag', () => {
+    expect(classifyTouch(s(0, 0, 0), s(1, 0, 249), true).type).toBe('tap');
+    expect(classifyTouch(s(0, 0, 0), s(1, 0, 250), true).type).toBe('drag');
+  });
+  it('another id is ignored even when ended', () => {
+    expect(classifyTouch(s(0, 0, 0, 1), s(1, 0, 50, 2), true)).toEqual({ type: 'none' });
   });
 });
 
@@ -57,6 +85,40 @@ describe('stickVector', () => {
     const r = stickVector([0, 0], [0, 100]);
     expect(len(r.dir)).toBeCloseTo(1);
     expect(r.run).toBe(true);
+  });
+});
+
+describe('stickVector at the origin', () => {
+  it('has no NaN when the finger has not moved', () => {
+    const r = stickVector([0, 0], [0, 0]);
+    expect(r).toEqual({ dir: [0, 0], run: false });
+    expect(Number.isNaN(r.dir[0])).toBe(false);
+  });
+});
+
+describe('shouldIgnoreKey over a plain HUD button', () => {
+  const btn = () => {
+    document.body.innerHTML = '<div data-hud><button id="b">x</button></div>';
+    return document.getElementById('b')!;
+  };
+  it('lets movement, Shift, E, M and R through', () => {
+    const b = btn();
+    for (const code of ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ShiftLeft', 'ShiftRight', 'KeyE', 'KeyM', 'KeyR'])
+      expect(shouldIgnoreKey(b, code), code).toBe(false);
+  });
+  it('keeps Space and Enter for the button, and ignores everything without a code', () => {
+    const b = btn();
+    expect(shouldIgnoreKey(b, 'Space')).toBe(true);
+    expect(shouldIgnoreKey(b, 'Enter')).toBe(true);
+    expect(shouldIgnoreKey(b)).toBe(true);
+  });
+  it('never lets keys through inputs, selects, contenteditable, dialogs, links or the bare HUD', () => {
+    for (const html of ['<input>', '<textarea></textarea>', '<select></select>', '<div contenteditable="true"></div>', '<div role="dialog"><button></button></div>', '<a href="/x"></a>', '<div data-hud><p></p></div>']) {
+      document.body.innerHTML = '<div>' + html + '</div>';
+      const el = document.body.firstElementChild!.firstElementChild!;
+      const inner = el.firstElementChild ?? el;
+      expect(shouldIgnoreKey(inner, 'KeyW'), html).toBe(true);
+    }
   });
 });
 

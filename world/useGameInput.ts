@@ -3,6 +3,7 @@
 import { useEffect, type MutableRefObject, type RefObject } from 'react'
 import { classifyTouch, isHudTarget, keysToIntent, shouldIgnoreKey, stickVector, type MoveIntent } from './logic/input'
 import { track } from './analytics'
+import { takeSwallowedTap } from './hud/open'
 import { panelOf } from './logic/pick'
 import type { PickFn } from './scene/Picker'
 import { useGame, type PanelId } from './store'
@@ -61,7 +62,7 @@ export function useGameInput(opts: {
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return
-      if (shouldIgnoreKey(e.target)) return
+      if (shouldIgnoreKey(e.target, e.code)) return
       const g = useGame.getState()
       if (g.panel) return
       if (e.code === 'Space') {
@@ -98,7 +99,14 @@ export function useGameInput(opts: {
       if (active) return // one thumb: ignore extra pointers, do not cancel the first
       if (isHudTarget(e.target as Element | null)) return
       if (e.pointerType === 'mouse' && e.button !== 0) return
-      if (useGame.getState().panel) return
+      // the tap that just closed the map grid was already spent on closing it
+      if (takeSwallowedTap(e)) return
+      const gs = useGame.getState()
+      if (gs.panel) {
+        // tap (or click) outside an open panel closes it and is consumed: no walk, no sign
+        if (!(e.target as Element | null)?.closest?.('[role="dialog"]')) gs.closePanel()
+        return
+      }
       active = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp, dragging: false }
       try {
         el.setPointerCapture(e.pointerId)

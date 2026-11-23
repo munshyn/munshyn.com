@@ -19,8 +19,12 @@ export type GameState = {
   district: DistrictId | null;
   visited: DistrictId[];
   enterDistrict(d: DistrictId): { firstVisit: boolean };
-  toast: { title: string; body: string } | null;
+  toast: { title: string; body: string; action?: 'contact' } | null;
   dismissToast(): void;
+  /** Phase-3 areas already announced as "opens later" (once each). */
+  laterSeen: DistrictId[];
+  notice: string | null;
+  setNotice(t: string | null): void;
   travelTo: DistrictId | null;
   requestTravel(d: DistrictId): void;
   meowAt: number;
@@ -76,6 +80,14 @@ export const useGame = create<GameState>()((set, get) => ({
   visited: [],
   enterDistrict: (d) => {
     const s = get();
+    const info = DISTRICTS.find((x) => x.id === d);
+    if (info?.phase !== 2) {
+      // phase-3 areas are not places yet: no district change, no discovery, no count; say so once
+      if (info && !s.laterSeen.includes(d)) {
+        set({ laterSeen: [...s.laterSeen, d], toast: { title: `${info.name} opens later`, body: 'Not built yet' } });
+      }
+      return { firstVisit: false };
+    }
     if (s.district !== d) set({ district: d });
     if (s.visited.includes(d)) return { firstVisit: false };
     const visited = [...s.visited, d];
@@ -86,13 +98,16 @@ export const useGame = create<GameState>()((set, get) => ({
       visited,
       toast:
         seen >= total
-          ? { title: "You've seen the whole town", body: 'Say hi?' }
+          ? { title: "You've seen the whole town", body: 'Say hi?', action: 'contact' }
           : { title: 'New place found', body: `${name}, ${seen} of ${total}` },
     });
     return { firstVisit: true };
   },
   toast: null,
   dismissToast: () => set({ toast: null }),
+  laterSeen: [],
+  notice: null,
+  setNotice: (notice) => set({ notice }),
   travelTo: null,
   requestTravel: (d) => {
     const phase = DISTRICTS.find((x) => x.id === d)?.phase;

@@ -3,7 +3,7 @@
 import { content } from '@/content'
 import { DISTRICTS, hotbarDistricts, type District } from '../logic/districts'
 import { useGame } from '../store'
-import { travel } from './open'
+import { lockedSlotClicked, travel } from './open'
 
 function Slot({ d, isMobile, onPick }: { d: District; isMobile: boolean; onPick: (d: District) => void }) {
   const visited = useGame((s) => s.visited.includes(d.id))
@@ -20,7 +20,11 @@ function Slot({ d, isMobile, onPick }: { d: District; isMobile: boolean; onPick:
       aria-disabled={locked || undefined}
       disabled={later}
       title={d.name}
-      onClick={() => !locked && !later && onPick(d)}
+      onClick={() => {
+        if (later) return
+        if (locked) lockedSlotClicked()
+        else onPick(d)
+      }}
       data-state={later ? 'later' : visited ? 'visited' : 'unseen'}
     >
       <span className="slot-block" aria-hidden="true" style={{ background: d.color }}>

@@ -3,11 +3,9 @@
 import { useEffect, type MutableRefObject } from 'react'
 import { Plane, Raycaster, Vector2, Vector3, type Group, type InstancedMesh, type Object3D } from 'three'
 import { useThree } from '@react-three/fiber'
-import { pulledBack } from '../logic/pick'
+import { surfaceTarget } from '../logic/pick'
+import { devHooksEnabled } from '../logic/dev'
 import { useGame, type PanelId } from '../store'
-
-/** A surface hit more than this above the cat's level (a hop is 1 block) counts as a wall. */
-const WALL_ABOVE = 1.05
 
 export type Pick =
   | { type: 'cat' }
@@ -62,12 +60,10 @@ export function Picker({ pickRef, catRef }: { pickRef: MutableRefObject<PickFn |
         if (inCat(first.object)) return { type: 'cat' }
         const sign = topOf(first.object)
         if (sign) return { type: 'sign', panel: sign.userData.panel as Exclude<PanelId, null> }
-        // a wall or prop taller than a hop above the cat's level: walk up to it, not through it
-        if (cat && first.point.y > y + WALL_ABOVE) {
-          cat.getWorldPosition(catAt)
-          const [x, z] = pulledBack([first.point.x, first.point.z], [catAt.x, catAt.z], 0.6)
-          return { type: 'ground', x, z }
-        }
+        // a tall wall: walk up to it, not through it. Reachable ground at another height: walk to the tapped point.
+        if (cat) cat.getWorldPosition(catAt)
+        const [x, z] = surfaceTarget(first.point, y, [catAt.x, catAt.z])
+        return { type: 'ground', x, z }
       }
       if (!ray.ray.intersectPlane(new Plane(new Vector3(0, 1, 0), -y), hit)) return { type: 'none' }
       if (cat) {
@@ -76,6 +72,8 @@ export function Picker({ pickRef, catRef }: { pickRef: MutableRefObject<PickFn |
       }
       return { type: 'ground', x: hit.x, z: hit.z }
     }
+    // e2e/dev only: lets a test ask where a screen point lands in the world
+    if (devHooksEnabled()) (window as unknown as { __pick?: PickFn }).__pick = pickRef.current
     return () => {
       pickRef.current = null
     }

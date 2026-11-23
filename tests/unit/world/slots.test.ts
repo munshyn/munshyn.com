@@ -1,12 +1,26 @@
 import { describe, it, expect } from 'vitest';
 import { fillSlots, LARGE_SLOTS, SMALL_SLOTS } from '@/world/logic/slots';
-import { TOWN, ROOFTOP_DECK } from '@/world/logic/layout';
-import { footprintCells, placedFootprint } from './grid';
+import { TOWN, ROOFTOP_DECK, ROOFTOP_HEIGHT } from '@/world/logic/layout';
+import { placedFootprint } from './grid';
 import { content } from '@/content';
 import type { Content, Skill } from '@/content/types';
 
 const manySkills = (n: number): Skill[] =>
   Array.from({ length: n }, (_, i) => ({ name: `S${i}`, group: 'tools', color: '#fff', core: i < 4 }));
+
+describe('stall fade groups', () => {
+  it('split rows at the stair gap and keep the east pocket apart', async () => {
+    const { signGroup } = await import('@/world/models/signs');
+    const { STALL_STAIR_X, SMALL_SLOTS } = await import('@/world/logic/slots');
+    expect(STALL_STAIR_X).toBe(28);
+    const skill = content.skills[0];
+    const at = (i: number) => signGroup({ kind: 'skill', district: 'market', size: 'small', skill, pos: SMALL_SLOTS[i] });
+    expect(at(0)).toBe('building:stalls-35-w'); // west of the gap
+    expect(at(3)).toBe('building:stalls-35-e'); // first stall east of the gap
+    expect(at(SMALL_SLOTS.length - 1)).toBe('building:stalls-pocket');
+    expect(at(SMALL_SLOTS.length - 2)).toBe('building:stalls-pocket');
+  });
+});
 
 describe('fillSlots', () => {
   const { placed, warnings } = fillSlots(content);
@@ -55,7 +69,7 @@ describe('fillSlots', () => {
 
   it('derives the intro from the rooftop deck', () => {
     const intro = placed.find((p) => p.kind === 'intro')!;
-    expect(footprintCells(intro.pos[0], intro.pos[2], { x: 1, z: 1 })[0]).toBeDefined();
+    expect(intro.pos).toEqual([ROOFTOP_DECK.x0 + 2, ROOFTOP_HEIGHT, (ROOFTOP_DECK.z0 + ROOFTOP_DECK.z1) / 2]);
     expect(intro.pos[0]).toBeGreaterThanOrEqual(ROOFTOP_DECK.x0);
     expect(intro.pos[0]).toBeLessThan(ROOFTOP_DECK.x1);
     expect(intro.pos[2]).toBeGreaterThanOrEqual(ROOFTOP_DECK.z0);

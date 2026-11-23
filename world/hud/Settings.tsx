@@ -16,10 +16,7 @@ export function Settings({ isMobile }: { isMobile: boolean }) {
   return (
     <Panel title="Settings" isMobile={isMobile} onClose={close}>
       <div className="settings">
-        <label className="setting">
-          <input type="checkbox" checked={s.sound} onChange={(e) => set({ sound: e.target.checked })} />
-          <span>Sound</span>
-        </label>
+        {/* Sound toggle returns with the audio in Phase 3: a switch that does nothing is worse than none */}
         <fieldset className="setting-group">
           <legend>Quality</legend>
           <div className="setting-radios">

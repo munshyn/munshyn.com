@@ -3,6 +3,7 @@
 import { useEffect } from 'react'
 import { DISTRICTS } from '../logic/districts'
 import { useGame } from '../store'
+import { openPanel } from './open'
 
 const PHASE2 = DISTRICTS.filter((d) => d.phase === 2)
 const TOAST_MS = 4500
@@ -29,6 +30,18 @@ export function Toast({ isMobile = false }: { isMobile?: boolean }) {
           <div>
             <b>{toast.title}</b>
             <span>{toast.body}</span>
+            {toast.action === 'contact' && (
+              <button
+                type="button"
+                className="hud-link toast-action"
+                onClick={() => {
+                  dismiss()
+                  openPanel({ kind: 'contact', key: 'contact' })
+                }}
+              >
+                Contact
+              </button>
+            )}
           </div>
         </div>
       )}

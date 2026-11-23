@@ -256,7 +256,7 @@ describe('ControlsCard', () => {
   it('shows keycaps on desktop', () => {
     const { container } = render(<ControlsCard isMobile={false} />);
     const keys = [...container.querySelectorAll('.keycap')].map((k) => k.textContent);
-    expect(keys).toEqual(['W', 'A', 'S', 'D', 'Space', 'E', 'M']);
+    expect(keys).toEqual(['W', 'A', 'S', 'D', 'Shift', 'Space', 'E', 'M', 'R']);
   });
   it('shows the touch line exactly on touch', () => {
     const { container } = render(<ControlsCard isMobile />);
@@ -286,6 +286,18 @@ describe('ControlsCard', () => {
 });
 
 describe('Toast', () => {
+  it('the all-found toast offers a Contact button that opens the Contact panel', () => {
+    seed({ toast: { title: "You've seen the whole town", body: 'Say hi?', action: 'contact' } });
+    render(<Toast />);
+    fireEvent.click(screen.getByRole('button', { name: 'Contact' }));
+    expect(useGame.getState().panel).toEqual({ kind: 'contact', key: 'contact' });
+    expect(useGame.getState().toast).toBeNull();
+  });
+  it('other toasts have no button', () => {
+    seed({ toast: { title: 'New place found', body: 'Market Street, 2 of 5' } });
+    render(<Toast />);
+    expect(screen.queryByRole('button')).toBeNull();
+  });
   it('shows the new-place toast and dismisses on a timer', () => {
     vi.useFakeTimers();
     seed({ toast: { title: 'New place found', body: 'Market Street, 2 of 5' } });
@@ -336,14 +348,54 @@ describe('Hud on touch', () => {
 });
 
 describe('Hud', () => {
+  it('a locked slot click announces "Not found yet" in a polite live region and refocuses the game', () => {
+    vi.useFakeTimers();
+    const root = document.createElement('div');
+    root.id = 'game-root';
+    root.tabIndex = -1;
+    document.body.appendChild(root);
+    render(<Hud />);
+    const slot = screen.getByRole('button', { name: 'Plaza' });
+    slot.focus();
+    fireEvent.click(slot);
+    const live = document.querySelector('.hud [role="status"].sr-only')!;
+    expect(live.getAttribute('aria-live')).toBe('polite');
+    expect(live.textContent).toBe('Not found yet');
+    expect(document.activeElement).toBe(root);
+    act(() => {
+      vi.advanceTimersByTime(2000);
+    });
+    expect(live.textContent).toBe('');
+    root.remove();
+    vi.useRealTimers();
+  });
+  it('a hotbar travel click hands focus back to #game-root', () => {
+    const root = document.createElement('div');
+    root.id = 'game-root';
+    root.tabIndex = -1;
+    document.body.appendChild(root);
+    render(<Hotbar isMobile={false} />);
+    const slot = screen.getByRole('button', { name: 'Rooftop' });
+    slot.focus();
+    fireEvent.click(slot);
+    expect(document.activeElement).toBe(root);
+    root.remove();
+  });
+  it('the desktop controls card lists Shift (run) and R (résumé)', () => {
+    render(<ControlsCard isMobile={false} />);
+    expect(screen.getByText('Shift')).toBeInTheDocument();
+    expect(screen.getByText('R')).toBeInTheDocument();
+    expect(document.body.textContent).toMatch(/run/);
+    expect(document.body.textContent).toMatch(/résumé/);
+  });
   it('renders the settings panel from the store and edits settings', () => {
     seed({ panel: { kind: 'settings' } });
     render(<Hud />);
     const dlg = screen.getByRole('dialog', { name: 'Settings' });
     fireEvent.click(within(dlg).getByLabelText('Low'));
     expect(useGame.getState().settings.quality).toBe('low');
-    fireEvent.click(within(dlg).getByLabelText('Sound'));
-    expect(useGame.getState().settings.sound).toBe(false);
+    // no Sound toggle until audio exists (Phase 3)
+    expect(within(dlg).queryByLabelText('Sound')).toBeNull();
     fireEvent.click(within(dlg).getByLabelText('Reduced motion'));
     expect(useGame.getState().settings.reducedMotion).toBe(true);
   });

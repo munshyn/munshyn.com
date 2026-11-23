@@ -48,7 +48,20 @@ export function PlayClient() {
   const state = support === 'no' ? 'no-webgl' : ready ? 'ready' : 'loading'
 
   return (
-    <div id="game-root" data-state={state} tabIndex={-1} className="fixed inset-0 overflow-hidden bg-ink outline-none">
+    <div
+      id="game-root"
+      role="region"
+      aria-label="3D town"
+      data-state={state}
+      tabIndex={-1}
+      className="fixed inset-0 overflow-hidden bg-ink outline-none"
+    >
+      <h1 className="sr-only">Block Town, Husny Musharraf&apos;s portfolio</h1>
+      <p className="sr-only">
+        <a href="/resume" className="focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:bg-ink focus:p-2 focus:text-lantern">
+          The résumé has the same content
+        </a>
+      </p>
       {support === 'checking' && <Loader />}
       {support === 'yes' && (
         <GameBoundary onError={fail}>

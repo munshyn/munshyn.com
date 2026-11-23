@@ -17,6 +17,8 @@ export function useFastTravel(
 ) {
   useEffect(() => {
     let busy = false
+    // a request made during a fade is remembered (the store holds only the latest) and run from finish()
+    let pending: NonNullable<ReturnType<typeof useGame.getState>['travelTo']> | null = null
     const timers: ReturnType<typeof setTimeout>[] = []
     const fadeEl = fadeRef.current
     const run = (d: NonNullable<ReturnType<typeof useGame.getState>['travelTo']>) => {
@@ -24,8 +26,11 @@ export function useFastTravel(
       const reduced = reducedMotionNow()
       const fade = fadeRef.current
       const finish = () => {
-        useGame.setState({ travelTo: null })
         busy = false
+        const next = pending
+        pending = null
+        if (next) run(next)
+        else useGame.setState({ travelTo: null })
       }
       if (reduced || !fade) {
         teleportRef.current?.(TOWN.spawn[d])
@@ -43,7 +48,9 @@ export function useFastTravel(
       )
     }
     const unsub = useGame.subscribe((st) => {
-      if (st.travelTo && !busy) run(st.travelTo)
+      if (!st.travelTo) return
+      if (busy) pending = st.travelTo
+      else run(st.travelTo)
     })
     return () => {
       unsub()

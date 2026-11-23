@@ -67,10 +67,25 @@ export function isHudTarget(el: Element | null): boolean {
   return !!el?.closest('[data-hud]');
 }
 
-/** Keys typed into form controls, buttons, HUD or dialogs belong to them, not to the game. */
-export function shouldIgnoreKey(target: EventTarget | null): boolean {
+/** Keys that still drive the cat while focus sits on a plain HUD button (a clicked hotbar slot). Space and Enter stay with the button. */
+const GAME_KEYS_OVER_BUTTON: ReadonlySet<string> = new Set([
+  'KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+  'ShiftLeft', 'ShiftRight', 'KeyE', 'KeyM', 'KeyR',
+]);
+
+/**
+ * Keys typed into form controls, buttons, HUD or dialogs belong to them, not to the game.
+ * Exception: with `code`, movement and action keys pass through a plain HUD button (never an
+ * input, textarea, select, contenteditable or dialog), so a click on the hotbar does not kill WASD.
+ */
+export function shouldIgnoreKey(target: EventTarget | null, code?: string): boolean {
   const el = target as Element | null;
   if (!el || typeof el.closest !== 'function') return false;
-  if (el.closest('input, textarea, select, button, [contenteditable]:not([contenteditable="false"]), [data-hud], [role="dialog"]')) return true;
+  if (el.closest('a[href], input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="dialog"]')) return true;
+  if (el.closest('button, [data-hud]')) {
+    // only a plain button (inside the HUD or not) lets game keys through; the bare HUD container does not
+    if (code !== undefined && GAME_KEYS_OVER_BUTTON.has(code) && el.closest('button')) return false;
+    return true;
+  }
   return false;
 }
