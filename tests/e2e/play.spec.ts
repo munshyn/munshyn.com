@@ -129,12 +129,70 @@ test('a tap on a [data-hud] element does not move the cat', async ({ page }, inf
   expect(Math.hypot(x1 - x0, z1 - z0)).toBeLessThan(0.3)
 })
 
-test('cat stays visible behind market stalls', async ({ page }, info) => {
-  test.skip(info.project.name !== 'chromium', 'screenshot; chromium only')
-  const root = await ready(page, '/play?spawn=22,35')
-  await expect(root).toHaveAttribute('data-state', 'ready')
-  await page.waitForTimeout(1500)
-  await page.screenshot({ path: '.superpowers/sdd/2026-11-23-phase-2-the-town/fix-cat-visible.png' })
+/**
+ * Pixel test for the cat's x-ray silhouette. E2E builds keep the drawing buffer, expose the
+ * silhouette material (window.__xray) and the cat's body position on the canvas (data-cat-screen).
+ * Reads the box around the cat with the silhouette on, off, then on again, and counts the pixels
+ * that differ ONLY because of the silhouette (frames 1 and 3 agree, frame 2 does not).
+ */
+async function xrayPixels(page: Page, root: Locator) {
+  await expect(root).toHaveAttribute('data-cat-screen', /^-?\d+,-?\d+$/)
+  await page.waitForTimeout(500)
+  return page.evaluate(async () => {
+    const root = document.getElementById('game-root')!
+    const [cx, cy] = root.getAttribute('data-cat-screen')!.split(',').map(Number)
+    const canvas = root.querySelector('canvas') as HTMLCanvasElement
+    const k = canvas.width / canvas.clientWidth
+    const R = 28
+    const x0 = Math.max(0, Math.round((cx - R) * k))
+    const y0 = Math.max(0, Math.round((cy - R) * k))
+    const w = Math.round(2 * R * k)
+    const copy = document.createElement('canvas')
+    copy.width = w
+    copy.height = w
+    const ctx = copy.getContext('2d', { willReadFrequently: true })!
+    const frame = () => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 120))))
+    const snap = async () => {
+      await frame()
+      ctx.drawImage(canvas, x0, y0, w, w, 0, 0, w, w)
+      return ctx.getImageData(0, 0, w, w).data
+    }
+    const mat = (window as unknown as { __xray: { visible: boolean } }).__xray
+    const a = await snap()
+    mat.visible = false
+    const b = await snap()
+    mat.visible = true
+    const c = await snap()
+    const d = (p: Uint8ClampedArray, q: Uint8ClampedArray, i: number) =>
+      Math.max(Math.abs(p[i] - q[i]), Math.abs(p[i + 1] - q[i + 1]), Math.abs(p[i + 2] - q[i + 2]))
+    let changed = 0
+    let lighter = 0
+    for (let i = 0; i < a.length; i += 4) {
+      if (d(a, c, i) > 6 || d(a, b, i) <= 12) continue
+      changed++
+      if (a[i] + a[i + 1] + a[i + 2] > b[i] + b[i + 1] + b[i + 2]) lighter++
+    }
+    return { changed, lighter }
+  })
+}
+
+test.describe('cat x-ray silhouette (pixels)', () => {
+  test.use({ reducedMotion: 'reduce' }) // a still cat and camera: frames can be compared
+
+  test('draws over the cat where the town hides it', async ({ page }, info) => {
+    test.skip(info.project.name !== 'chromium', 'pixel readback; chromium only')
+    const root = await ready(page, '/play?spawn=4,14.5') // just north of a Builds Yard plinth that stays opaque
+    const r = await xrayPixels(page, root)
+    expect(r.changed).toBeGreaterThan(25)
+    expect(r.lighter / r.changed).toBeGreaterThan(0.8) // cream lifts what it covers
+  })
+
+  test('never tints the cat where it is plainly visible', async ({ page }, info) => {
+    test.skip(info.project.name !== 'chromium', 'pixel readback; chromium only')
+    const root = await ready(page, '/play?spawn=26.5,18') // open plaza floor, nothing nearer the camera
+    const r = await xrayPixels(page, root)
+    expect(r.changed).toBeLessThanOrEqual(2)
+  })
 })
 
 test('tapping the ground walks the cat there', async ({ page }, info) => {
@@ -142,10 +200,68 @@ test('tapping the ground walks the cat there', async ({ page }, info) => {
   const root = await ready(page)
   const [x0, z0] = await posOf(root)
   const vp = page.viewportSize()!
-  await page.mouse.click(vp.width / 2 + 120, vp.height / 2 + 40)
+  const [tx, ty] = [vp.width / 2 + 120, vp.height / 2 + 40]
+  // where that screen point lands in the world (E2E hook on the picker)
+  const target = await page.evaluate(
+    ([x, y]) => (window as unknown as { __pick: (x: number, y: number) => { type: string; x: number; z: number } }).__pick(x, y),
+    [tx, ty],
+  )
+  expect(target.type).toBe('ground')
+  await page.mouse.click(tx, ty)
   await page.waitForTimeout(1500)
   const [x1, z1] = await posOf(root)
-  expect(Math.hypot(x1 - x0, z1 - z0)).toBeGreaterThan(1)
+  const before = Math.hypot(target.x - x0, target.z - z0)
+  const after = Math.hypot(target.x - x1, target.z - z1)
+  expect(before).toBeGreaterThan(1.5)
+  expect(after).toBeLessThan(before - 1)
+})
+
+test('tapping the world outside an open panel closes it and does not walk the cat', async ({ page }, info) => {
+  test.setTimeout(60_000)
+  const root = await ready(page, '/play?spawn=19,32')
+  const before = await root.getAttribute('data-cat')
+  await page.getByRole('button', { name: 'Contact' }).click()
+  const dlg = page.getByRole('dialog')
+  await expect(dlg).toBeVisible()
+  await page.waitForTimeout(400)
+  // somewhere on the world that is clear of the panel and the HUD: the mobile sheet is at the bottom, the desktop card on the right
+  const vp = page.viewportSize()!
+  const [x, y] = info.project.name === 'mobile' ? [vp.width / 2, vp.height * 0.3] : [vp.width * 0.25, vp.height * 0.4]
+  if (info.project.name === 'mobile') await page.touchscreen.tap(x, y)
+  else await page.mouse.click(x, y)
+  await expect(dlg).toHaveCount(0)
+  await expect(root).not.toHaveAttribute('data-panel', /./)
+  await page.waitForTimeout(1200)
+  expect(await root.getAttribute('data-cat')).toBe(before) // the tap was spent on closing
+})
+
+test('after clicking a visited hotbar slot, WASD still walks the cat', async ({ page }, info) => {
+  test.skip(info.project.name !== 'chromium', 'keyboard; chromium only')
+  await page.setViewportSize({ width: 1280, height: 800 })
+  const root = await ready(page)
+  await page.getByRole('group', { name: 'Fast travel' }).getByRole('button', { name: 'Rooftop' }).click()
+  await expect(root).toBeFocused() // focus went back to the game, not the button
+  await page.waitForTimeout(1000)
+  const [x0, z0] = await posOf(root)
+  await page.keyboard.down('KeyW')
+  await page.waitForTimeout(1200)
+  await page.keyboard.up('KeyW')
+  const [x1, z1] = await posOf(root)
+  expect(Math.hypot(x1 - x0, z1 - z0)).toBeGreaterThan(1.5)
+})
+
+test('with focus left on a HUD button, WASD still walks the cat', async ({ page }, info) => {
+  test.skip(info.project.name !== 'chromium', 'keyboard; chromium only')
+  await page.setViewportSize({ width: 1280, height: 800 })
+  const root = await ready(page)
+  await page.getByRole('button', { name: 'Settings' }).focus()
+  await expect(page.getByRole('button', { name: 'Settings' })).toBeFocused()
+  const [x0, z0] = await posOf(root)
+  await page.keyboard.down('KeyW')
+  await page.waitForTimeout(1200)
+  await page.keyboard.up('KeyW')
+  const [x1, z1] = await posOf(root)
+  expect(Math.hypot(x1 - x0, z1 - z0)).toBeGreaterThan(1.5)
 })
 
 test('E near a market shop opens its panel', async ({ page }, info) => {

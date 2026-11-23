@@ -77,7 +77,9 @@ assets/fonts/        Jersey 15 (OFL), used by the OG image
 | `W` `A` `S` `D` or arrow keys | Walk (relative to the screen) |
 | `Space` | Jump (optional: Lonnie hops up 1-block steps on her own) |
 | `E` or `Enter` | Read the sign or build you're standing next to |
+| `Shift` | Run |
 | `M` | Meow |
+| `R` | Open the résumé |
 | `Esc` | Close a panel |
 | Hotbar (click, or Tab and Enter) | Fast travel to a district |
 
@@ -94,7 +96,7 @@ On a phone it's one thumb, never two:
 Notes:
 
 - The 3D code only loads on `/play`. The landing page's Play button is the one small client island on `/`: it's a normal link, and once the browser is idle it warms the game chunk and fills a block progress bar.
-- Quality tiers (Low, Medium, High) drop automatically on a slow device. Bloom is High only, and touch devices render without shadows.
+- Quality tiers (Low, High) drop automatically on a slow device. Bloom is High only, and touch devices render without shadows.
 - `prefers-reduced-motion` turns off camera easing, idle animation and panel slides.
 - With no WebGL, `/play` shows a message and a link to the résumé.
 - `node scripts/measure-play-bundle.mjs` builds, serves and measures the first-playable JS and wasm (budget: 3 MB gzip).
