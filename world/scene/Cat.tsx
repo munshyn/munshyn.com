@@ -6,9 +6,9 @@ import { useFrame } from '@react-three/fiber'
 import { CapsuleCollider, RigidBody, useBeforePhysicsStep, useRapier, type RapierRigidBody } from '@react-three/rapier'
 import type { Collider } from '@dimforge/rapier3d-compat'
 import { content } from '@/content'
+import { useGame } from '../store'
 import { catModel } from '@/lib/voxel/models/cat'
 import { nextCatState, pose, type CatState } from '../logic/catAnim'
-import type { MoveIntent } from '../logic/input'
 import { TOWN } from '../logic/layout'
 import {
   CAMERA_YAW,
@@ -30,22 +30,16 @@ const HALF = 0.25
 const FOOT = RADIUS + HALF
 /**
  * catModel(.., 0.5) is ~5.5 x 3 x 1.5 blocks, far larger than the 1.1-tall capsule the brief specifies.
- * This scales the rendered model so it fits the capsule (about 1.65 x 0.9 x 0.45 blocks).
+ * This scales the rendered model (about 2.5 x 1.35 x 0.7 blocks at 0.45) so the cat reads on screen;
+ * the capsule stays small so it fits doorways and stairs, so head and tail may overhang slightly.
  */
-export const CAT_VISUAL_SCALE = 0.3
-
-/** Imperative inputs. Task 6 replaces these refs with the game store (intent) and key handlers. */
-export type CatControls = { jump: boolean; meow: boolean }
+export const CAT_VISUAL_SCALE = 0.45
 
 export type CatProps = {
-  intentRef: MutableRefObject<MoveIntent>
-  controlsRef?: MutableRefObject<CatControls>
-  /** Called when a tap-to-walk finishes ('arrived') or times out ('blocked'); the owner should clear the intent. */
-  onWalkEnd?: (why: 'arrived' | 'blocked') => void
-  /** Written every physics step with the logical foot position [x, y, z]. */
-  posRef?: MutableRefObject<[number, number, number]>
-  /** Called at 10 Hz with the position rounded to 0.1 (Task 6: write this to the store). */
-  onPos?: (p: [number, number, number]) => void
+  /** Set true to request a Space hop; the controller clears it. */
+  jumpRef?: MutableRefObject<boolean>
+  /** The rendered (interpolated) cat group; the camera and tap picking read its world position. */
+  catRef?: MutableRefObject<Group | null>
   /** Respawn point; Task 7 swaps in the last entered district's spawn. */
   spawn?: [number, number, number]
 }
@@ -94,7 +88,7 @@ function BatchMesh({ batch }: { batch: Batch }) {
 
 const wrapAngle = (a: number) => Math.atan2(Math.sin(a), Math.cos(a))
 
-export default function Cat({ intentRef, controlsRef, onWalkEnd, posRef, onPos, spawn = TOWN.spawn.rooftop }: CatProps) {
+export default function Cat({ jumpRef, catRef, spawn = TOWN.spawn.rooftop }: CatProps) {
   const { world, rapier } = useRapier()
   const bodyRef = useRef<RapierRigidBody>(null)
   const colliderRef = useRef<Collider>(null)
@@ -132,6 +126,7 @@ export default function Cat({ intentRef, controlsRef, onWalkEnd, posRef, onPos, 
     simT: 0,
     airFor: 0,
     posTick: 0,
+    meowSeen: useGame.getState().meowAt,
   })
 
   const controllerRef = useRef<ReturnType<typeof world.createCharacterController> | null>(null)
@@ -159,7 +154,8 @@ export default function Cat({ intentRef, controlsRef, onWalkEnd, posRef, onPos, 
     // simulated time: stops with the physics step (hidden tabs), unlike performance.now()
     s.simT += dt
     const now = s.simT * 1000
-    const intent = intentRef.current
+    const store = useGame.getState()
+    const intent = store.intent
 
     // tap-to-walk bookkeeping
     if (intent && 'walkTo' in intent) {
@@ -171,21 +167,20 @@ export default function Cat({ intentRef, controlsRef, onWalkEnd, posRef, onPos, 
       if (st !== 'walking') {
         s.walk = null
         s.walkSrc = null
-        onWalkEnd?.(st)
-        if (intentRef.current === intent) intentRef.current = null
+        if (useGame.getState().intent === intent) useGame.getState().setIntent(null)
       }
     } else {
       s.walk = null
       s.walkSrc = null
     }
 
-    const live = intentRef.current
+    const live = useGame.getState().intent
     const [vx, vz] = velocityFor(live, [s.pos[0], s.pos[2]], CAMERA_YAW)
     const moving = vx !== 0 || vz !== 0
 
     // auto-hop: probe the ground a little ahead of us
-    const jump = controlsRef?.current.jump ?? false
-    if (controlsRef) controlsRef.current.jump = false
+    const jump = jumpRef?.current ?? false
+    if (jumpRef) jumpRef.current = false
     if (s.grounded) {
       let hop = jump
       if (!hop && moving) {
@@ -222,20 +217,20 @@ export default function Cat({ intentRef, controlsRef, onWalkEnd, posRef, onPos, 
       s.heading = 0
       s.walk = null
       s.walkSrc = null
-      if (intentRef.current && 'walkTo' in intentRef.current) intentRef.current = null
+      const cur = useGame.getState().intent
+      if (cur && 'walkTo' in cur) useGame.getState().setIntent(null)
     }
     rb.setNextKinematicTranslation({ x: s.pos[0], y: s.pos[1], z: s.pos[2] })
-    if (posRef) posRef.current = [s.pos[0], s.pos[1] - FOOT, s.pos[2]]
   })
 
   useFrame((_, delta) => {
     const s = sim.current
     const dt = Math.min(delta, 0.1)
     s.t += dt
-    const wantMeow = controlsRef?.current.meow ?? false
-    if (wantMeow) {
+    const meowAt = useGame.getState().meowAt
+    if (meowAt !== s.meowSeen) {
+      s.meowSeen = meowAt
       s.meowT = 0.8
-      if (controlsRef) controlsRef.current.meow = false
     }
     s.meowT = Math.max(0, s.meowT - dt)
     s.idleFor = s.speed < 0.2 && s.grounded ? s.idleFor + dt : 0
@@ -271,7 +266,7 @@ export default function Cat({ intentRef, controlsRef, onWalkEnd, posRef, onPos, 
       const r = (n: number) => Math.round(n * 10) / 10
       const q: [number, number, number] = [r(s.pos[0]), r(s.pos[1] - FOOT), r(s.pos[2])]
       document.getElementById('game-root')?.setAttribute('data-cat', q.join(','))
-      onPos?.(q)
+      useGame.getState().setCatPos(q)
     }
   })
 
@@ -301,7 +296,12 @@ export default function Cat({ intentRef, controlsRef, onWalkEnd, posRef, onPos, 
       canSleep={false}
     >
       <CapsuleCollider ref={colliderRef} args={[HALF, RADIUS]} />
-      <group ref={facingRef}>
+      <group
+        ref={(g) => {
+          facingRef.current = g
+          if (catRef) catRef.current = g
+        }}
+      >
         {/* model centre (model units) -> capsule centre, feet at -FOOT */}
         <group scale={sc} position={[-bp[0] * sc, -FOOT, -bp[2] * sc]}>
           <group position={bp} ref={(g) => void (partRefs.current.body = g)}>

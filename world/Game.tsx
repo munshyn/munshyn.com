@@ -1,12 +1,16 @@
 'use client'
 
 import { Suspense, useRef, useState } from 'react'
+import type { Group } from 'three'
 import { Canvas } from '@react-three/fiber'
 import { Physics } from '@react-three/rapier'
 import { TOWN } from './logic/layout'
 import Cat from './scene/Cat'
+import { CAMERA, CameraRig } from './scene/CameraRig'
+import { Picker, type PickFn } from './scene/Picker'
+import { TapTarget } from './scene/TapTarget'
+import { useGameInput } from './useGameInput'
 import Sky from './scene/Sky'
-import { TempFollow, useTempKeyboard } from './scene/TempHarness'
 import Town from './scene/Town'
 
 /** Dev/E2E only: ?spawn=x,z puts the cat on the street at that spot. Task 9 generalises this. */
@@ -24,26 +28,42 @@ function devSpawn(): [number, number, number] | undefined {
 
 export default function Game({ onReady }: { onReady?: () => void }) {
   const [lanterns, setLanterns] = useState<[number, number, number][]>([])
-  // TEMP (Task 5): keyboard + follow camera; Task 6 replaces with store intent and the camera rig.
-  const { intentRef, controlsRef } = useTempKeyboard()
   const [spawn] = useState(() => devSpawn() ?? TOWN.spawn.rooftop)
-  const posRef = useRef<[number, number, number]>([...spawn])
+  const surface = useRef<HTMLDivElement>(null)
+  const stick = useRef<HTMLDivElement>(null)
+  const knob = useRef<HTMLDivElement>(null)
+  const pickRef = useRef<PickFn | null>(null)
+  const jumpRef = useRef(false)
+  const catRef = useRef<Group | null>(null)
+  useGameInput({ surface, stick, knob, pickRef, jumpRef })
   return (
-    <Canvas
-      dpr={[1, 2]}
-      camera={{ fov: 40, near: 0.1, far: 1000 }}
-      style={{ position: 'absolute', inset: 0 }}
-      onCreated={() => onReady?.()}
-    >
-      <TempFollow posRef={posRef} />
-      <Sky lanterns={lanterns.slice(0, 8)} high />
-      <Suspense fallback={null}>
-        {/* World gravity applies to dynamic bodies only; the cat's kinematic controller uses CAT_GRAVITY. */}
-        <Physics gravity={[0, -24, 0]}>
-          <Town onLanterns={setLanterns} />
-          <Cat intentRef={intentRef} controlsRef={controlsRef} posRef={posRef} spawn={spawn} />
-        </Physics>
-      </Suspense>
-    </Canvas>
+    <div ref={surface} className="absolute inset-0" style={{ touchAction: 'none', userSelect: 'none' }}>
+      <Canvas
+        dpr={[1, 2]}
+        camera={{ fov: CAMERA.fov, near: 0.1, far: 1000 }}
+        style={{ position: 'absolute', inset: 0 }}
+        onCreated={() => onReady?.()}
+      >
+        <CameraRig catRef={catRef} />
+        <Picker pickRef={pickRef} catRef={catRef} />
+        <Sky lanterns={lanterns.slice(0, 8)} high />
+        <Suspense fallback={null}>
+          {/* World gravity applies to dynamic bodies only; the cat's kinematic controller uses CAT_GRAVITY. */}
+          <Physics gravity={[0, -24, 0]}>
+            <Town onLanterns={setLanterns} />
+            <Cat jumpRef={jumpRef} catRef={catRef} spawn={spawn} />
+          </Physics>
+          <TapTarget />
+        </Suspense>
+      </Canvas>
+      {/* Floating thumb stick: decorative, positioned at the drag origin by useGameInput. */}
+      <div
+        ref={stick}
+        aria-hidden="true"
+        className="bevel pointer-events-none fixed left-0 top-0 hidden h-24 w-24 opacity-80"
+      >
+        <div ref={knob} className="absolute left-8 top-8 h-8 w-8 bg-lantern" />
+      </div>
+    </div>
   )
 }

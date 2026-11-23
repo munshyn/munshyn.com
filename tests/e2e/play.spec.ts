@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 
 test('play page mounts a canvas', async ({ page }) => {
   await page.goto('/play')
@@ -56,4 +56,66 @@ test('cat hops up a 1-block step (rooftop stairs)', async ({ page }, info) => {
   }
   await page.keyboard.up('KeyS')
   expect(maxY - y0).toBeGreaterThanOrEqual(0.95)
+})
+
+async function ready(page: Page, url = '/play') {
+  await page.goto(url)
+  const root = page.locator('#game-root[data-state="ready"]')
+  await expect(root).toBeVisible({ timeout: 15_000 })
+  await expect(root).toHaveAttribute('data-cat', /,/, { timeout: 10_000 })
+  await page.waitForTimeout(800)
+  return root
+}
+const posOf = async (root: Locator) => {
+  const [x, , z] = (await root.getAttribute('data-cat'))!.split(',').map(Number)
+  return [x, z] as const
+}
+/** One touch id only, via CDP: this is the one-thumb guarantee. */
+async function touchApi(page: Page) {
+  const cdp = await page.context().newCDPSession(page)
+  return (type: 'touchStart' | 'touchMove' | 'touchEnd', y?: number) =>
+    cdp.send('Input.dispatchTouchEvent', { type, touchPoints: y === undefined ? [] : [{ x: 187, y, id: 1 }] })
+}
+
+test('a single-touch drag moves the cat and releasing stops it', async ({ page }, info) => {
+  test.skip(info.project.name !== 'mobile', 'touch drag via CDP; mobile project only')
+  const root = await ready(page)
+  const [x0, z0] = await posOf(root)
+  const touch = await touchApi(page)
+  await touch('touchStart', 600)
+  await touch('touchMove', 560)
+  await touch('touchMove', 520)
+  await page.waitForTimeout(1200)
+  await touch('touchEnd')
+  const [x1, z1] = await posOf(root)
+  expect(Math.hypot(x1 - x0, z1 - z0)).toBeGreaterThan(1.5)
+  await page.waitForTimeout(600)
+  const a = await posOf(root)
+  await page.waitForTimeout(600)
+  const b = await posOf(root)
+  expect(Math.hypot(b[0] - a[0], b[1] - a[1])).toBeLessThan(0.3)
+})
+
+test('a jittery touch under 10px does not move the cat', async ({ page }, info) => {
+  test.skip(info.project.name !== 'mobile', 'touch drag via CDP; mobile project only')
+  const root = await ready(page)
+  const [x0, z0] = await posOf(root)
+  const touch = await touchApi(page)
+  await touch('touchStart', 600)
+  await touch('touchMove', 594)
+  await page.waitForTimeout(1000)
+  await touch('touchEnd')
+  const [x1, z1] = await posOf(root)
+  expect(Math.hypot(x1 - x0, z1 - z0)).toBeLessThan(0.3)
+})
+
+test('tapping the ground walks the cat there', async ({ page }, info) => {
+  test.skip(info.project.name !== 'chromium', 'mouse tap; chromium only')
+  const root = await ready(page)
+  const [x0, z0] = await posOf(root)
+  const vp = page.viewportSize()!
+  await page.mouse.click(vp.width / 2 + 120, vp.height / 2 + 40)
+  await page.waitForTimeout(1500)
+  const [x1, z1] = await posOf(root)
+  expect(Math.hypot(x1 - x0, z1 - z0)).toBeGreaterThan(1)
 })
