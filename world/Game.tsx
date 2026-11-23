@@ -1,6 +1,6 @@
 'use client'
 
-import { Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { Suspense, useCallback, useEffect, useRef, useState, type MutableRefObject } from 'react'
 import type { Group } from 'three'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { PerformanceMonitor } from '@react-three/drei'
@@ -63,14 +63,14 @@ function PerfProbe() {
  * init, shader compiles and the town build never count), then demotes after two declines in a row.
  * `devFps` (?fps=N, dev/E2E only) feeds the same gate with two simulated declines.
  */
-function GatedMonitor({ onDemote, devFps }: { onDemote: () => void; devFps?: number }) {
+function GatedMonitor({ onDemote, devFps, catRef }: { onDemote: () => void; devFps?: number; catRef: MutableRefObject<Group | null> }) {
   const frames = useRef(0)
   const [armed, setArmed] = useState(false)
   const gate = useRef(createDeclineGate(2))
   useFrame(() => {
     if (armed) return
     frames.current += 1
-    if (monitorArmed(!!document.getElementById('game-root')?.hasAttribute('data-cat'), frames.current)) setArmed(true)
+    if (monitorArmed(!!catRef.current, frames.current)) setArmed(true)
   })
   const decline = useCallback(() => {
     if (gate.current.decline()) onDemote()
@@ -129,6 +129,7 @@ export default function Game({ onReady, onFail }: { onReady?: () => void; onFail
         dpr={cfg.dpr}
         shadows={cfg.shadows ? 'percentage' : false}
         camera={{ fov: CAMERA.fov, near: 0.1, far: 1000 }}
+        gl={{ stencil: true, preserveDrawingBuffer: devHooksEnabled() }}
         style={{ position: 'absolute', inset: 0 }}
         onCreated={({ gl }) => {
           // a lost context that does not come back leaves a dead canvas: fall back to the message
@@ -141,7 +142,7 @@ export default function Game({ onReady, onFail }: { onReady?: () => void; onFail
           onReady?.()
         }}
       >
-        {dev.quality === undefined && <GatedMonitor onDemote={decline} devFps={dev.fps} />}
+        {dev.quality === undefined && <GatedMonitor onDemote={decline} devFps={dev.fps} catRef={catRef} />}
         <CameraRig catRef={catRef} />
         <Picker pickRef={pickRef} catRef={catRef} />
         <CatScreenProbe />
@@ -156,7 +157,7 @@ export default function Game({ onReady, onFail }: { onReady?: () => void; onFail
           <TapTarget />
         </Suspense>
         {cfg.bloom && (
-          <EffectComposer>
+          <EffectComposer stencilBuffer>
             <Bloom luminanceThreshold={0.9} intensity={0.6} mipmapBlur />
             {/* the composer renders offscreen, so renderer tone mapping needs repeating as the last pass */}
             <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />

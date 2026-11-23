@@ -102,6 +102,8 @@ function BatchMesh({ batch, xray = false }: { batch: Batch; xray?: boolean }) {
 /** One flat material shared by every x-ray mesh. */
 const XRAY = makeXrayMaterial()
 const HOOKS = devHooksEnabled()
+// e2e/dev only: lets a test switch the silhouette off and diff canvas pixels to prove where it draws
+if (HOOKS && typeof window !== 'undefined') (window as unknown as { __xray?: typeof XRAY }).__xray = XRAY
 
 const wrapAngle = (a: number) => Math.atan2(Math.sin(a), Math.cos(a))
 
@@ -151,6 +153,8 @@ export default function Cat({ jumpRef, catRef, teleportRef, spawn = TOWN.spawn.r
   })
 
   const controllerRef = useRef<ReturnType<typeof world.createCharacterController> | null>(null)
+  // one downward probe ray per controller, mutated in place: nothing is allocated per physics step
+  const hopRay = useRef<InstanceType<typeof rapier.Ray> | null>(null)
   useEffect(() => {
     const c = world.createCharacterController(0.01)
     c.setUp({ x: 0, y: 1, z: 0 })
@@ -158,11 +162,13 @@ export default function Cat({ jumpRef, catRef, teleportRef, spawn = TOWN.spawn.r
     c.enableSnapToGround(0.3)
     c.setSlideEnabled(true)
     controllerRef.current = c
+    hopRay.current = new rapier.Ray({ x: 0, y: 0, z: 0 }, { x: 0, y: -1, z: 0 })
     return () => {
       controllerRef.current = null
+      hopRay.current = null
       world.removeCharacterController(c)
     }
-  }, [world])
+  }, [world, rapier])
 
   /** Put the cat on a spawn point: clears vertical velocity, walk-to state and heading. */
   const teleport = (to: [number, number, number]) => {
@@ -235,7 +241,10 @@ export default function Cat({ jumpRef, catRef, teleportRef, spawn = TOWN.spawn.r
         const l = Math.hypot(vx, vz)
         const foot = s.pos[1] - FOOT
         const oy = foot + HOP.maxStep + 0.3
-        const ray = new rapier.Ray({ x: s.pos[0] + (vx / l) * HOP.probe, y: oy, z: s.pos[2] + (vz / l) * HOP.probe }, { x: 0, y: -1, z: 0 })
+        const ray = hopRay.current!
+        ray.origin.x = s.pos[0] + (vx / l) * HOP.probe
+        ray.origin.y = oy
+        ray.origin.z = s.pos[2] + (vz / l) * HOP.probe
         const hit = world.castRay(ray, HOP.maxStep + 0.6, true, undefined, undefined, col, rb)
         hop = shouldHop(hit ? oy - hit.timeOfImpact : null, foot, true)
       }
@@ -310,9 +319,12 @@ export default function Cat({ jumpRef, catRef, teleportRef, spawn = TOWN.spawn.r
       const r = (n: number) => Math.round(n * 10) / 10
       const q: [number, number, number] = [r(s.pos[0]), r(s.pos[1] - FOOT), r(s.pos[2])]
       const root = document.getElementById('game-root')
-      root?.setAttribute('data-cat', q.join(','))
-      // unrounded height for the stair-climb e2e (rounded data-cat is too coarse for a 0.95 threshold)
-      if (HOOKS) root?.setAttribute('data-cat-y', String(s.pos[1] - FOOT))
+      if (HOOKS) {
+        // e2e/dev hooks only; the HUD reads the store, never these attributes
+        root?.setAttribute('data-cat', q.join(','))
+        // unrounded height for the stair-climb e2e (rounded data-cat is too coarse for a 0.95 threshold)
+        root?.setAttribute('data-cat-y', String(s.pos[1] - FOOT))
+      }
       useGame.getState().setCatPos(q)
     }
   })
@@ -332,7 +344,7 @@ export default function Cat({ jumpRef, catRef, teleportRef, spawn = TOWN.spawn.r
       return xray ? (
         p.xray.map((b, i) => <BatchMesh key={i} batch={b} xray />)
       ) : (
-        <MergedBatches batches={p.batches} />
+        <MergedBatches batches={p.batches} stencil />
       )
     }
     const part = (id: PartId) => (

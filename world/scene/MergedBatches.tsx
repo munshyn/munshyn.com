@@ -3,6 +3,7 @@
 import { useLayoutEffect, useMemo, useRef } from 'react'
 import { BoxGeometry, Color, InstancedBufferAttribute, type InstancedMesh } from 'three'
 import type { Batch } from '../logic/voxelMesh'
+import { CAT_STENCIL_MARK } from './xray'
 
 const UNIT = new BoxGeometry(1, 1, 1)
 /** Glow blocks are unlit and pushed past 1.0 so they sit above the bloom threshold on High. */
@@ -32,7 +33,7 @@ function merge(batches: Batch[]): Merged | null {
   return { count, matrices, colors }
 }
 
-function ColouredMesh({ data, glow }: { data: Merged; glow: boolean }) {
+function ColouredMesh({ data, glow, stencil }: { data: Merged; glow: boolean; stencil: boolean }) {
   const ref = useRef<InstancedMesh>(null)
   useLayoutEffect(() => {
     const m = ref.current
@@ -43,7 +44,7 @@ function ColouredMesh({ data, glow }: { data: Merged; glow: boolean }) {
   }, [data])
   return (
     <instancedMesh ref={ref} args={[UNIT, undefined, data.count]} frustumCulled={false} castShadow receiveShadow>
-      {glow ? <meshBasicMaterial toneMapped={false} /> : <meshLambertMaterial />}
+      {glow ? <meshBasicMaterial toneMapped={false} {...(stencil ? CAT_STENCIL_MARK : {})} /> : <meshLambertMaterial {...(stencil ? CAT_STENCIL_MARK : {})} />}
     </instancedMesh>
   )
 }
@@ -52,15 +53,15 @@ function ColouredMesh({ data, glow }: { data: Merged; glow: boolean }) {
  * Draws any number of colour batches as at most two instanced meshes (lit and glowing), with the
  * colour carried per instance. This is what keeps the starting view under the draw-call budget.
  */
-export function MergedBatches({ batches }: { batches: Batch[] }) {
+export function MergedBatches({ batches, stencil = false }: { batches: Batch[]; stencil?: boolean }) {
   const { lit, glow } = useMemo(
     () => ({ lit: merge(batches.filter((b) => !b.glow)), glow: merge(batches.filter((b) => b.glow)) }),
     [batches],
   )
   return (
     <>
-      {lit && <ColouredMesh data={lit} glow={false} />}
-      {glow && <ColouredMesh data={glow} glow />}
+      {lit && <ColouredMesh data={lit} glow={false} stencil={stencil} />}
+      {glow && <ColouredMesh data={glow} glow stencil={stencil} />}
     </>
   )
 }
