@@ -66,3 +66,11 @@ export function screenDirToWorld(dir: [number, number], yawRad: number): [number
 export function isHudTarget(el: Element | null): boolean {
   return !!el?.closest('[data-hud]');
 }
+
+/** Keys typed into form controls, buttons, HUD or dialogs belong to them, not to the game. */
+export function shouldIgnoreKey(target: EventTarget | null): boolean {
+  const el = target as Element | null;
+  if (!el || typeof el.closest !== 'function') return false;
+  if (el.closest('input, textarea, select, button, [contenteditable]:not([contenteditable="false"]), [data-hud], [role="dialog"]')) return true;
+  return false;
+}

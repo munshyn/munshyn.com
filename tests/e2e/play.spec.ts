@@ -109,6 +109,20 @@ test('a jittery touch under 10px does not move the cat', async ({ page }, info) 
   expect(Math.hypot(x1 - x0, z1 - z0)).toBeLessThan(0.3)
 })
 
+test('a tap on a [data-hud] element does not move the cat', async ({ page }, info) => {
+  test.skip(info.project.name !== 'mobile', 'touch; mobile project only')
+  const root = await ready(page)
+  const [x0, z0] = await posOf(root)
+  const box = (await page.getByTestId('hud-zone').boundingBox())!
+  const cdp = await page.context().newCDPSession(page)
+  const pt = [{ x: box.x + box.width / 2, y: box.y + box.height / 2, id: 1 }]
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: pt })
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await page.waitForTimeout(1500)
+  const [x1, z1] = await posOf(root)
+  expect(Math.hypot(x1 - x0, z1 - z0)).toBeLessThan(0.3)
+})
+
 test('tapping the ground walks the cat there', async ({ page }, info) => {
   test.skip(info.project.name !== 'chromium', 'mouse tap; chromium only')
   const root = await ready(page)

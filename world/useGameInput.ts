@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, type MutableRefObject, type RefObject } from 'react'
-import { classifyTouch, isHudTarget, keysToIntent, stickVector, type MoveIntent } from './logic/input'
+import { classifyTouch, isHudTarget, keysToIntent, shouldIgnoreKey, stickVector, type MoveIntent } from './logic/input'
 import type { PickFn } from './scene/Picker'
 import { useGame } from './store'
 
@@ -45,6 +45,7 @@ export function useGameInput(opts: {
     /** After a drag or key release: fall back to the keys, or stop if only a dir intent was live. */
     const settle = () => {
       const g = useGame.getState()
+      if (g.panel) return
       const k = keysToIntent(pressed)
       if (k) g.setIntent(k)
       else if (isDir(g.intent)) g.setIntent(null)
@@ -52,6 +53,7 @@ export function useGameInput(opts: {
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return
+      if (shouldIgnoreKey(e.target)) return
       const g = useGame.getState()
       if (g.panel) return
       if (e.code === 'Space') {
@@ -69,8 +71,8 @@ export function useGameInput(opts: {
       if (k) g.setIntent(k)
     }
     const onKeyUp = (e: KeyboardEvent) => {
-      pressed.delete(e.code)
-      if (!active?.dragging) settle()
+      pressed.delete(e.code) // always, so a key released over a HUD control cannot stick
+      if (!active?.dragging) settle() // settle is safe anywhere: it only stops key-driven intents
     }
 
     const clearAll = () => {
@@ -129,12 +131,25 @@ export function useGameInput(opts: {
       } else if (wasDragging) settle()
     }
     const onCancel = (e: PointerEvent) => {
-      if (active && e.pointerId === active.id) clearAll()
+      if (!active || e.pointerId !== active.id) return
+      active = null
+      showStick(false)
+      settle() // held keys keep working; only the thumb is dropped
     }
     const onVisibility = () => {
       if (document.visibilityState === 'hidden') clearAll()
     }
 
+    // a panel opening drops held keys so they cannot walk the cat behind it
+    const unsub = useGame.subscribe((st, prev) => {
+      if (st.panel && !prev.panel) {
+        pressed.clear()
+        if (active) {
+          active = null
+          showStick(false)
+        }
+      }
+    })
     window.addEventListener('keydown', onKeyDown)
     window.addEventListener('keyup', onKeyUp)
     window.addEventListener('blur', clearAll)
@@ -144,6 +159,7 @@ export function useGameInput(opts: {
     el.addEventListener('pointerup', onUp)
     el.addEventListener('pointercancel', onCancel)
     return () => {
+      unsub()
       window.removeEventListener('keydown', onKeyDown)
       window.removeEventListener('keyup', onKeyUp)
       window.removeEventListener('blur', clearAll)

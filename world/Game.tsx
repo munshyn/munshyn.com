@@ -56,6 +56,8 @@ export default function Game({ onReady }: { onReady?: () => void }) {
           <TapTarget />
         </Suspense>
       </Canvas>
+      {/* Placeholder for the Task 8 HUD (hotbar): pointers that start here never move the cat. */}
+      <div data-hud data-testid="hud-zone" className="absolute inset-x-0 bottom-0 h-16" />
       {/* Floating thumb stick: decorative, positioned at the drag origin by useGameInput. */}
       <div
         ref={stick}

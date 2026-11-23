@@ -40,7 +40,16 @@ const PHASE2 = DISTRICTS.filter((d) => d.phase === 2);
 function loadSettings(): Settings {
   try {
     const raw = typeof localStorage === 'undefined' ? null : localStorage.getItem(SETTINGS_KEY);
-    if (raw) return { ...DEFAULT_SETTINGS, ...(JSON.parse(raw) as Partial<Settings>) };
+    if (raw) {
+      const j = JSON.parse(raw) as Record<string, unknown>;
+      const d = DEFAULT_SETTINGS;
+      return {
+        sound: typeof j.sound === 'boolean' ? j.sound : d.sound,
+        quality: j.quality === 'auto' || j.quality === 'low' || j.quality === 'high' ? j.quality : d.quality,
+        reducedMotion: typeof j.reducedMotion === 'boolean' ? j.reducedMotion : d.reducedMotion,
+        showControls: typeof j.showControls === 'boolean' ? j.showControls : d.showControls,
+      };
+    }
   } catch {
     /* unavailable or corrupt: use defaults */
   }
@@ -100,5 +109,8 @@ export const useGame = create<GameState>()((set, get) => ({
   quality: 'high',
   setQuality: (quality) => set({ quality }),
   catPos: [0, 0, 0],
-  setCatPos: (catPos) => set({ catPos }),
+  setCatPos: (catPos) => {
+    const c = get().catPos
+    if (c[0] !== catPos[0] || c[1] !== catPos[1] || c[2] !== catPos[2]) set({ catPos })
+  },
 }));
