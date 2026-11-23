@@ -5,7 +5,7 @@ import { Box3, Vector3, type Group, type Material, type Mesh, type Object3D } fr
 import { useFrame, useThree } from '@react-three/fiber'
 import { occludingGroups, type Aabb } from '../logic/occluders'
 import { CAMERA_YAW } from '../logic/movement'
-import { useGame } from '../store'
+import { reducedMotionNow } from '../logic/motion'
 
 /** Perspective used by the Canvas; see CameraRig for how the offset is built. */
 export const CAMERA = { fov: 30, pitchDeg: 40, distance: 34, lookHeight: 0.6 }
@@ -61,15 +61,9 @@ export function CameraRig({ catRef }: { catRef: MutableRefObject<Group | null> }
   const started = useRef(false)
   const entries = useRef<Map<string, Entry>>(new Map())
   const sinceCheck = useRef(0)
-  const reduced = useRef(false)
 
   useEffect(() => {
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
-    reduced.current = mq.matches
-    const on = (e: MediaQueryListEvent) => (reduced.current = e.matches)
-    mq.addEventListener('change', on)
     return () => {
-      mq.removeEventListener('change', on)
       // leave the town opaque if the rig unmounts mid-fade
       entries.current.forEach((e) => setOpacity(e, 1))
     }
@@ -85,7 +79,7 @@ export function CameraRig({ catRef }: { catRef: MutableRefObject<Group | null> }
     const fy = pos.current.y - 0.55 + CAMERA.lookHeight
     const tx = pos.current.x
     const tz = pos.current.z
-    const instant = !started.current || reduced.current || useGame.getState().settings.reducedMotion
+    const instant = !started.current || reducedMotionNow()
     started.current = true
     if (instant) focus.current.set(tx, fy, tz)
     else {

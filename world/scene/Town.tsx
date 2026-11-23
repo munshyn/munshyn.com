@@ -1,36 +1,15 @@
 'use client'
 
-import { useLayoutEffect, useMemo, useRef } from 'react'
-import { BoxGeometry, type InstancedMesh } from 'three'
+import { useLayoutEffect, useMemo } from 'react'
 import { CuboidCollider, RigidBody } from '@react-three/rapier'
 import { content } from '@/content'
 import { fillSlots } from '../logic/slots'
+import { MergedBatches } from './MergedBatches'
 import { mergeColliders, type Batch } from '../logic/voxelMesh'
 import { partsToBatches, townParts } from '../models/town'
 
-const UNIT = new BoxGeometry(1, 1, 1)
-
-function BatchMesh({ batch }: { batch: Batch }) {
-  const ref = useRef<InstancedMesh>(null)
-  useLayoutEffect(() => {
-    const m = ref.current
-    if (!m) return
-    m.instanceMatrix.set(batch.matrices)
-    m.instanceMatrix.needsUpdate = true
-  }, [batch])
-  return (
-    <instancedMesh ref={ref} args={[UNIT, undefined, batch.count]} frustumCulled={false}>
-      {batch.glow ? (
-        <meshLambertMaterial color={batch.color} emissive={batch.color} emissiveIntensity={1.4} toneMapped={false} />
-      ) : (
-        <meshLambertMaterial color={batch.color} />
-      )}
-    </instancedMesh>
-  )
-}
-
 /**
- * The whole town: one instanced mesh per (colour, glow) batch, one fixed body of merged box
+ * The whole town: two instanced meshes (lit, glow) per building group with per-instance colour, one fixed body of merged box
  * colliders. Each building group is its own <group name="building:..."> so it can fade later.
  */
 export default function Town({ onLanterns }: { onLanterns?: (p: [number, number, number][]) => void }) {
@@ -55,14 +34,10 @@ export default function Town({ onLanterns }: { onLanterns?: (p: [number, number,
 
   return (
     <>
-      {model.shared.map((b, i) => (
-        <BatchMesh key={`${b.color}${b.glow}${i}`} batch={b} />
-      ))}
+      <MergedBatches batches={model.shared} />
       {model.byGroup.map(([id, list]) => (
         <group key={id} name={id}>
-          {list.map((b, i) => (
-            <BatchMesh key={`${b.color}${b.glow}${i}`} batch={b} />
-          ))}
+          <MergedBatches batches={list} />
         </group>
       ))}
       <RigidBody type="fixed" colliders={false}>

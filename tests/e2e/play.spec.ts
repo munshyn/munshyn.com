@@ -18,7 +18,8 @@ test('webgl unavailable shows fallback', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'Read the résumé' })).toHaveAttribute('href', '/resume')
 })
 
-test('cat moves while W is held and exposes data-cat', async ({ page }) => {
+test('keyboard moves the cat', async ({ page }, info) => {
+  test.skip(info.project.name !== 'chromium', 'keyboard; chromium only')
   await page.goto('/play')
   const root = page.locator('#game-root[data-state="ready"]')
   await expect(root).toBeVisible({ timeout: 15_000 })
@@ -42,9 +43,10 @@ test('cat hops up a 1-block step (rooftop stairs)', async ({ page }, info) => {
   await page.goto('/play?spawn=26.3,38.6')
   const root = page.locator('#game-root[data-state="ready"]')
   await expect(root).toBeVisible({ timeout: 15_000 })
-  await expect(root).toHaveAttribute('data-cat', /,/, { timeout: 10_000 })
+  await expect(root).toHaveAttribute('data-cat-y', /./, { timeout: 10_000 })
   await page.waitForTimeout(800)
-  const yOf = async () => Number((await root.getAttribute('data-cat'))!.split(',')[1])
+  // data-cat-y is unrounded (E2E builds only): data-cat is rounded to 0.1, too coarse for a 0.95 threshold
+  const yOf = async () => Number(await root.getAttribute('data-cat-y'))
   const y0 = await yOf()
   expect(y0).toBeLessThan(0.3)
   // screen-down heads south-east, up the stairs
@@ -77,7 +79,7 @@ async function touchApi(page: Page) {
     cdp.send('Input.dispatchTouchEvent', { type, touchPoints: y === undefined ? [] : [{ x: 187, y, id: 1 }] })
 }
 
-test('a single-touch drag moves the cat and releasing stops it', async ({ page }, info) => {
+test('one-thumb drag moves the cat and releasing stops it', async ({ page }, info) => {
   test.skip(info.project.name !== 'mobile', 'touch drag via CDP; mobile project only')
   const root = await ready(page)
   const [x0, z0] = await posOf(root)
@@ -239,4 +241,108 @@ test('mobile: the prompt opens a bottom sheet that a swipe closes, with no actio
   await send('touchEnd')
   await expect(dlg).toHaveCount(0)
   await expect(root).not.toHaveAttribute('data-panel', /./)
+})
+
+test('tap to walk (touch): the cat heads toward the tapped point', async ({ page }, info) => {
+  test.skip(info.project.name !== 'mobile', 'touch pointer events; mobile project only')
+  const root = await ready(page, '/play?spawn=plaza')
+  const [x0] = await posOf(root)
+  const vp = page.viewportSize()!
+  // Pointer events are dispatched in one task: on a software renderer a CDP touchStart and touchEnd
+  // can be a whole slow frame apart, which would turn a real tap into a "long press" (> 250ms).
+  await page.evaluate(
+    ([x, y]) => {
+      const el = document.elementFromPoint(x, y)!
+      const init = { pointerId: 7, pointerType: 'touch', isPrimary: true, clientX: x, clientY: y, bubbles: true }
+      el.dispatchEvent(new PointerEvent('pointerdown', init))
+      el.dispatchEvent(new PointerEvent('pointerup', init))
+    },
+    [vp.width / 2 + 60, vp.height / 2 + 120],
+  )
+  // down-right on screen is world +x (and +z): the distance to the tapped point shrinks as x grows
+  await expect.poll(async () => (await posOf(root))[0] - x0, { timeout: 5000 }).toBeGreaterThan(0.5)
+})
+
+test('reading a sign: walk into a market shop, E opens its skill panel, Escape closes it', async ({ page }, info) => {
+  test.skip(info.project.name !== 'chromium', 'keyboard; chromium only')
+  const root = await ready(page, '/play?spawn=market')
+  await expect(root).toHaveAttribute('data-district', 'market')
+  const read = page.getByRole('button', { name: /^Read the .+ sign$/ })
+  await page.keyboard.down('KeyW')
+  await expect(read).toBeVisible({ timeout: 8000 })
+  await page.keyboard.up('KeyW')
+  await page.keyboard.press('KeyE')
+  const dlg = page.getByRole('dialog')
+  await expect(dlg).toBeVisible()
+  await expect(dlg.getByRole('heading')).not.toBeEmpty()
+  await expect(root).toHaveAttribute('data-panel', /^skill:.+/)
+  await page.keyboard.press('Escape')
+  await expect(dlg).toHaveCount(0)
+})
+
+test('resize keeps canvas full-viewport', async ({ page }) => {
+  const root = await ready(page)
+  for (const size of [
+    { width: 800, height: 600 },
+    { width: 375, height: 812 },
+  ]) {
+    await page.setViewportSize(size)
+    await expect
+      .poll(
+        async () => {
+          const b = await page.locator('#game-root canvas').boundingBox()
+          return b && { x: Math.round(b.x) + 0, y: Math.round(b.y) + 0, width: Math.round(b.width), height: Math.round(b.height) }
+        },
+        { timeout: 20_000 },
+      )
+      .toEqual({ x: 0, y: 0, ...size })
+    await expect(root).toHaveAttribute('data-state', 'ready')
+  }
+})
+
+test.describe('reduced motion', () => {
+  const transitionOf = (page: Page) =>
+    page.getByRole('dialog').evaluate((el) => {
+      const cs = getComputedStyle(el)
+      return { t: cs.transitionDuration, a: cs.animationName }
+    })
+
+  test('the OS preference makes a panel appear with no transition', async ({ browser }, info) => {
+    const ctx = await browser.newContext({ ...info.project.use, reducedMotion: 'reduce' })
+    const page = await ctx.newPage()
+    await ready(page)
+    await page.getByRole('button', { name: 'Contact' }).click()
+    await expect(page.getByRole('dialog')).toBeVisible()
+    expect(await transitionOf(page)).toEqual({ t: '0s', a: 'none' })
+    await ctx.close()
+  })
+
+  test('the in-game setting does the same without the OS preference', async ({ page }) => {
+    await page.addInitScript(() =>
+      localStorage.setItem(
+        'blocktown:settings',
+        JSON.stringify({ sound: true, quality: 'auto', reducedMotion: true, showControls: true }),
+      ),
+    )
+    await ready(page)
+    await page.getByRole('button', { name: 'Contact' }).click()
+    await expect(page.getByRole('dialog')).toBeVisible()
+    expect(await transitionOf(page)).toEqual({ t: '0s', a: 'none' })
+  })
+})
+
+test('quality tier downgrades when the frame rate is low', async ({ page }, info) => {
+  test.skip(info.project.name !== 'chromium', 'chromium only')
+  await page.goto('/play?fps=10')
+  const root = page.locator('#game-root')
+  await expect(root).toHaveAttribute('data-quality', 'low', { timeout: 5000 })
+  await expect(root).toHaveAttribute('data-state', 'ready')
+})
+
+test('draw calls stay within the 150 budget on the starting view', async ({ page }, info) => {
+  test.setTimeout(120_000)
+  test.skip(info.project.name !== 'chromium', 'chromium only')
+  const root = await ready(page)
+  await expect(root).toHaveAttribute('data-draw-calls', /^\d+$/, { timeout: 15_000 })
+  expect(Number(await root.getAttribute('data-draw-calls'))).toBeLessThanOrEqual(150)
 })

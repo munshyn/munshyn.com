@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { content } from '@/content'
 import { shouldIgnoreKey } from '../logic/input'
 import { useGame } from '../store'
+import { useReducedMotion } from '../logic/motion'
 import { useCatScreenPos } from './catScreen'
 import { ControlsCard } from './ControlsCard'
 import { Hotbar } from './Hotbar'
@@ -53,7 +54,7 @@ function PromptHost({ isMobile }: { isMobile: boolean }) {
 
 export function Hud() {
   const isMobile = useIsTouch()
-  const reduced = useGame((s) => s.settings.reducedMotion)
+  const reduced = useReducedMotion()
   const [mapOpen, setMapOpen] = useState(false)
 
   // R opens the résumé (the keycap on the button); same focus rules as the game keys

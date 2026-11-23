@@ -4,6 +4,7 @@ import { useMemo, useRef } from 'react'
 import type { Mesh } from 'three'
 import { useFrame } from '@react-three/fiber'
 import { useGame } from '../store'
+import { reducedMotionNow } from '../logic/motion'
 
 /** A small pulsing block on the tap-to-walk destination; hidden when no walk-to is active. */
 export function TapTarget() {
@@ -14,7 +15,7 @@ export function TapTarget() {
   useFrame(({ clock }) => {
     const m = ref.current
     if (!m) return
-    const reduced = useGame.getState().settings.reducedMotion
+    const reduced = reducedMotionNow()
     const k = reduced ? 1 : 0.75 + Math.sin(clock.elapsedTime * 7) * 0.2
     m.scale.setScalar(k)
   })

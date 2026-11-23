@@ -2,11 +2,16 @@
 
 import dynamic from 'next/dynamic'
 import { useEffect, useState } from 'react'
+import { GameBoundary } from './GameBoundary'
 
 export function hasWebGL(): boolean {
   try {
     const canvas = document.createElement('canvas')
-    return Boolean(canvas.getContext('webgl2') || canvas.getContext('webgl'))
+    const gl = (canvas.getContext('webgl2') || canvas.getContext('webgl')) as WebGLRenderingContext | null
+    if (!gl) return false
+    // release the probe so it does not count against the browser's context limit
+    gl.getExtension('WEBGL_lose_context')?.loseContext()
+    return true
   } catch {
     return false
   }
@@ -32,6 +37,7 @@ type Support = 'checking' | 'yes' | 'no'
 export function PlayClient() {
   const [support, setSupport] = useState<Support>('checking')
   const [ready, setReady] = useState(false)
+  const fail = () => setSupport('no')
 
   useEffect(() => {
     // Feature detection needs the browser, so it can only run after mount.
@@ -44,7 +50,11 @@ export function PlayClient() {
   return (
     <div id="game-root" data-state={state} tabIndex={-1} className="fixed inset-0 overflow-hidden bg-ink outline-none">
       {support === 'checking' && <Loader />}
-      {support === 'yes' && <Game onReady={() => setReady(true)} />}
+      {support === 'yes' && (
+        <GameBoundary onError={fail}>
+          <Game onReady={() => setReady(true)} onFail={fail} />
+        </GameBoundary>
+      )}
       {support === 'no' && (
         <div className="absolute inset-0 grid place-items-center p-4">
           <div className="bevel flex max-w-md flex-col items-center gap-5 p-8 text-center">

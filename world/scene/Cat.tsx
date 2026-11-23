@@ -23,6 +23,9 @@ import {
 } from '../logic/movement'
 import { toBatches, type Batch } from '../logic/voxelMesh'
 import { makeXrayMaterial } from './xray'
+import { MergedBatches } from './MergedBatches'
+import { reducedMotionNow } from '../logic/motion'
+import { devHooksEnabled } from '../logic/dev'
 
 const UNIT = new BoxGeometry(1, 1, 1)
 const RADIUS = 0.3
@@ -85,6 +88,7 @@ function BatchMesh({ batch, xray = false }: { batch: Batch; xray?: boolean }) {
       frustumCulled={false}
       material={xray ? XRAY : undefined}
       renderOrder={xray ? 10 : 0}
+      castShadow={!xray}
     >
       {xray ? null : batch.glow ? (
         <meshLambertMaterial color={batch.color} emissive={batch.color} emissiveIntensity={1.2} toneMapped={false} />
@@ -97,6 +101,7 @@ function BatchMesh({ batch, xray = false }: { batch: Batch; xray?: boolean }) {
 
 /** One flat material shared by every x-ray mesh. */
 const XRAY = makeXrayMaterial()
+const HOOKS = devHooksEnabled()
 
 const wrapAngle = (a: number) => Math.atan2(Math.sin(a), Math.cos(a))
 
@@ -125,15 +130,6 @@ export default function Cat({ jumpRef, catRef, teleportRef, spawn = TOWN.spawn.r
       const merged = { ...batches[0], count, matrices, glow: false } as Batch
       return { id, batches, xray: count > 0 ? [merged] : [] }
     })
-  }, [])
-
-  const reduced = useRef(false)
-  useEffect(() => {
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
-    reduced.current = mq.matches
-    const on = (e: MediaQueryListEvent) => (reduced.current = e.matches)
-    mq.addEventListener('change', on)
-    return () => mq.removeEventListener('change', on)
   }, [])
 
   const sim = useRef({
@@ -287,7 +283,7 @@ export default function Cat({ jumpRef, catRef, teleportRef, spawn = TOWN.spawn.r
       const d = wrapAngle(target - f.rotation.y)
       f.rotation.y = wrapAngle(f.rotation.y + d * Math.min(1, dt * 12))
     }
-    const p = pose(s.state, s.t, reduced.current)
+    const p = pose(s.state, s.t, reducedMotionNow())
     const set = (id: PartId, a: number) => {
       for (const refs of [partRefs, xrayRefs]) {
         const g = refs.current[id]
@@ -301,7 +297,7 @@ export default function Cat({ jumpRef, catRef, teleportRef, spawn = TOWN.spawn.r
     set('legFR', p.legs[1])
     set('legBL', p.legs[2])
     set('legBR', p.legs[3])
-    const tailY = reduced.current ? 0 : Math.sin(s.t * 2.2) * 0.25 * (s.state === 'sleep' ? 0.2 : 1)
+    const tailY = reducedMotionNow() ? 0 : Math.sin(s.t * 2.2) * 0.25 * (s.state === 'sleep' ? 0.2 : 1)
     for (const refs of [partRefs, xrayRefs]) {
       const tail = refs.current.tail
       if (tail) tail.rotation.y = tailY
@@ -313,7 +309,10 @@ export default function Cat({ jumpRef, catRef, teleportRef, spawn = TOWN.spawn.r
       s.posTick -= 0.1
       const r = (n: number) => Math.round(n * 10) / 10
       const q: [number, number, number] = [r(s.pos[0]), r(s.pos[1] - FOOT), r(s.pos[2])]
-      document.getElementById('game-root')?.setAttribute('data-cat', q.join(','))
+      const root = document.getElementById('game-root')
+      root?.setAttribute('data-cat', q.join(','))
+      // unrounded height for the stair-climb e2e (rounded data-cat is too coarse for a 0.95 threshold)
+      if (HOOKS) root?.setAttribute('data-cat-y', String(s.pos[1] - FOOT))
       useGame.getState().setCatPos(q)
     }
   })
@@ -330,9 +329,11 @@ export default function Cat({ jumpRef, catRef, teleportRef, spawn = TOWN.spawn.r
     const refs = xray ? xrayRefs : partRefs
     const meshes = (id: PartId) => {
       const p = parts.find((q) => q.id === id)!
-      return (xray ? p.xray : p.batches).map((b, i) => (
-        <BatchMesh key={`${b.color}${b.glow}${i}`} batch={b} xray={xray} />
-      ))
+      return xray ? (
+        p.xray.map((b, i) => <BatchMesh key={i} batch={b} xray />)
+      ) : (
+        <MergedBatches batches={p.batches} />
+      )
     }
     const part = (id: PartId) => (
       <group key={id} position={rel(id)} ref={(g) => void (refs.current[id] = g)}>

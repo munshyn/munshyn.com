@@ -99,7 +99,7 @@ export function useGameInput(opts: {
       if (isHudTarget(e.target as Element | null)) return
       if (e.pointerType === 'mouse' && e.button !== 0) return
       if (useGame.getState().panel) return
-      active = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), dragging: false }
+      active = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp, dragging: false }
       try {
         el.setPointerCapture(e.pointerId)
       } catch {
@@ -125,7 +125,7 @@ export function useGameInput(opts: {
     const onUp = (e: PointerEvent) => {
       if (!active || e.pointerId !== active.id) return
       const start = { id: active.id, x: active.x, y: active.y, t: active.t }
-      const g = classifyTouch(start, { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now() }, true)
+      const g = classifyTouch(start, { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp }, true)
       const wasDragging = active.dragging
       active = null
       showStick(false)

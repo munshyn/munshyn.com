@@ -3,6 +3,7 @@
 import { useEffect, type MutableRefObject, type RefObject } from 'react'
 import { TOWN } from './logic/layout'
 import { useGame } from './store'
+import { reducedMotionNow } from './logic/motion'
 
 export const FADE_MS = 250
 
@@ -20,8 +21,7 @@ export function useFastTravel(
     const fadeEl = fadeRef.current
     const run = (d: NonNullable<ReturnType<typeof useGame.getState>['travelTo']>) => {
       busy = true
-      const st = useGame.getState()
-      const reduced = st.settings.reducedMotion || window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      const reduced = reducedMotionNow()
       const fade = fadeRef.current
       const finish = () => {
         useGame.setState({ travelTo: null })
