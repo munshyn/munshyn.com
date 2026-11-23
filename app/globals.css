@@ -997,13 +997,20 @@ main:focus {
 }
 .hotgrid {
   position: absolute;
-  top: 72px;
+  top: 80px;
   left: 12px;
   display: grid;
   grid-template-columns: repeat(4, 76px);
   gap: 4px;
   padding: 8px;
   z-index: 2;
+}
+/* The grid sits under the prompt and the toast, never over them. */
+.prompt-wrap {
+  z-index: 3;
+}
+.toast-wrap {
+  z-index: 4;
 }
 .slot-labelled {
   width: 76px;
@@ -1021,6 +1028,52 @@ main:focus {
   color: var(--color-cream);
   text-align: center;
   overflow-wrap: anywhere;
+}
+/* Three states: visited/current (full), unvisited (dimmed), opens later (dimmer, plus a "Later" tag). All text stays AA on #20182e. */
+.slot[data-state='unseen'] .slot-block {
+  opacity: 0.6;
+}
+.slot[data-state='later'] .slot-block {
+  opacity: 0.35;
+}
+.slot[data-state='unseen'] .slot-name,
+.slot[aria-disabled='true'] .slot-name {
+  color: var(--color-dim);
+}
+.slot[data-state='later'] .slot-name,
+.slot:disabled .slot-name {
+  color: #a39ab4;
+}
+.slot-later {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  font-size: 14px;
+  line-height: 1.2;
+  text-align: center;
+  color: #a39ab4;
+  background: rgb(23 15 34 / 0.85);
+}
+.slot-labelled .slot-later {
+  position: static;
+  background: none;
+  line-height: 1;
+}
+.hud-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-size: 22px;
+}
+.slot-labelled {
+  height: 100px;
+}
+.hud-chip-label {
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--color-cream);
 }
 .slot-labelled .tick {
   top: 1px;
@@ -1213,12 +1266,14 @@ main:focus {
 .controls p {
   margin: 0;
 }
+/* Narrow and bottom-left so it stays out of the thumb zone (bottom centre and right). */
 .controls-touch {
   left: 12px;
-  right: 12px;
+  right: auto;
   bottom: 16px;
-  text-align: center;
-  align-items: center;
+  width: 200px;
+  text-align: left;
+  align-items: flex-start;
 }
 .hud-link {
   align-self: flex-start;
@@ -1232,7 +1287,7 @@ main:focus {
   text-underline-offset: 4px;
 }
 .controls-touch .hud-link {
-  align-self: center;
+  align-self: flex-start;
   min-height: 44px;
 }
 .toast-wrap {
@@ -1287,6 +1342,7 @@ main:focus {
   width: auto;
   max-width: none;
   max-height: 72%;
+  overscroll-behavior: contain;
   padding: 0 20px calc(24px + env(safe-area-inset-bottom));
   animation: sheet-up 220ms ease-out both;
 }

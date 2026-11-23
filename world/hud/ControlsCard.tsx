@@ -1,11 +1,20 @@
 'use client'
 
+import { useEffect } from 'react'
 import { Keycap } from '@/components/ui/Keycap'
 import { useGame } from '../store'
 
 export function ControlsCard({ isMobile }: { isMobile: boolean }) {
   const show = useGame((s) => s.settings.showControls)
   const setSettings = useGame((s) => s.setSettings)
+
+  // on touch the card has done its job after the first drag or tap-to-walk
+  useEffect(() => {
+    if (!isMobile || !show) return
+    return useGame.subscribe((st, prev) => {
+      if (st.intent && st.intent !== prev.intent) st.setSettings({ showControls: false })
+    })
+  }, [isMobile, show])
   if (!show) return null
   return (
     <div data-hud className={`controls bevel${isMobile ? ' controls-touch' : ''}`}>

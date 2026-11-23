@@ -23,9 +23,14 @@ function Slot({ d, isMobile, onPick }: { d: District; isMobile: boolean; onPick:
       onClick={() => !locked && !later && onPick(d)}
       data-state={later ? 'later' : visited ? 'visited' : 'unseen'}
     >
-      <span className="slot-block" aria-hidden="true" style={{ background: d.color, opacity: later || locked ? 0.45 : 1 }}>
+      <span className="slot-block" aria-hidden="true" style={{ background: d.color }}>
         {d.glyph}
       </span>
+      {later && (
+        <span className="slot-later" aria-hidden="true">
+          Later
+        </span>
+      )}
       {visited && !later && (
         <span className="tick" aria-hidden="true">
           ✓

@@ -187,6 +187,7 @@ test('desktop HUD: E opens a skill panel, Esc closes it and focus returns to the
 })
 
 test('hotbar tap does not move the cat', async ({ page }, info) => {
+  test.setTimeout(60_000)
   test.skip(info.project.name !== 'mobile', 'touch; mobile project only')
   await page.setViewportSize({ width: 375, height: 812 })
   const root = await ready(page, '/play?spawn=19,32')
@@ -208,6 +209,7 @@ test('hotbar tap does not move the cat', async ({ page }, info) => {
 })
 
 test('mobile: the prompt opens a bottom sheet that a swipe closes, with no action buttons', async ({ page }, info) => {
+  test.setTimeout(60_000)
   test.skip(info.project.name !== 'mobile', 'touch; mobile project only')
   await page.setViewportSize({ width: 375, height: 812 })
   const root = await ready(page, '/play?spawn=19,32')

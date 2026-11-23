@@ -24,9 +24,12 @@ export function Nameplate({
         data-hud
         className="hud-chip bevel"
         aria-expanded={mapOpen}
-        aria-label={`Places found, ${seen} of ${PHASE2.length}. Open the map`}
+        aria-label={`Map, ${seen} of ${PHASE2.length} places found`}
         onClick={onToggleMap}
       >
+        <span aria-hidden="true" className="hud-chip-label">
+          {mapOpen ? 'Map ▴' : 'Map ▾'}
+        </span>
         <span aria-hidden="true">{`${seen} / ${PHASE2.length}`}</span>
       </button>
     )

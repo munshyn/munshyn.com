@@ -67,6 +67,28 @@ export function Hud() {
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
+  // the mobile map grid closes when a panel opens, on Esc, and on a tap outside it
+  useEffect(() => {
+    if (!mapOpen) return
+    const close = () => setMapOpen(false)
+    const unsub = useGame.subscribe((st, prev) => {
+      if (st.panel && !prev.panel) close()
+    })
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') close()
+    }
+    const onDown = (e: Event) => {
+      if (!(e.target as Element | null)?.closest?.('.hotgrid, .hud-chip')) close()
+    }
+    document.addEventListener('keydown', onKey)
+    document.addEventListener('pointerdown', onDown, true)
+    return () => {
+      unsub()
+      document.removeEventListener('keydown', onKey)
+      document.removeEventListener('pointerdown', onDown, true)
+    }
+  }, [mapOpen])
+
   return (
     <div className="hud" data-reduced={reduced ? 'true' : 'false'} data-testid="hud">
       <Nameplate isMobile={isMobile} mapOpen={mapOpen} onToggleMap={() => setMapOpen((o) => !o)} />

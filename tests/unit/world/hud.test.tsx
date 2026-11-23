@@ -69,6 +69,12 @@ describe('Hotbar', () => {
     expect(screen.getByRole('button', { name: 'Rooftop' }).textContent).toContain('✓');
     expect(screen.getByRole('button', { name: 'Plaza' }).textContent).not.toContain('✓');
   });
+  it('only phase-3 slots carry the Later marker', () => {
+    render(<Hotbar isMobile={false} />);
+    expect(screen.getByRole('button', { name: 'Darkroom (opens later)' }).textContent).toContain('Later');
+    expect(screen.getByRole('button', { name: 'Plaza' }).textContent).not.toContain('Later');
+    expect(screen.getByRole('button', { name: 'Rooftop' }).textContent).not.toContain('Later');
+  });
   it('clicking a visited slot closes any panel then requests travel; unvisited does not', () => {
     const order: string[] = [];
     useGame.setState({
@@ -262,6 +268,16 @@ describe('ControlsCard', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Got it' }));
     expect(useGame.getState().settings.showControls).toBe(false);
   });
+  it('on touch it auto-dismisses after the first move intent', () => {
+    render(<ControlsCard isMobile />);
+    act(() => useGame.getState().setIntent({ walkTo: [3, 4] }));
+    expect(useGame.getState().settings.showControls).toBe(false);
+  });
+  it('on desktop a move intent does not dismiss it', () => {
+    render(<ControlsCard isMobile={false} />);
+    act(() => useGame.getState().setIntent({ dir: [0, -1], run: false }));
+    expect(useGame.getState().settings.showControls).toBe(true);
+  });
   it('is hidden when showControls is false', () => {
     seed({ settings: { sound: true, quality: 'auto', reducedMotion: false, showControls: false } });
     const { container } = render(<ControlsCard isMobile={false} />);
@@ -280,6 +296,42 @@ describe('Toast', () => {
     });
     expect(useGame.getState().toast).toBeNull();
     vi.useRealTimers();
+  });
+});
+
+describe('Hud on touch', () => {
+  const touch = () =>
+    vi.stubGlobal('matchMedia', (q: string) => ({
+      matches: q.includes('coarse'),
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }));
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('the chip is named "Map, N of 5 places found" and opens the grid', () => {
+    touch();
+    render(<Hud />);
+    fireEvent.click(screen.getByRole('button', { name: 'Map, 2 of 5 places found' }));
+    expect(screen.getByRole('group', { name: 'Fast travel' })).toBeInTheDocument();
+  });
+  it('opening Contact closes the grid', () => {
+    touch();
+    render(<Hud />);
+    fireEvent.click(screen.getByRole('button', { name: /places found/ }));
+    expect(screen.getByRole('group', { name: 'Fast travel' })).toBeInTheDocument();
+    act(() => useGame.getState().openPanel({ kind: 'contact', key: 'contact' }));
+    expect(screen.queryByRole('group', { name: 'Fast travel' })).toBeNull();
+  });
+  it('Esc and an outside tap close the grid', () => {
+    touch();
+    render(<Hud />);
+    const chip = () => screen.getByRole('button', { name: /places found/ });
+    fireEvent.click(chip());
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(screen.queryByRole('group', { name: 'Fast travel' })).toBeNull();
+    fireEvent.click(chip());
+    fireEvent.pointerDown(document.body);
+    expect(screen.queryByRole('group', { name: 'Fast travel' })).toBeNull();
   });
 });
 

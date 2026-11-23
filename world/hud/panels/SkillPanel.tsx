@@ -30,7 +30,7 @@ export function SkillPanel({ skill }: { skill: Skill }) {
           )}
         </div>
         {years !== undefined ? (
-          <p data-testid="skill-years">{`${years} ${years === 1 ? 'year' : 'years'} in my stack. The number on each item is years of use.`}</p>
+          <p data-testid="skill-years">{`${years} ${years === 1 ? 'year' : 'years'} of use`}</p>
         ) : (
           <p>Part of my toolkit.</p>
         )}
