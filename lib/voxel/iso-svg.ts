@@ -7,7 +7,11 @@ export type IsoOptions = {
   seed?: number;
   /** omitted: the SVG is aria-hidden */
   label?: string;
+  /** use this viewBox verbatim (shared across layers) instead of the computed one */
+  viewBox?: ViewBox;
 };
+
+export type ViewBox = { x: number; y: number; w: number; h: number };
 
 function hex2rgb(h: string): number[] {
   const s = h.replace('#', '');
@@ -66,13 +70,8 @@ const CORNERS = [
   [1, 1, 1],
 ] as const;
 
-export function renderIsoSvg(voxels: Voxel[], opts: IsoOptions = {}): string {
-  const { unit = 14, pad = 10, noise = 0.08, seed = 7, label } = opts;
-  const r = rnd(seed);
-  const key = (x: number, y: number, z: number) => `${x},${y},${z}`;
-  const set = new Set(voxels.map((v) => key(v.x, v.y, v.z)));
-  const P = (x: number, y: number, z: number): [number, number] => [(x - y) * unit, ((x + y) * unit) / 2 - z * unit];
-
+/** The viewBox renderIsoSvg computes for these voxels. */
+export function isoBounds(voxels: Voxel[], unit = 14, pad = 10): ViewBox {
   let minX = Infinity;
   let minY = Infinity;
   let maxX = -Infinity;
@@ -80,16 +79,28 @@ export function renderIsoSvg(voxels: Voxel[], opts: IsoOptions = {}): string {
   for (const v of voxels) {
     const d = v.s ?? 1;
     for (const [a, b, c] of CORNERS) {
-      const [px, py] = P(v.x + a * d, v.y + b * d, v.z + c * d);
+      const x = v.x + a * d;
+      const y = v.y + b * d;
+      const px = (x - y) * unit;
+      const py = ((x + y) * unit) / 2 - (v.z + c * d) * unit;
       minX = Math.min(minX, px);
       maxX = Math.max(maxX, px);
       minY = Math.min(minY, py);
       maxY = Math.max(maxY, py);
     }
   }
-  if (voxels.length === 0) {
-    minX = minY = maxX = maxY = 0;
-  }
+  if (voxels.length === 0) minX = minY = maxX = maxY = 0;
+  return { x: minX - pad, y: minY - pad, w: maxX - minX + pad * 2, h: maxY - minY + pad * 2 };
+}
+
+export function renderIsoSvg(voxels: Voxel[], opts: IsoOptions = {}): string {
+  const { unit = 14, pad = 10, noise = 0.08, seed = 7, label } = opts;
+  const r = rnd(seed);
+  const key = (x: number, y: number, z: number) => `${x},${y},${z}`;
+  const set = new Set(voxels.map((v) => key(v.x, v.y, v.z)));
+  const P = (x: number, y: number, z: number): [number, number] => [(x - y) * unit, ((x + y) * unit) / 2 - z * unit];
+
+  const vb = opts.viewBox ?? isoBounds(voxels, unit, pad);
 
   const id = `glow-${hash(JSON.stringify([voxels, unit, pad, noise, seed]))}`;
   const sorted = [...voxels].sort((a, b) => a.x + a.y + a.z - (b.x + b.y + b.z) || a.z - b.z);
@@ -114,11 +125,9 @@ export function renderIsoSvg(voxels: Voxel[], opts: IsoOptions = {}): string {
       poly([P(x + d, y, z), P(x + d, y + d, z), P(x + d, y + d, z + d), P(x + d, y, z + d)], shade(v.c, f[2] * n), v.glow, extra);
   }
 
-  const w = maxX - minX + pad * 2;
-  const h = maxY - minY + pad * 2;
   const a11y = label ? `role="img" aria-label="${escapeAttr(label)}"` : 'aria-hidden="true"';
   const defs = hasGlow
     ? `<defs><filter id="${id}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`
     : '';
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${minX - pad} ${minY - pad} ${w} ${h}" ${a11y} shape-rendering="crispEdges">${defs}${out}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb.x} ${vb.y} ${vb.w} ${vb.h}"${opts.viewBox ? ' preserveAspectRatio="xMidYMax meet"' : ''} ${a11y} shape-rendering="crispEdges">${defs}${out}</svg>`;
 }

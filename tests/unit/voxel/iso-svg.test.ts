@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { renderIsoSvg } from '@/lib/voxel/iso-svg';
+import { isoBounds, renderIsoSvg } from '@/lib/voxel/iso-svg';
 import type { Voxel } from '@/lib/voxel/types';
 
 const count = (s: string, re: RegExp) => (s.match(re) ?? []).length;
@@ -70,5 +70,17 @@ describe('renderIsoSvg', () => {
   it('supports half-size voxels', () => {
     const w = (s?: number) => vb(renderIsoSvg([{ x: 0, y: 0, z: 0, c: '#808080', s }], { pad: 0 }))[2];
     expect(w(0.5)).toBe(w(1) / 2);
+  });
+  it('renderIsoSvg uses a given viewBox', () => {
+    const v: Voxel[] = [
+      { x: 0, y: 0, z: 0, c: '#808080' },
+      { x: 3, y: 2, z: 4, c: '#808080' },
+    ];
+    const svg = renderIsoSvg(v, { viewBox: { x: 1, y: 2, w: 3, h: 4 } });
+    expect(svg).toContain('viewBox="1 2 3 4"');
+    expect(svg).toContain('preserveAspectRatio="xMidYMax meet"');
+    expect(renderIsoSvg(v)).not.toContain('preserveAspectRatio');
+    const b = isoBounds(v);
+    expect(vb(renderIsoSvg(v))).toEqual([b.x, b.y, b.w, b.h]);
   });
 });
