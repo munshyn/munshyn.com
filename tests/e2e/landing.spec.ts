@@ -64,7 +64,7 @@ test.describe('motion', () => {
   test('block animations run by default', async ({ page }) => {
     await page.goto('/')
     const name = (sel: string) => page.locator(sel).first().evaluate((el) => getComputedStyle(el).animationName)
-    expect(await name('.yard-lane')).not.toBe('none')
+    expect(await name('.yard-lane')).toContain('yard-walk')
     expect(await name('.vox-lantern')).not.toBe('none')
   })
 
@@ -77,6 +77,12 @@ test.describe('motion', () => {
       expect(await name('.vox-lantern')).toBe('none')
       expect(await page.locator('.yard-lane .frame-b').first().evaluate((el) => getComputedStyle(el).opacity)).toBe('0')
       expect(await name('.landing-name')).toBe('none')
+      const opacities = await page.locator('.frame-b').evaluateAll((els) => els.map((el) => getComputedStyle(el).opacity))
+      expect(opacities.length).toBeGreaterThan(0)
+      for (const o of opacities) expect(o).toBe('0')
+      await expect(page.locator('.frame-a').first()).toBeVisible()
+      await expect(page.locator('.nametag').first()).toBeVisible()
+      for (const sel of ['h1', '.landing-role', '.landing-pitch']) await expect(page.locator(sel).first()).toBeVisible()
     })
   })
 

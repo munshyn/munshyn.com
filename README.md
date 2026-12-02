@@ -1,8 +1,8 @@
 # munshyn.com
 
-The personal portfolio of **Husny Musharraf**, a software engineer. It's built as **Block Town**: a small block-built town at dusk, retro pixel type, and chunky bevelled UI. My cat, Lonnie Lorem, lives here too.
+The personal portfolio of **Husny Musharraf**, a software engineer. It's built as **Block Town**: a small block-built town at dusk in a **Teal dusk** palette, retro pixel type, and chunky bevelled UI. My cat, Lonnie Lorem, lives here too.
 
-- **`/`**: the landing page. My name is built from blocks and assembles itself when the page loads.
+- **`/`**: the landing page. A cat yard at dusk: my cats walk, nap and blink among voxel props under a drifting teal sky, with my name, role and pitch beside it. All CSS motion, off when reduced motion is requested.
 - **`/resume`**: a plain, fast résumé for recruiters. Experience is a quest log, skills are an inventory, projects are things I've built, and there are achievements and my cats.
 - **`/play`**: a 3D town you explore as Lonnie, with WASD on desktop and a joystick on mobile. Every shop sign and poster is part of my résumé.
 
@@ -164,9 +164,12 @@ Production deploys stay blocked until the release guard passes.
 ### Before launch
 
 - [ ] `content/projects.ts`: add the Vue workshop app's live URL (currently a `TODO`)
-- [ ] `content/contact.ts`: add a web-safe résumé PDF, without phone number or address, under `public/` and link it in `resumeUrl` (currently a `TODO`)
 - [ ] `content/skills.ts`: confirm the years for skills beyond the core four (marked with a `TODO confirm years` comment, which the guard can't see)
-- [ ] `content/profile.ts`: confirm the headline, pitch and intro copy
+- [ ] `content/profile.ts`: confirm the headline, pitch and the shortened intro copy
+- [ ] `content/profile.ts`: add the slogan
+- [ ] Use one consistent job title across the headline, résumé and metadata
+- [ ] Add employment status and end date for the current role
+- [ ] Add real metrics for the experience bullets
 - [ ] Create the Umami site (optional)
 
 ## Design
@@ -179,7 +182,7 @@ The full design lives in `docs/superpowers/`:
 
 ## Roadmap
 
-- **Phase 1:** landing page and résumé view. ✅
+- **Phase 1:** landing page and résumé view. ✅ (refreshed: cat yard landing, Teal dusk palette, company-grouped résumé with section nav)
 - **Phase 2:** the 3D town at `/play`: Lonnie's controls and camera, HUD and sign panels, Rooftop, Market Street, Plaza, Builds Yard, Signal Tower. ✅
 - **Phase 3:** the full town: The Exchange, Darkroom, Cat Café, The Lab (AI work), NPC cats, sound, easter eggs.
 

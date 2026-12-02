@@ -84,7 +84,7 @@ Husny picked **A**. The existing repo boilerplate is discarded.
 └───────────────────────────────────────────┘
 ```
 
-- The landing renders instantly (server-side). The hero art is **the name HUSNY built from blocks with the cat sitting at the end**, drawn as a **server-generated isometric SVG** (no WebGL, no client JS).
+- The landing renders instantly (server-side). The hero art was **the name HUSNY built from blocks with the cat sitting at the end** (replaced on 2026-12-02 by the cat yard scene, see `2026-12-02-cat-yard-and-teal-design.md`), drawn as a **server-generated isometric SVG** (no WebGL, no client JS).
 - The 3D bundle starts downloading in the background. **Play as my cat** shows a block progress bar and becomes active when the first playable chunk is ready.
 - The landing already states name, role, pitch, top stack and contact, so a recruiter who never presses Play still succeeds.
 - Unsupported WebGL or a very low-end device: the Play button is replaced by a note and the Résumé view is the main experience.
@@ -181,7 +181,7 @@ One continuous small map (no level loads). Each district owns one topic and has 
 
 - **Mood:** a cosy block town at **dusk**. The sky runs lilac to peach, lanterns glow warm yellow, and windows are lit. Calm, not grim. No rain.
 - **Style:** **voxels**. Every object is made of cubes. One world block = 1 unit. The cat and small props use **half-size voxels** (0.5 units) so they have detail. Flat-shaded faces with three light levels (top brightest, sides darker), and slight per-block colour noise (±8%) so surfaces feel hand-placed. No photographic textures.
-- **Palette (named tokens):**
+- **Palette (named tokens):** superseded by the Teal dusk palette in `2026-12-02-cat-yard-and-teal-design.md`; the table below is the original purple-dusk set.
 
 | Token | Hex | Use |
 |---|---|---|
