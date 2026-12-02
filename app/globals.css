@@ -42,6 +42,8 @@
 }
 
 html {
+  /* Sticky .rnav is ~49px (one row); keep anchors and focus clear of it. */
+  scroll-padding-top: 60px;
   background: var(--color-ink);
   color-scheme: dark;
 }
@@ -1280,6 +1282,10 @@ main:focus {
   }
   .rnav {
     padding: 8px 16px;
+  }
+  html {
+    /* nav can wrap to two rows (~75px) */
+    scroll-padding-top: 84px;
   }
   .resume-footer {
     padding: 8px 16px 32px;

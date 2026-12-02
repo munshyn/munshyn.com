@@ -25,7 +25,7 @@ export default function ResumePage() {
       <ResumeNav />
       <main id="main" tabIndex={-1} className="qv-inner">
         <ResumeHero
-          profile={content.profile} 
+          profile={content.profile}
           contact={content.contact}
           features={content.features}
           cats={content.cats}
