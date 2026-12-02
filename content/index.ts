@@ -10,6 +10,8 @@ import { media } from './media';
 import { cats } from './cats';
 import { contact } from './contact';
 import { features } from './features';
+import { stories } from './stories';
+import { now } from './now';
 
 export const content: Content = {
   profile,
@@ -23,4 +25,6 @@ export const content: Content = {
   cats,
   contact,
   features,
+  stories,
+  now,
 };

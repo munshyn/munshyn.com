@@ -1,7 +1,7 @@
 'use client'
 
 import type { Project } from '@/content/types'
-import { isRealUrl } from '@/components/resume/format'
+import { isRealUrl } from '@/lib/url'
 import { useGame } from '../../store'
 import { Panel } from '../Panel'
 import { useIsTouch } from '../useTouch'

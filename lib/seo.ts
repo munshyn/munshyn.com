@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 
 export const SITE_NAME = 'Husny Musharraf'
-export const SITE_TITLE = 'Husny Musharraf, software engineer'
+export const SITE_TITLE = 'Husny Musharraf, software developer'
 
 // The file-based app/opengraph-image is dropped when a page sets its own openGraph, so point at it.
 const OG_IMAGES = [{ url: '/opengraph-image', width: 1200, height: 630, alt: SITE_TITLE }]

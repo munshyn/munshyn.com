@@ -6,7 +6,7 @@ import { PlaySoon } from '@/components/ui/PlaySoon';
 import { EmailLink } from '@/components/contact/EmailLink';
 import { yardMini } from '@/lib/voxel/models/yard';
 import { factChips } from './facts';
-import { isRealUrl } from './format';
+import { isRealUrl } from '@/lib/url';
 
 type Props = {
   profile: Profile;

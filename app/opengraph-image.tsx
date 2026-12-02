@@ -5,7 +5,7 @@ import { content } from '@/content'
 import { heroScene } from '@/lib/voxel/models/scenes'
 import { renderIsoSvg } from '@/lib/voxel/iso-svg'
 
-export const alt = 'Husny Musharraf, software engineer'
+export const alt = 'Husny Musharraf, software developer'
 export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'
 

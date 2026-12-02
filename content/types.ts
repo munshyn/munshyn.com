@@ -1,15 +1,25 @@
 export type SkillGroup = 'frontend' | 'mobile' | 'backend' | 'data' | 'tools' | 'ai';
-export type Skill = { name: string; group: SkillGroup; color: string; core?: boolean; years?: number; blurb?: string };
+export type Skill = {
+  name: string;
+  group: SkillGroup;
+  color: string;
+  core?: boolean;
+  featured?: true;
+  years?: number;
+  blurb?: string;
+};
 export type Role = { company: string; title: string; start: string; end?: string; highlights: string[] };
 export type ProjectLinks = { live?: string; repo?: string };
+export type ProjectImage = { src: string; width: number; height: number; alt: string };
 export type Project = {
-  slug: 'home-server' | 'vue-workshop' | 'this-site' | (string & {});
+  slug: 'home-server' | 'overwatch-editor' | 'this-site' | (string & {});
   title: string;
   year: number;
   summary: string;
   stack: string[];
   highlights: string[];
   links?: ProjectLinks;
+  image?: ProjectImage;
 };
 export type AIProject = Project & { status: 'live' | 'wip' };
 export type Education = { school: string; degree: string; start: string; end: string; grade: string };
@@ -17,6 +27,9 @@ export type Achievement = { title: string; detail: string; glyph: string; tone: 
 export type Media = { kind: 'photo' | 'video'; src: string; caption?: string; width: number; height: number };
 export type CatCoat = { base: string; light: string; stripe: string; muzzle: string; eyes: string; collar: string };
 export type Cat = { name: string; coat?: CatCoat };
+export type Story = { title: string; problem: string; did: string; result: string; stack: string[] };
+export type NowItem = { label: string; value: string };
+export type Now = { updated: string; items: NowItem[] };
 export type Profile = {
   name: string;
   shortName: string;
@@ -24,6 +37,9 @@ export type Profile = {
   headline: string;
   pitch: string;
   intro: string;
+  openTo: string;
+  howIWork: string[];
+  photography?: string;
   location: string;
   languages: string[];
 };
@@ -41,4 +57,6 @@ export type Content = {
   cats: Cat[];
   contact: Contact;
   features: Features;
+  stories: Story[];
+  now: Now;
 };

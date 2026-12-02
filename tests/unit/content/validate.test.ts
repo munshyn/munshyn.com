@@ -10,7 +10,7 @@ const core = (name: string, group: 'frontend' | 'mobile' | 'backend') => ({
   years: 3,
 });
 const make = (): Content => ({
-  profile: { name: 'A B', shortName: 'A', role: 'Dev', headline: 'h', pitch: 'p', intro: 'i', location: 'JB', languages: ['English'] },
+  profile: { name: 'A B', shortName: 'A', role: 'Dev', headline: 'h', pitch: 'p', intro: 'i', openTo: 'o', howIWork: ['w'], location: 'JB', languages: ['English'] },
   roles: [
     { company: 'C', title: 'T', start: '2025-01', end: '2026-05', highlights: ['x'] },
     { company: 'C', title: 'J', start: '2023-09', end: '2024-12', highlights: ['y'] },
@@ -24,6 +24,8 @@ const make = (): Content => ({
   cats: [],
   contact: { email: 'a@b.co', linkedin: 'https://example.com' },
   features: { play: false },
+  stories: [],
+  now: { updated: '2026-12', items: [] },
 });
 
 describe('validateContent', () => {
@@ -73,5 +75,26 @@ describe('validateContent', () => {
     const c = make();
     c.skills[0].color = 'red';
     expect(validateContent(c).some((e) => e.includes('color'))).toBe(true);
+  });
+  test('flags empty story fields', () => {
+    const c = make();
+    c.stories = [{ title: 'T', problem: '', did: 'd', result: 'r', stack: ['x'] }];
+    expect(validateContent(c)).toContain('stories[0].problem: must not be empty');
+  });
+  test('allows at most 12 featured skills', () => {
+    const c = make();
+    const extra = Array.from({ length: 13 }, (_, i) => ({
+      name: `S${i}`,
+      group: 'tools' as const,
+      color: '#3FB8C9',
+      featured: true as const,
+    }));
+    c.skills = [...c.skills, ...extra];
+    expect(validateContent(c)).toContain('skills: at most 12 featured');
+  });
+  test('now.updated must be YYYY-MM', () => {
+    const c = make();
+    c.now.updated = '2026-1';
+    expect(validateContent(c)).toContain('now.updated: must be YYYY-MM');
   });
 });

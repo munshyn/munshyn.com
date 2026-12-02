@@ -1,6 +1,6 @@
 import { projects as allProjects } from '@/content/projects';
 import type { Project } from '@/content/types';
-import { isRealUrl } from './format';
+import { isRealUrl } from '@/lib/url';
 
 export function Footer({ projects = allProjects }: { projects?: Project[] }) {
   const repo = projects.find((p) => p.slug === 'this-site')?.links?.repo;

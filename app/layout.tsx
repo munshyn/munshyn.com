@@ -17,7 +17,7 @@ const plex = IBM_Plex_Mono({
   subsets: ["latin"],
 });
 
-const TITLE = "Husny Musharraf, software engineer";
+const TITLE = "Husny Musharraf, software developer";
 const DESCRIPTION = content.profile.pitch;
 
 export const metadata: Metadata = {

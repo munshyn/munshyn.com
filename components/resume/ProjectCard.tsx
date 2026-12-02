@@ -2,7 +2,7 @@ import type { Project } from '@/content/types';
 import { Bevel } from '@/components/ui/Bevel';
 import { IsoArt } from '@/components/ui/IsoArt';
 import { buildThumb } from '@/lib/voxel/models/scenes';
-import { isRealUrl } from './format';
+import { isRealUrl } from '@/lib/url';
 
 export function ProjectCard({ project, badge }: { project: Project; badge?: string }) {
   const links: { href: string; label: string }[] = [];

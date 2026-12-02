@@ -34,6 +34,16 @@ export function validateContent(c: Content): string[] {
     if (!HEX6.test(s.color)) errors.push(`skills[${i}].color: ${s.name} must be a 6-digit hex colour`);
   });
 
+  if (c.skills.filter((s) => s.featured).length > 12) errors.push('skills: at most 12 featured');
+
+  c.stories.forEach((story, i) => {
+    for (const field of ['title', 'problem', 'did', 'result'] as const) {
+      if (!story[field].trim()) errors.push(`stories[${i}].${field}: must not be empty`);
+    }
+  });
+
+  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(c.now.updated)) errors.push('now.updated: must be YYYY-MM');
+
   c.cats.forEach((cat, i) => {
     if (!cat.name.trim()) errors.push(`cats[${i}].name: must not be empty`);
     if (cat.coat) {

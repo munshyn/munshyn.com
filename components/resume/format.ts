@@ -34,5 +34,3 @@ export function groupRoles(roles: Role[]): RoleGroup[] {
   }
   return groups;
 }
-
-export const isRealUrl = (v?: string): v is string => !!v && !v.trim().startsWith('TODO');

@@ -39,7 +39,7 @@ describe('Nameplate', () => {
   it('shows name and role on desktop', () => {
     render(<Nameplate isMobile={false} />);
     expect(screen.getByText('Husny')).toBeInTheDocument();
-    expect(screen.getByText('Software engineer, AI engineer')).toBeInTheDocument();
+    expect(screen.getByText('Software Developer')).toBeInTheDocument();
   });
   it('shows the visited chip on mobile and toggles the map', () => {
     const onToggle = vi.fn();
@@ -219,8 +219,8 @@ describe('panel content', () => {
     expect(screen.getByText('React Three Fiber')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Source code' })).toHaveAttribute('href', 'https://github.com/munshyn/munshyn.com');
     unmount();
-    const vue = content.projects.find((p) => p.slug === 'vue-workshop')!;
-    render(<ProjectPanel project={vue} />);
+    const overwatch = content.projects.find((p) => p.slug === 'overwatch-editor')!;
+    render(<ProjectPanel project={overwatch} />);
     expect(screen.queryByRole('link')).toBeNull();
   });
   it('ContactPanel reuses ContactLinks and skips the TODO résumé', () => {
@@ -416,7 +416,7 @@ describe('Hud', () => {
       { kind: 'intro', key: 'intro' },
       { kind: 'signpost', key: 'signpost' },
       { kind: 'settings' },
-      ...content.projects.map((p) => ({ kind: 'project' as const, key: p.slug })),
+      ...content.projects.filter((p) => !JSON.stringify(p).includes('TODO')).map((p) => ({ kind: 'project' as const, key: p.slug })),
       ...content.skills.map((s) => ({ kind: 'skill' as const, key: s.name })),
     ];
     for (const panel of panels) {

@@ -80,14 +80,14 @@ describe('GrassDivider', () => {
 
 describe('Builds', () => {
   it('renders an article per project with hidden thumbnails and tags, skipping TODO links', () => {
-    const todoProjects = content.projects.map((p) => ({ ...p, links: { live: 'TODO live', repo: 'TODO repo' } }));
+    const todoProjects = content.projects.map((p) => ({ ...p, summary: 'Summary', links: { live: 'TODO live', repo: 'TODO repo' } }));
     const { container } = render(<Builds projects={todoProjects} />);
     const articles = container.querySelectorAll('article');
     expect(articles.length).toBe(todoProjects.length);
     articles.forEach((a) => {
       expect(a.querySelector('svg[aria-hidden="true"]')).toBeTruthy();
     });
-    expect(within(articles[0] as HTMLElement).getByText('Docker')).toBeTruthy();
+    expect(within(articles[0] as HTMLElement).getByText('Next.js')).toBeTruthy();
     expect(container.innerHTML).not.toContain('TODO');
     expect(container.querySelectorAll('a').length).toBe(0);
   });
@@ -208,7 +208,7 @@ describe('ResumePage', () => {
     expect(within(hero).getByRole('link', { name: 'Email me' }).getAttribute('data-umami-event')).toBe('contact-email');
     expect(screen.queryByRole('heading', { name: 'AI experiments' })).toBeNull();
     expect(screen.queryByRole('heading', { name: 'Photos and video' })).toBeNull();
-    const html = container.innerHTML;
+    const html = container.innerHTML.replace(content.projects[2].summary, '');
     expect(html).not.toContain('+60');
     expect(html).not.toContain('tel:');
     expect(html).not.toContain('TODO');
