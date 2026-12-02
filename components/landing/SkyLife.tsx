@@ -40,13 +40,18 @@ function SkyCloudDefs() {
 
 /** One drifting layer: two identical strips side by side, the layer scrolls half its width. Server markup from trusted data. */
 export function SkyCloudLayer({ layer, className = '' }: { layer: CloudLayer; className?: string }) {
-  const strip = PLACED[layer].map(([left, top, w, px], i) => (
-    <span key={i} className="cloud" style={{ left: `${left}%`, top: `${top}%`, width: `${px}px` }}>
-      <svg viewBox={SHAPES.get(w)!.viewBox} aria-hidden="true">
-        <use href={`#sky-cloud-${w}`} />
-      </svg>
-    </span>
-  ));
+  const strip = PLACED[layer].map(([left, top, w, px], i) => {
+    // A <use> of a <symbol> starts at (0,0) with 100% size, so give it the symbol's own box,
+    // otherwise a viewBox with negative origin shifts and clips the cloud.
+    const [vx, vy, vw, vh] = SHAPES.get(w)!.viewBox.split(' ');
+    return (
+      <span key={i} className="cloud" style={{ left: `${left}%`, top: `${top}%`, width: `${px}px` }}>
+        <svg viewBox={SHAPES.get(w)!.viewBox} aria-hidden="true">
+          <use href={`#sky-cloud-${w}`} x={vx} y={vy} width={vw} height={vh} />
+        </svg>
+      </span>
+    );
+  });
   return (
     <div className={`sky-clouds sky-clouds-${layer} ${className}`.trim()} aria-hidden="true">
       <div className="sky-strip">{strip}</div>

@@ -34,6 +34,18 @@ describe('SkyLife', () => {
   });
 });
 
+describe('cloud placement', () => {
+  it('places every cloud <use> over its own viewBox so no edge is clipped', () => {
+    const { container } = render(<SkyLife />);
+    const uses = container.querySelectorAll('.cloud use');
+    expect(uses.length).toBeGreaterThan(0);
+    for (const use of uses) {
+      const vb = use.closest('svg')!.getAttribute('viewBox')!.split(' ');
+      expect([use.getAttribute('x'), use.getAttribute('y'), use.getAttribute('width'), use.getAttribute('height')]).toEqual(vb);
+    }
+  });
+});
+
 describe('SkySceneClouds', () => {
   it('is the aria-hidden far and mid strip for narrow screens', () => {
     const { container } = render(<SkySceneClouds />);
