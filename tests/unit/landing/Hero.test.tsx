@@ -1,4 +1,6 @@
+import { gzipSync } from 'node:zlib';
 import { render, screen } from '@testing-library/react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { Hero } from '@/components/landing/Hero';
 import { SiteNav } from '@/components/landing/SiteNav';
@@ -12,6 +14,11 @@ const fixture = {
 };
 
 describe('Hero', () => {
+  it('keeps the hero markup small: under 115,000 chars raw and 25,000 bytes gzipped', () => {
+    const html = renderToStaticMarkup(<Hero content={fixture} />);
+    expect(html.length).toBeLessThan(115_000);
+    expect(gzipSync(html).length).toBeLessThan(25_000);
+  });
   it('shows the greeting then the name as h1', () => {
     render(<Hero content={fixture} />);
     const h1 = screen.getByRole('heading', { level: 1 });

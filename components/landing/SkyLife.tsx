@@ -2,45 +2,50 @@ import type { CSSProperties } from 'react';
 import { renderIsoSvg } from '@/lib/voxel/iso-svg';
 import { add, box, type Voxel } from '@/lib/voxel/types';
 
-/** Voxel cloud: three stacked slabs, flat-coloured so the layer opacity does the shading. */
-function cloud(seed: number, w: number): string {
+/** Voxel cloud of a given width: three stacked slabs, flat-coloured so the layer opacity does the shading. */
+function cloud(w: number): { viewBox: string; inner: string } {
   const v: Voxel[] = [];
   box(v, 0, 0, 0, w, 3, 1, '#FCE3D2');
   box(v, 1, 0, 1, Math.max(2, w - 3), 2, 1, '#FCE3D2');
   if (w > 6) box(v, 3, 0, 2, 3, 2, 1, '#FCE3D2');
-  return renderIsoSvg(v, { noise: 0, seed, pad: 2, unit: 6 });
+  const svg = renderIsoSvg(v, { noise: 0, pad: 2, unit: 6 });
+  return { viewBox: /viewBox="([^"]*)"/.exec(svg)![1], inner: svg.slice(svg.indexOf('>') + 1, svg.lastIndexOf('</svg>')) };
 }
 
 export type CloudLayer = 'far' | 'mid' | 'near';
 
-/** [left %, top %, width px] inside one strip; the top is a percentage of the layer's band, sized so every cloud fits it. */
-const CLOUDS: Record<CloudLayer, { svg: string; at: [number, number, number] }[]> = {
-  far: [
-    { svg: cloud(1, 5), at: [4, 10, 60] },
-    { svg: cloud(2, 7), at: [30, 4, 80] },
-    { svg: cloud(3, 4), at: [55, 14, 50] },
-    { svg: cloud(4, 6), at: [78, 7, 70] },
-  ],
-  mid: [
-    { svg: cloud(5, 8), at: [12, 6, 100] },
-    { svg: cloud(6, 6), at: [45, 14, 70] },
-    { svg: cloud(7, 9), at: [74, 10, 100] },
-  ],
-  near: [
-    { svg: cloud(8, 11), at: [20, 4, 115] },
-    { svg: cloud(9, 9), at: [64, 8, 100] },
-  ],
+/** [left %, top %, shape width, width px] inside one strip; the top is a percentage of the layer's band, sized so every cloud fits it. */
+const PLACED: Record<CloudLayer, [number, number, number, number][]> = {
+  far: [[4, 10, 5, 60], [30, 4, 7, 80], [55, 14, 4, 50], [78, 7, 6, 70]],
+  mid: [[12, 6, 8, 100], [45, 14, 6, 70], [74, 10, 9, 100]],
+  near: [[20, 4, 11, 115], [64, 8, 9, 100]],
 };
+const SHAPES = new Map<number, { viewBox: string; inner: string }>();
+for (const list of Object.values(PLACED)) for (const [, , w] of list) if (!SHAPES.has(w)) SHAPES.set(w, cloud(w));
+
+/** Each distinct cloud shape once, as a symbol; every drifting cloud is a <use> of one. Render once per page (SkyLife does). */
+function SkyCloudDefs() {
+  const html = [...SHAPES].map(([w, c]) => `<symbol id="sky-cloud-${w}" viewBox="${c.viewBox}">${c.inner}</symbol>`).join('');
+  return (
+    <svg
+      aria-hidden="true"
+      width="0"
+      height="0"
+      style={{ position: 'absolute' }}
+      shapeRendering="crispEdges"
+      dangerouslySetInnerHTML={{ __html: `<defs>${html}</defs>` }}
+    />
+  );
+}
 
 /** One drifting layer: two identical strips side by side, the layer scrolls half its width. Server markup from trusted data. */
 export function SkyCloudLayer({ layer, className = '' }: { layer: CloudLayer; className?: string }) {
-  const strip = CLOUDS[layer].map(({ svg, at }, i) => (
-    <span
-      key={i}
-      className="cloud"
-      style={{ left: `${at[0]}%`, top: `${at[1]}%`, width: `${at[2]}px` }}
-      dangerouslySetInnerHTML={{ __html: svg }}
-    />
+  const strip = PLACED[layer].map(([left, top, w, px], i) => (
+    <span key={i} className="cloud" style={{ left: `${left}%`, top: `${top}%`, width: `${px}px` }}>
+      <svg viewBox={SHAPES.get(w)!.viewBox} aria-hidden="true">
+        <use href={`#sky-cloud-${w}`} />
+      </svg>
+    </span>
   ));
   return (
     <div className={`sky-clouds sky-clouds-${layer} ${className}`.trim()} aria-hidden="true">
@@ -50,7 +55,7 @@ export function SkyCloudLayer({ layer, className = '' }: { layer: CloudLayer; cl
   );
 }
 
-/** The mobile cloud band: far and mid layers inside the landing scene, above the yard. */
+/** The mobile cloud band: far and mid layers inside the landing scene, above the yard. Needs the symbols SkyLife renders. */
 export function SkySceneClouds() {
   return (
     <div className="sky-clouds-scene" aria-hidden="true">
@@ -94,6 +99,7 @@ const FLIES = Array.from({ length: 7 }, (_, i) => ({
 export function SkyLife() {
   return (
     <div className="sky-life" aria-hidden="true">
+      <SkyCloudDefs />
       <div className="sky-glow" aria-hidden="true" />
       {STARS.map((style, i) => (
         <span key={i} className="sky-star" style={style} aria-hidden="true" />

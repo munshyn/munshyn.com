@@ -7,6 +7,7 @@ test.use({ reducedMotion: 'reduce' })
 for (const vp of [
   { width: 1280, height: 800 },
   { width: 375, height: 812 },
+  { width: 1366, height: 650 },
 ]) {
   test(`landing has no color-contrast violations at ${vp.width}x${vp.height}`, async ({ page }) => {
     await page.setViewportSize(vp)
@@ -84,6 +85,7 @@ test.describe('cloud drift', () => {
   for (const vp of [
     { width: 1280, height: 800 },
     { width: 360, height: 740 },
+    { width: 1366, height: 650 },
   ]) {
     test(`no cloud overlaps the copy at ${vp.width}x${vp.height}`, async ({ page }) => {
       await page.setViewportSize(vp)
