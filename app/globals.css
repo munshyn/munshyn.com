@@ -932,24 +932,64 @@ main:focus {
   gap: 32px;
   align-items: center;
 }
-.qhero .qhero-id {
-  display: inline-block;
-  margin: 0 0 12px;
-  font-family: var(--font-body);
-  font-size: 14px;
-  line-height: 1.3;
-  color: var(--color-cream);
-  max-width: none;
-}
-.qhero .qhero-id:hover {
-  color: var(--color-lantern);
-}
 .qhero h1 {
   font-family: var(--font-display);
   font-weight: 400;
   font-size: clamp(44px, 5.4vw, 70px);
   line-height: 0.88;
   color: var(--color-cream);
+}
+.qhero .qhero-role {
+  font-family: var(--font-display);
+  font-size: 22px;
+  line-height: 1.1;
+  color: var(--color-lantern);
+  margin: 10px 0 14px;
+}
+.qhero .qhero-quote {
+  margin: 0 0 14px;
+  padding-left: 12px;
+  border-left: 4px solid var(--color-lantern);
+  color: var(--color-cream);
+  max-width: 46ch;
+}
+.qhero-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+  margin: 0 0 18px;
+  padding: 0;
+}
+.qhero-facts li {
+  font-size: 14px;
+  line-height: 1.3;
+  color: var(--color-cream);
+  background: var(--color-plum);
+  padding: 4px 10px;
+  box-shadow:
+    inset 2px 2px 0 var(--color-plum-hi),
+    inset -2px -2px 0 var(--color-plum-lo);
+}
+.rnav {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  padding: 10px 48px;
+  background: var(--color-plum-lo);
+  border-bottom: 2px solid var(--color-plum-hi);
+}
+.rnav a {
+  font-size: 14px;
+  line-height: 1.3;
+  color: var(--color-cream);
+  padding: 4px 0;
+}
+.rnav a:hover {
+  color: var(--color-lantern);
 }
 .qhero p {
   color: var(--color-dim);
@@ -1237,6 +1277,9 @@ main:focus {
   }
   .qv-inner {
     padding: 28px 16px 24px;
+  }
+  .rnav {
+    padding: 8px 16px;
   }
   .resume-footer {
     padding: 8px 16px 32px;

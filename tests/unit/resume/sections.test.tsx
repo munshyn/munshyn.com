@@ -124,7 +124,7 @@ describe('Footer', () => {
 
 describe('ResumeHero play link', () => {
   it('shows Play as my cat linking to /play', () => {
-    render(<ResumeHero profile={content.profile} contact={content.contact} features={{ play: true }} />);
+    render(<ResumeHero profile={content.profile} contact={content.contact} features={{ play: true }} cats={content.cats} roles={content.roles} skills={content.skills} />);
     const a = screen.getByRole('link', { name: /play as my cat/i });
     expect(a.getAttribute('href')).toBe('/play');
     expect(a.getAttribute('data-umami-event')).toBe('play-start');
@@ -140,8 +140,8 @@ describe('ResumePage', () => {
     for (const h of ['Quest log', 'Inventory', "Things I've built", 'Achievements', 'My cat', 'Hiring? Say hi.']) {
       expect(screen.getByRole('heading', { name: h })).toBeTruthy();
     }
-    const id = screen.getByRole('link', { name: 'Husny Musharraf, software engineer in Johor Bahru, Malaysia' });
-    expect(id.getAttribute('href')).toBe('/');
+    expect(screen.getByRole('heading', { level: 1, name: 'Husny Musharraf' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Home' }).getAttribute('href')).toBe('/');
     const hero = container.querySelector('#intro') as HTMLElement;
     expect(within(hero).getByRole('link', { name: 'LinkedIn' }).getAttribute('data-umami-event')).toBe('contact-linkedin');
     expect(within(hero).getByRole('link', { name: 'Email me' }).getAttribute('data-umami-event')).toBe('contact-email');

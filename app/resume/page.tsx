@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { content } from '@/content';
 import { pageMetadata } from '@/lib/seo';
+import { ResumeNav } from '@/components/resume/ResumeNav';
 import { ResumeHero } from '@/components/resume/ResumeHero';
 import { QuestLog } from '@/components/resume/QuestLog';
 import { Inventory } from '@/components/resume/Inventory';
@@ -21,8 +22,16 @@ export const metadata: Metadata = pageMetadata({
 export default function ResumePage() {
   return (
     <div className="qv">
+      <ResumeNav />
       <main id="main" tabIndex={-1} className="qv-inner">
-        <ResumeHero profile={content.profile} contact={content.contact} features={content.features} />
+        <ResumeHero
+          profile={content.profile} 
+          contact={content.contact}
+          features={content.features}
+          cats={content.cats}
+          roles={content.roles}
+          skills={content.skills}
+        />
         <QuestLog roles={content.roles} />
         <Inventory skills={content.skills} />
         <Builds projects={content.projects} />
