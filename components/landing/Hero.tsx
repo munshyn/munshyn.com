@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/Button';
 import { PlayButton } from './PlayButton';
 import { ContactLinks } from '@/components/contact/ContactLinks';
 import { CatYard } from './CatYard';
+import { SkySceneClouds } from './SkyLife';
 
 export function Hero({ content }: { content: Content }) {
   return (
@@ -25,6 +26,7 @@ export function Hero({ content }: { content: Content }) {
         </div>
       </div>
       <div className="landing-scene">
+        <SkySceneClouds />
         <CatYard cats={content.cats} />
       </div>
     </div>

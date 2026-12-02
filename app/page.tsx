@@ -12,7 +12,7 @@ export const metadata: Metadata = pageMetadata({
 
 export default function Home() {
   return (
-    <SkyBackdrop className="landing-sky">
+    <SkyBackdrop className="landing-sky" life>
       <SiteNav content={content} />
       <main id="main" tabIndex={-1}>
         <Hero content={content} />

@@ -225,10 +225,10 @@ body {
   background: #fff8;
   pointer-events: none;
 }
-.sky-star:nth-child(2) {
+.sky > .sky-star:nth-child(2) {
   background: #fff6;
 }
-.sky-star:nth-child(3) {
+.sky > .sky-star:nth-child(3) {
   background: #fff5;
 }
 
@@ -249,12 +249,174 @@ body {
   position: relative;
 }
 
+/* The living sky (SkyLife): behind the content, transform and opacity only (the windows' one-off fill aside). */
+.sky-life {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.sky-glow {
+  position: absolute;
+  inset: auto -10% -20% -10%;
+  height: 60%;
+  background: radial-gradient(ellipse at 60% 100%, var(--color-glow) 0%, transparent 65%);
+  opacity: 0.18;
+  animation: sky-glow 20s ease-in-out infinite alternate;
+}
+@keyframes sky-glow {
+  to {
+    opacity: 0.34;
+  }
+}
+.sky-life .sky-star {
+  animation: sky-twinkle var(--tw) steps(2, end) var(--td) infinite;
+}
+.sky-clouds {
+  position: absolute;
+  left: 0;
+  width: 200%;
+  display: flex;
+  will-change: transform;
+  animation: sky-scroll linear infinite;
+}
+.sky-clouds-top {
+  /* A fixed band between the nav (ends ~52px) and the copy box (starts at 165px), so no cloud passes behind the copy. */
+  top: 56px;
+  height: 104px;
+}
+.sky-clouds-scene .sky-clouds {
+  top: 0;
+  height: 100%;
+}
+.sky-strip {
+  position: relative;
+  width: 50%;
+  height: 100%;
+}
+.cloud {
+  position: absolute;
+  display: block;
+}
+.cloud svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.sky-clouds-far {
+  opacity: 0.5;
+  animation-duration: 140s;
+  animation-delay: -60s;
+}
+.sky-clouds-mid {
+  opacity: 0.7;
+  animation-duration: 95s;
+  animation-delay: -30s;
+}
+.sky-clouds-near {
+  opacity: 0.85;
+  animation-duration: 60s;
+  animation-delay: -12s;
+}
+@keyframes sky-scroll {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+/* Narrow screens: a small far and mid strip sits in the scene above the yard instead. */
+.sky-clouds-scene {
+  display: none;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 38%;
+  overflow: hidden;
+  pointer-events: none;
+}
+.sky-skyline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  opacity: 0.5;
+}
+.sky-skyline svg {
+  display: block;
+  width: 100%;
+  height: clamp(90px, 20vh, 170px);
+}
+.sky-skyline polygon.win {
+  animation: sky-win 1.2s steps(2, end) calc(1.5s + var(--d, 0ms)) both;
+}
+@keyframes sky-win {
+  from {
+    fill: #141018;
+    stroke: #141018;
+  }
+}
+.sky-fly {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  background: var(--color-lantern);
+  box-shadow: 0 0 6px var(--color-lantern);
+  animation: sky-fly var(--fd) ease-in-out var(--fdl) infinite;
+}
+@keyframes sky-fly {
+  0%,
+  100% {
+    transform: translate(0, 0);
+    opacity: 0.2;
+  }
+  25% {
+    transform: translate(18px, -22px);
+    opacity: 0.9;
+  }
+  50% {
+    transform: translate(-10px, -40px);
+    opacity: 0.4;
+  }
+  75% {
+    transform: translate(-24px, -12px);
+    opacity: 0.85;
+  }
+}
+.sky-bird {
+  position: absolute;
+  top: 18%;
+  left: -40px;
+  width: 4px;
+  height: 4px;
+  background: #0006;
+  box-shadow:
+    4px -4px 0 #0006,
+    8px 0 0 #0006,
+    -4px -4px 0 #0006,
+    -8px 0 0 #0006;
+  animation: sky-bird 40s linear infinite;
+}
+.sky-bird-2 {
+  top: 24%;
+  animation-delay: -6s;
+  animation-duration: 44s;
+}
+@keyframes sky-bird {
+  to {
+    transform: translate(calc(100vw + 80px), -30px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation: none !important;
     transition: none !important;
+  }
+  /* The zzz fades in from nothing, so with the animation off it would sit there as a stray letter. */
+  .zzz {
+    opacity: 0;
   }
 }
 
@@ -315,7 +477,8 @@ body {
   align-items: end;
 }
 .landing-copy {
-  padding: 96px 0 64px 56px;
+  margin-top: 140px; /* a margin, not padding, so the copy's box starts below the cloud band */
+  padding: 0 0 64px 56px;
   position: relative;
   z-index: 2;
   align-self: center;
@@ -359,6 +522,7 @@ body {
   gap: 8px;
 }
 .landing-scene {
+  position: relative;
   align-self: end;
   min-width: 0;
   padding: 0 16px 24px 0;
@@ -400,6 +564,7 @@ main:focus {
     grid-template-columns: 1fr;
   }
   .landing-copy {
+    margin-top: 0;
     padding: 72px 16px 8px;
   }
   .topnav {
@@ -413,6 +578,12 @@ main:focus {
   }
   .landing-scene {
     padding: 0 16px 16px;
+  }
+  .sky-clouds-top {
+    display: none;
+  }
+  .sky-clouds-scene {
+    display: block;
   }
   /* One cat on small screens: only the front lane walks. */
   .yard-perch,
@@ -460,11 +631,11 @@ main:focus {
 .sky-star {
   animation: sky-twinkle 4s ease-in-out infinite;
 }
-.sky-star:nth-child(2) {
+.sky > .sky-star:nth-child(2) {
   animation-delay: -1.3s;
   animation-duration: 5s;
 }
-.sky-star:nth-child(3) {
+.sky > .sky-star:nth-child(3) {
   animation-delay: -2.6s;
   animation-duration: 3.5s;
 }
@@ -498,7 +669,7 @@ main:focus {
 /* Cat yard (ported from the landing motion mockup .scene/.lane/.perch). The base SVG sizes the box;
    every other layer is absolutely positioned over it with the same viewBox, stacked in DOM order. */
 .yard {
-  position: relative;
+  position: relative; /* paints over the scene's cloud strip, which comes first in the DOM */
   width: 100%;
 }
 .yard-base svg {
@@ -529,17 +700,17 @@ main:focus {
 }
 
 .vox-lantern {
-  animation: pulse 3.2s ease-in-out infinite;
+  animation: yard-pulse 3.2s ease-in-out infinite;
 }
-@keyframes pulse {
+@keyframes yard-pulse {
   50% {
     opacity: 0.75;
   }
 }
 .yard-layer.yarn polygon.yarn {
-  animation: roll 9s ease-in-out infinite;
+  animation: yard-roll 9s ease-in-out infinite;
 }
-@keyframes roll {
+@keyframes yard-roll {
   0%,
   100% {
     transform: translate(0, 0);
@@ -552,19 +723,19 @@ main:focus {
 
 /* Walking: out for 35%, pause, back from 50% to 85%, pause. Frame A faces the way out, frame B the way back. */
 .yard-lane {
-  animation: walk var(--dur) linear var(--delay) infinite;
+  animation: yard-walk var(--dur) linear var(--delay) infinite;
 }
 .yard-lane .hop {
-  animation: hop var(--dur) linear var(--delay) infinite;
+  animation: yard-hop var(--dur) linear var(--delay) infinite;
 }
 .yard-lane .frame-a {
-  animation: face-a var(--dur) steps(1, end) var(--delay) infinite;
+  animation: yard-face-a var(--dur) steps(1, end) var(--delay) infinite;
 }
 .yard-lane .frame-b {
   opacity: 0;
-  animation: face-b var(--dur) steps(1, end) var(--delay) infinite;
+  animation: yard-face-b var(--dur) steps(1, end) var(--delay) infinite;
 }
-@keyframes walk {
+@keyframes yard-walk {
   0% {
     transform: translate(0, 0);
   }
@@ -577,7 +748,7 @@ main:focus {
     transform: translate(0, 0);
   }
 }
-@keyframes hop {
+@keyframes yard-hop {
   0%,
   15%,
   19%,
@@ -591,7 +762,7 @@ main:focus {
     transform: translateY(-3.5%);
   }
 }
-@keyframes face-a {
+@keyframes yard-face-a {
   0% {
     opacity: 1;
   }
@@ -602,7 +773,7 @@ main:focus {
     opacity: 1;
   }
 }
-@keyframes face-b {
+@keyframes yard-face-b {
   0% {
     opacity: 0;
   }
@@ -613,20 +784,20 @@ main:focus {
     opacity: 0;
   }
 }
-/* legA and legB are emitted by CatYard (101 stops each). */
+/* yard-leg-a and yard-leg-b are emitted by CatYard (101 stops each). */
 .yard-lane polygon.cat-leg-a {
-  animation: legA var(--dur) steps(1, end) var(--delay) infinite;
+  animation: yard-leg-a var(--dur) steps(1, end) var(--delay) infinite;
 }
 .yard-lane polygon.cat-leg-b {
-  animation: legB var(--dur) steps(1, end) var(--delay) infinite;
+  animation: yard-leg-b var(--dur) steps(1, end) var(--delay) infinite;
 }
 .yard polygon.cat-tail {
-  animation: tail 6s ease-in-out infinite;
+  animation: yard-tail 6s ease-in-out infinite;
 }
 .yard polygon.cat-tail-tip {
-  animation: tailtip 6s ease-in-out infinite;
+  animation: yard-tailtip 6s ease-in-out infinite;
 }
-@keyframes tail {
+@keyframes yard-tail {
   0%,
   70%,
   100% {
@@ -639,7 +810,7 @@ main:focus {
     transform: translateX(2px);
   }
 }
-@keyframes tailtip {
+@keyframes yard-tailtip {
   0%,
   70%,
   100% {
@@ -655,9 +826,9 @@ main:focus {
 .yard polygon.cat-eye {
   transform-box: fill-box;
   transform-origin: center;
-  animation: blink 4.6s steps(1, end) infinite;
+  animation: yard-blink 4.6s steps(1, end) infinite;
 }
-@keyframes blink {
+@keyframes yard-blink {
   0%,
   94%,
   100% {
@@ -670,9 +841,9 @@ main:focus {
 }
 .yard-perch .breathe {
   transform-origin: 15% 30%;
-  animation: breathe 3.6s ease-in-out infinite;
+  animation: yard-breathe 3.6s ease-in-out infinite;
 }
-@keyframes breathe {
+@keyframes yard-breathe {
   50% {
     transform: scaleY(1.012);
   }
@@ -684,9 +855,9 @@ main:focus {
   line-height: 1;
   color: var(--color-cream);
   text-shadow: 2px 2px 0 var(--color-ink);
-  animation: zzz 3.6s ease-out infinite;
+  animation: yard-zzz 3.6s ease-out infinite;
 }
-@keyframes zzz {
+@keyframes yard-zzz {
   0% {
     transform: translate(0, 0);
     opacity: 0;
@@ -719,9 +890,9 @@ main:focus {
     0 0 0 4px var(--color-ink);
 }
 .yard-lane-mid .nametag {
-  animation: tag var(--dur) steps(1, end) var(--delay) infinite;
+  animation: yard-tag var(--dur) steps(1, end) var(--delay) infinite;
 }
-@keyframes tag {
+@keyframes yard-tag {
   0% {
     opacity: 0;
   }

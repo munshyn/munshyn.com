@@ -14,7 +14,7 @@ import type { Voxel } from '@/lib/voxel/types';
 import { laneOffset, legKeyframes, projectPct } from './yardMotion';
 
 const LABEL = 'A little cat yard at dusk, with a cat tree, boxes and yarn';
-const LEG_CSS = legKeyframes('legA', 0) + legKeyframes('legB', 1);
+const LEG_CSS = legKeyframes('yard-leg-a', 0) + legKeyframes('yard-leg-b', 1);
 
 /** Server-rendered SVG markup from trusted model data only. */
 function Svg({ voxels, viewBox, className }: { voxels: Voxel[]; viewBox: ViewBox; className?: string }) {

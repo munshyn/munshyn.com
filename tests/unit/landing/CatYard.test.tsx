@@ -73,8 +73,17 @@ describe('CatYard', () => {
   });
 });
 
+describe('CatYard leg keyframes', () => {
+  it('emits yard-prefixed names that cannot collide with other global keyframes', () => {
+    const html = renderToStaticMarkup(<CatYard cats={content.cats} />);
+    expect(html).toContain('@keyframes yard-leg-a{');
+    expect(html).toContain('@keyframes yard-leg-b{');
+    expect(html).not.toMatch(/@keyframes (legA|legB)/);
+  });
+});
+
 describe('legKeyframes', () => {
-  const k = legKeyframes('legA', 0);
+  const k = legKeyframes('yard-leg-a', 0);
   const stops = [...k.matchAll(/(\d+)%\{transform:translateY\((-?\d+)px\)\}/g)].map((m) => [+m[1], +m[2]]);
   it('has 101 stops from 0% to 100%', () => {
     expect(k).toContain('0%{');
@@ -89,8 +98,8 @@ describe('legKeyframes', () => {
     expect(lifted).not.toContain(1);
   });
   it('phase 1 lifts the other legs', () => {
-    expect(legKeyframes('legB', 1)).toContain('1%{transform:translateY(-3px)}');
-    expect(legKeyframes('legB', 1)).toContain('0%{transform:translateY(0px)}');
+    expect(legKeyframes('yard-leg-b', 1)).toContain('1%{transform:translateY(-3px)}');
+    expect(legKeyframes('yard-leg-b', 1)).toContain('0%{transform:translateY(0px)}');
   });
 });
 
