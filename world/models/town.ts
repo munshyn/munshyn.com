@@ -22,8 +22,8 @@ import { lamp, signGroup, signVoxels, uniq } from './signs';
  */
 
 const GRASS = ['#6E9A3E', '#7BA847'];
-const STONE = ['#5D5868', '#686373'];
-const PLAZA = ['#8E8AA0', '#7E7A8C'];
+const STONE = ['#53656B', '#66777C'];
+const PLAZA = ['#8CA0A4', '#78898D'];
 const DIRT = ['#8A6A4A', '#7C5E41'];
 const inRect = (r: Rect, x: number, y: number) => x >= r.x0 && x < r.x1 && y >= r.z0 && y < r.z1;
 const walkableCell = (x: number, y: number) =>
@@ -73,8 +73,8 @@ function towerBody(): Voxel[] {
       const deck = inRect(TOWER_DECK, x, y);
       const h = step ? step.h - 1 : top;
       for (let z = 0; z <= h; z++) {
-        let c = (x + y + z) % 4 === 0 ? '#453873' : '#3C2F63';
-        if (z === h) c = step ? (x + y) % 2 ? '#C9A36A' : '#A87B4F' : deck ? STONE[(x + y) % 2] : '#5A4A8A';
+        let c = (x + y + z) % 4 === 0 ? '#27505E' : '#1F4552';
+        if (z === h) c = step ? (x + y) % 2 ? '#C9A36A' : '#A87B4F' : deck ? STONE[(x + y) % 2] : '#3D7480';
         a.push({ x, y, z, c, flat: true });
       }
     }
@@ -93,7 +93,7 @@ function rooftopBody(): Voxel[] {
       const h = step ? step.h - 1 : top;
       for (let z = 0; z <= h; z++) {
         let c = (x + y + z) % 4 === 0 ? '#B8925A' : '#C9A36A';
-        if (z === h) c = step ? '#A87B4F' : deck ? ['#7E7A8C', '#6E6A79'][(x + y) % 2] : '#C9A36A';
+        if (z === h) c = step ? '#A87B4F' : deck ? ['#78898D', '#66777C'][(x + y) % 2] : '#C9A36A';
         a.push({ x, y, z, c, flat: true });
       }
     }

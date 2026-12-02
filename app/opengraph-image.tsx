@@ -31,7 +31,7 @@ export default async function Image() {
           alignItems: 'center',
           justifyContent: 'space-between',
           padding: '48px 40px 32px',
-          background: 'linear-gradient(180deg, #5B4C9E 0%, #6E5AA8 75%, #F2A98A 100%)',
+          background: 'linear-gradient(180deg, #163A48 0%, #2C6A70 72%, #F2A98A 100%)',
         }}
       >
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
@@ -41,12 +41,12 @@ export default async function Image() {
               fontSize: 150,
               lineHeight: 1,
               color: '#F3E9D2',
-              textShadow: '6px 6px 0 #1B1424',
+              textShadow: '6px 6px 0 #0B1E26',
             }}
           >
             {content.profile.name}
           </div>
-          <div style={{ fontFamily: 'Jersey 15', fontSize: 48, color: '#1B1424', marginTop: 8 }}>
+          <div style={{ fontFamily: 'Jersey 15', fontSize: 48, color: '#0B1E26', marginTop: 8 }}>
             {content.profile.role}
           </div>
         </div>

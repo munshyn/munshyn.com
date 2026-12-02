@@ -10,9 +10,9 @@ import { ROOFTOP_BODY } from '../logic/layout';
  * nothing overhangs a walkable cell.
  */
 
-const WALLS = ['#B5523B', '#A87B4F', '#8E8AA0', '#7A6A8F'];
-const ROOF = '#6B5F7A';
-const DOOR = '#2A2038';
+const WALLS = ['#B5523B', '#A87B4F', '#5E7F86', '#66777C'];
+const ROOF = '#4C6A73';
+const DOOR = '#10252D';
 const LANTERN = '#FFD34E';
 const WOOD = '#7A5434';
 
@@ -45,7 +45,7 @@ export function signGroup(p: Placed): string | null {
 /** A lamp post: dark post and a glowing lantern on top, tagged so the scene can light it. */
 export function lamp(x: number, y: number, z: number): Voxel[] {
   const a: Voxel[] = [];
-  box(a, x, y, z, 1, 1, 3, '#3A3346');
+  box(a, x, y, z, 1, 1, 3, '#1F4552');
   add(a, x, y, z + 3, LANTERN, { glow: true, cls: 'lantern' });
   return a.map((v) => ({ ...v, flat: true }));
 }
@@ -77,7 +77,7 @@ function build(p: Extract<Placed, { kind: 'project' }>): Voxel[] {
   const x0 = cell(p.pos[0], PLOT.x);
   const y0 = cell(p.pos[2], PLOT.z);
   const a: Voxel[] = [];
-  box(a, x0, y0, 0, PLOT.x, PLOT.z, 1, null, (x, y) => ((x + y) % 2 ? '#7E7A8C' : '#6E6A79'));
+  box(a, x0, y0, 0, PLOT.x, PLOT.z, 1, null, (x, y) => ((x + y) % 2 ? '#78898D' : '#66777C'));
   // buildThumb is 4-5 blocks wide, so doubling it would spill out of the 6x6 plot: keep it 1:1 on a plinth
   const thumb = buildThumb(p.project.slug);
   const w = Math.max(...thumb.map((v) => v.x)) + 1;
@@ -110,10 +110,10 @@ function contact(p: Extract<Placed, { kind: 'contact' }>): Voxel[] {
   const y = Math.floor(p.pos[2]);
   const z = p.pos[1];
   const a: Voxel[] = [];
-  add(a, x, y, z, '#5D5868'); // mailbox post
+  add(a, x, y, z, '#53656B'); // mailbox post
   add(a, x, y, z + 1, '#C2553C'); // mailbox
   add(a, x, y, z + 2, LANTERN, { glow: true, cls: 'lantern' }); // flag light
-  box(a, x, y, z + 3, 1, 1, 6, '#8E8AA0'); // antenna
+  box(a, x, y, z + 3, 1, 1, 6, '#8CA0A4'); // antenna
   add(a, x, y, z + 9, '#E8475F', { glow: true });
   return a.map((v) => ({ ...v, flat: true }));
 }

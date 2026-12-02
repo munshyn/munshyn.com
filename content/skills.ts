@@ -13,7 +13,7 @@ export const skills: Skill[] = [
   { name: 'Vue.js', group: 'frontend', color: '#4FB286', years: 2 },
   { name: 'Next.js', group: 'frontend', color: '#E7E2D6', years: 1 },
   { name: 'ChartJS', group: 'frontend', color: '#B5523B', years: 1 },
-  { name: 'SQL', group: 'data', color: '#7E7A8C' },
+  { name: 'SQL', group: 'data', color: '#78898D' },
   { name: 'MySQL', group: 'data', color: '#D99A3C', years: 3 },
   { name: 'PostgreSQL', group: 'data', color: '#5B83B5', years: 2 },
   { name: 'NoSQL', group: 'data', color: '#9C6FB0' },
@@ -21,5 +21,5 @@ export const skills: Skill[] = [
   { name: 'Docker', group: 'tools', color: '#3D9BD9', years: 2 },
   { name: 'Git', group: 'tools', color: '#C98A1E' },
   { name: 'Linux', group: 'tools', color: '#FFD34E', years: 1 },
-  { name: 'Atlassian tools', group: 'tools', color: '#5B4C9E', blurb: 'Jira, Confluence and Bitbucket' },
+  { name: 'Atlassian tools', group: 'tools', color: '#2684FF', blurb: 'Jira, Confluence and Bitbucket' },
 ];

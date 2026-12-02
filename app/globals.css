@@ -1,18 +1,24 @@
 @import "tailwindcss";
 
 @theme {
-  --color-ink: #1b1424;
-  --color-plum: #2e2340;
-  --color-plum-hi: #4a3a63;
-  --color-plum-lo: #170f22;
+  --color-ink: #0b1e26;
+  --color-plum: #173b47;
+  --color-plum-hi: #2f6470;
+  --color-plum-lo: #0c2129;
   --color-cream: #f3e9d2;
-  --color-dim: #b9afc9;
+  --color-dim: #b9cfd0;
   --color-lantern: #ffd34e;
   --color-lantern-lo: #c98a1e;
-  --color-stone: #6f6a7e;
+  --color-stone: #3f646d;
   --color-brick: #b5523b;
   --color-moss: #6e9a3e;
-  --color-sky-top: #5b4c9e;
+  --color-sky-top: #163a48;
+  --color-sky-mid: #2c6a70;
+  --color-glow: #ffb98a;
+  --color-well: #0f2a34;
+  --color-well-hi: #2a4f5a;
+  --color-page: #112d38;
+  --color-muted: #9db7ba;
   --color-sky-bottom: #f2a98a;
   --color-silver: #b8bec2;
 
@@ -88,8 +94,8 @@ body {
   background: var(--color-stone);
   color: var(--color-cream);
   box-shadow:
-    inset var(--px) var(--px) 0 #908aa1,
-    inset calc(var(--px) * -1) calc(var(--px) * -1) 0 #45405a,
+    inset var(--px) var(--px) 0 #6a939b,
+    inset calc(var(--px) * -1) calc(var(--px) * -1) 0 #274650,
     0 0 0 var(--px) var(--color-ink);
 }
 
@@ -118,8 +124,8 @@ body {
 
 .btn-stone:focus-visible {
   box-shadow:
-    inset var(--px) var(--px) 0 #908aa1,
-    inset calc(var(--px) * -1) calc(var(--px) * -1) 0 #45405a,
+    inset var(--px) var(--px) 0 #6a939b,
+    inset calc(var(--px) * -1) calc(var(--px) * -1) 0 #274650,
     0 0 0 var(--px) var(--color-lantern);
 }
 
@@ -159,10 +165,10 @@ body {
   position: relative;
   display: grid;
   place-items: center;
-  background: #20182e;
+  background: var(--color-well);
   box-shadow:
     inset 3px 3px 0 var(--color-plum-lo),
-    inset -3px -3px 0 #3a2d50;
+    inset -3px -3px 0 var(--color-well-hi);
 }
 
 .item-slot[data-core='true'] {
@@ -209,7 +215,7 @@ body {
 .sky {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(180deg, var(--color-sky-top) 0%, #6e5aa8 75%, var(--color-sky-bottom) 100%);
+  background: linear-gradient(180deg, var(--color-sky-top) 0%, var(--color-sky-mid) 72%, var(--color-sky-bottom) 100%);
 }
 
 .sky-star {
@@ -565,7 +571,7 @@ main:focus {
 
 /* Résumé view (ported from mockup .qv/.qhero/.qh/.questlog/.qrole/.inv/.builds/.build/.tag/.adv/.contact) */
 .qv {
-  background: #241b33;
+  background: var(--color-page);
   min-height: 100svh;
 }
 .qv-inner {
@@ -612,7 +618,7 @@ main:focus {
 }
 .qhero .scene {
   padding: 10px;
-  background: linear-gradient(180deg, var(--color-sky-top), var(--color-sky-bottom));
+  background: linear-gradient(180deg, var(--color-sky-top) 0%, var(--color-sky-mid) 72%, var(--color-sky-bottom) 100%);
 }
 .qhero .scene svg {
   display: block;
@@ -717,7 +723,7 @@ main:focus {
 .build .pic {
   height: 130px;
   margin: 4px 4px 12px;
-  background: #20182e;
+  background: var(--color-well);
   display: grid;
   place-items: center;
   overflow: hidden;
@@ -751,9 +757,9 @@ main:focus {
 .tag {
   font-size: 14px;
   padding: 2px 8px 3px;
-  background: #20182e;
+  background: var(--color-well);
   color: var(--color-cream);
-  box-shadow: 0 0 0 2px #3a2d50;
+  box-shadow: 0 0 0 2px var(--color-well-hi);
 }
 .build .build-links {
   display: flex;
@@ -782,10 +788,10 @@ main:focus {
   flex: none;
   display: grid;
   place-items: center;
-  background: #20182e;
+  background: var(--color-well);
   box-shadow:
     inset 3px 3px 0 var(--color-plum-lo),
-    inset -3px -3px 0 #3a2d50;
+    inset -3px -3px 0 var(--color-well-hi);
   font-family: var(--font-display);
   font-size: 30px;
   line-height: 1;
@@ -819,7 +825,7 @@ main:focus {
   max-width: 100%;
 }
 .cat-art {
-  background: linear-gradient(180deg, var(--color-sky-top), var(--color-sky-bottom));
+  background: linear-gradient(180deg, var(--color-sky-top) 0%, var(--color-sky-mid) 72%, var(--color-sky-bottom) 100%);
   padding: 8px;
 }
 .cat-art svg {
@@ -991,10 +997,10 @@ main:focus {
   margin: 2px;
   padding: 0;
   border: 0;
-  background: #20182e;
+  background: var(--color-well);
   box-shadow:
     inset 3px 3px 0 var(--color-plum-lo),
-    inset -3px -3px 0 #3a2d50;
+    inset -3px -3px 0 var(--color-well-hi);
 }
 .slot.on {
   box-shadow:
@@ -1066,7 +1072,7 @@ main:focus {
   text-align: center;
   overflow-wrap: anywhere;
 }
-/* Three states: visited/current (full), unvisited (dimmed), opens later (dimmer, plus a "Later" tag). All text stays AA on #20182e. */
+/* Three states: visited/current (full), unvisited (dimmed), opens later (dimmer, plus a "Later" tag). All text stays AA on the well colour. */
 .slot[data-state='unseen'] .slot-block {
   opacity: 0.6;
 }
@@ -1079,7 +1085,7 @@ main:focus {
 }
 .slot[data-state='later'] .slot-name,
 .slot:disabled .slot-name {
-  color: #a39ab4;
+  color: var(--color-muted);
 }
 .slot-later {
   position: absolute;
@@ -1089,7 +1095,7 @@ main:focus {
   font-size: 14px;
   line-height: 1.2;
   text-align: center;
-  color: #a39ab4;
+  color: var(--color-muted);
   background: rgb(23 15 34 / 0.85);
 }
 .slot-labelled .slot-later {

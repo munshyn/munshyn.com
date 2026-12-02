@@ -6,7 +6,7 @@ import { wordModel } from './letters';
 /** Stone slab, HUSNY letters, the cat at the end, two lantern posts. */
 export function heroScene(): Voxel[] {
   const a: Voxel[] = [];
-  box(a, 0, 0, 0, 42, 7, 1, null, (x, y) => ((x * 7 + y * 3) % 5 === 0 ? '#6E6A79' : '#7E7A8C'));
+  box(a, 0, 0, 0, 42, 7, 1, null, (x, y) => ((x * 7 + y * 3) % 5 === 0 ? '#66777C' : '#78898D'));
   box(a, 0, 0, 1, 42, 1, 1, '#6E9A3E');
   a.push(
     ...wordModel('HUSNY', { x: 1, y: 2, z: 1 }, ['#C2553C', '#D9B074', '#C2553C', '#D9B074', '#C2553C'], (letter, row) => ({
@@ -31,7 +31,7 @@ export function heroScene(): Voxel[] {
 /** Checker slab with the cat on it. */
 export function catPortrait(coat?: CatCoat): Voxel[] {
   const a: Voxel[] = [];
-  box(a, 0, 0, 0, 10, 5, 1, null, (x, y) => ((x + y) % 2 ? '#7E7A8C' : '#6E6A79'));
+  box(a, 0, 0, 0, 10, 5, 1, null, (x, y) => ((x + y) % 2 ? '#78898D' : '#66777C'));
   a.push(...catModel({ x: 2, y: 1, z: 1 }, 1, coat));
   return a;
 }
@@ -40,7 +40,7 @@ export function buildThumb(slug: string): Voxel[] {
   const a: Voxel[] = [];
   switch (slug) {
     case 'home-server':
-      box(a, 0, 0, 0, 4, 3, 1, '#5D5868');
+      box(a, 0, 0, 0, 4, 3, 1, '#53656B');
       box(a, 1, 1, 1, 2, 1, 4, '#2A2038');
       for (let z = 1; z < 5; z++) add(a, 1, 2, z, z % 2 ? '#6E9A3E' : '#3FB8C9', { glow: true });
       break;
@@ -53,13 +53,13 @@ export function buildThumb(slug: string): Voxel[] {
     case 'this-site':
       box(a, 0, 0, 0, 5, 4, 1, '#6E9A3E');
       box(a, 0, 0, 1, 2, 2, 3, '#B5523B');
-      box(a, 3, 0, 1, 2, 2, 2, '#8E8AA0');
+      box(a, 3, 0, 1, 2, 2, 2, '#8CA0A4');
       add(a, 3, 3, 1, '#B8BEC2');
       add(a, 4, 3, 1, '#B8BEC2');
       break;
     default:
       // generic crate
-      box(a, 0, 0, 0, 4, 3, 1, '#5D5868');
+      box(a, 0, 0, 0, 4, 3, 1, '#53656B');
       box(a, 1, 0, 1, 2, 2, 2, '#A87B4F');
       add(a, 1, 0, 3, '#C9A36A');
       add(a, 2, 1, 3, '#C9A36A');

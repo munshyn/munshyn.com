@@ -6,7 +6,7 @@ test('root layout is ink and English', async ({ page }) => {
   const bg = await page
     .locator('body')
     .evaluate((el) => getComputedStyle(el).backgroundColor)
-  expect(bg).toBe('rgb(27, 20, 36)')
+  expect(bg).toBe('rgb(11, 30, 38)')
 })
 
 test('skip link focus ring stays inside the notched clip-path', async ({ page }) => {

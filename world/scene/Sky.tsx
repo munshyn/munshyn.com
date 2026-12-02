@@ -5,8 +5,8 @@ import { BackSide, Color, Vector3, type DirectionalLight, type Group, type Point
 import { useFrame } from '@react-three/fiber'
 import { nearestLanterns } from '../logic/quality'
 
-const TOP = new Color('#5B4C9E')
-const MID = new Color('#6E5AA8')
+const TOP = new Color('#163A48')
+const MID = new Color('#2C6A70')
 const HORIZON = new Color('#F2A98A')
 
 const vertex = /* glsl */ `
@@ -114,7 +114,7 @@ export default function Sky({
           uniforms={uniforms}
         />
       </mesh>
-      <hemisphereLight args={['#B8A6E8', '#7E9A4A', 2.4]} />
+      <hemisphereLight args={['#A9D4DC', '#7E9A4A', 2.4]} />
       <directionalLight
         ref={sun}
         position={SUN_OFFSET.toArray()}
