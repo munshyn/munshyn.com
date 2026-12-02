@@ -41,7 +41,7 @@ export function buildThumb(slug: string): Voxel[] {
   switch (slug) {
     case 'home-server':
       box(a, 0, 0, 0, 4, 3, 1, '#53656B');
-      box(a, 1, 1, 1, 2, 1, 4, '#2A2038');
+      box(a, 1, 1, 1, 2, 1, 4, '#10252D');
       for (let z = 1; z < 5; z++) add(a, 1, 2, z, z % 2 ? '#6E9A3E' : '#3FB8C9', { glow: true });
       break;
     case 'vue-workshop':

@@ -1096,7 +1096,7 @@ main:focus {
   line-height: 1.2;
   text-align: center;
   color: var(--color-muted);
-  background: rgb(23 15 34 / 0.85);
+  background: rgb(12 33 41 / 0.85);
 }
 .slot-labelled .slot-later {
   position: static;
