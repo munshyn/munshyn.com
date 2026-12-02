@@ -1024,39 +1024,71 @@ main:focus {
   display: grid;
   gap: 16px;
 }
+.qh-kicker {
+  display: inline-block;
+  margin-left: 10px;
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  color: var(--color-dim);
+  vertical-align: middle;
+}
 .qrole {
   padding: 18px 22px 20px;
   display: grid;
-  grid-template-columns: 150px minmax(0, 1fr);
-  gap: 20px;
+  gap: 16px;
+}
+.qcompany {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
 }
 .qrole .when {
-  font-family: var(--font-display);
-  font-size: 24px;
-  line-height: 1;
-  color: var(--color-lantern);
-}
-.qrole .when small {
-  display: block;
   font-family: var(--font-body);
   font-size: 14px;
   color: var(--color-dim);
-  margin-top: 6px;
 }
 .qrole h3 {
   font-family: var(--font-display);
   font-weight: 400;
   font-size: 30px;
   line-height: 1;
+  color: var(--color-lantern);
+}
+.qrole h4 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 24px;
+  line-height: 1.1;
   margin-bottom: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 16px;
 }
 .qrole ul {
   list-style: none;
   display: grid;
   gap: 4px;
 }
-.qrole li {
+.qrole details {
+  margin-top: 6px;
+}
+.qrole details ul {
+  margin-top: 4px;
+}
+.qrole summary {
+  cursor: pointer;
   font-size: 14px;
+  color: var(--color-lantern);
+  padding: 6px 0;
+}
+.qrole li {
+  font-size: 16px;
   padding-left: 18px;
   position: relative;
   color: #e5dccb;
@@ -1065,7 +1097,7 @@ main:focus {
   content: '';
   position: absolute;
   left: 0;
-  top: 8px;
+  top: 9px;
   width: 7px;
   height: 7px;
   background: var(--color-moss);
@@ -1158,16 +1190,39 @@ main:focus {
   text-underline-offset: 4px;
   padding: 6px 0;
 }
-.adv {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
+.edu {
+  padding: 18px 22px 20px;
+  display: grid;
+  gap: 18px;
 }
-.adv .toastq {
+.edu-list,
+.adv-list {
+  list-style: none;
+  display: grid;
+  gap: 12px;
+}
+.edu-list li {
+  display: grid;
+  gap: 2px;
+  font-size: 16px;
+  color: #e5dccb;
+}
+.edu-list b {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 24px;
+  line-height: 1.1;
+  color: var(--color-lantern);
+}
+.edu-grade {
+  color: var(--color-dim);
+}
+.adv-list li {
   display: flex;
   gap: 12px;
   align-items: center;
-  padding: 10px 18px 12px 10px;
+  font-size: 16px;
+  color: #e5dccb;
 }
 .adv-glyph {
   width: 52px;
@@ -1187,17 +1242,11 @@ main:focus {
 .adv-glyph[data-tone='moss'] {
   color: var(--color-moss);
 }
-.adv b {
+.adv-list b {
   font-family: var(--font-display);
   font-weight: 400;
   font-size: 22px;
   color: var(--color-lantern);
-  display: block;
-  line-height: 1;
-}
-.adv .toastq span:not(.adv-glyph) {
-  font-size: 14px;
-  color: var(--color-dim);
 }
 .media-grid,
 .cats-grid {
@@ -1289,10 +1338,6 @@ main:focus {
   }
   .resume-footer {
     padding: 8px 16px 32px;
-  }
-  .qrole {
-    grid-template-columns: 1fr;
-    gap: 8px;
   }
 }
 

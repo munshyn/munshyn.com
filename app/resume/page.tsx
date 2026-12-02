@@ -7,7 +7,7 @@ import { QuestLog } from '@/components/resume/QuestLog';
 import { Inventory } from '@/components/resume/Inventory';
 import { Builds } from '@/components/resume/Builds';
 import { AiSection } from '@/components/resume/AiSection';
-import { Achievements } from '@/components/resume/Achievements';
+import { Education } from '@/components/resume/Education';
 import { Media } from '@/components/resume/Media';
 import { Cats } from '@/components/resume/Cats';
 import { ContactBlock } from '@/components/resume/ContactBlock';
@@ -36,9 +36,9 @@ export default function ResumePage() {
         <Inventory skills={content.skills} />
         <Builds projects={content.projects} />
         <AiSection ai={content.ai} />
-        <Achievements achievements={content.achievements} />
-        <Media media={content.media} />
+        <Education education={content.education} achievements={content.achievements} />
         <Cats cats={content.cats} />
+        <Media media={content.media} />
         <ContactBlock contact={content.contact} languages={content.profile.languages} />
       </main>
       <Footer />

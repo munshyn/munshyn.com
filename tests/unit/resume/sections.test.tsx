@@ -6,25 +6,27 @@ import { Inventory } from '@/components/resume/Inventory';
 import { Builds } from '@/components/resume/Builds';
 import { AiSection } from '@/components/resume/AiSection';
 import { Media } from '@/components/resume/Media';
-import { Achievements } from '@/components/resume/Achievements';
+import { Education } from '@/components/resume/Education';
+import { ContactBlock } from '@/components/resume/ContactBlock';
 import { Cats } from '@/components/resume/Cats';
 import { ResumeHero } from '@/components/resume/ResumeHero';
 import { Footer } from '@/components/resume/Footer';
 import ResumePage from '@/app/resume/page';
 
 describe('QuestLog', () => {
-  it('shows year range and month detail for both roles', () => {
-    render(<QuestLog roles={content.roles} />);
-    expect(screen.getByText('2025 to 2026')).toBeTruthy();
-    expect(screen.getByText('Jan 2025 to May 2026')).toBeTruthy();
-    expect(screen.getByText('2023 to 2024')).toBeTruthy();
-    expect(screen.getByText('Sep 2023 to Dec 2024')).toBeTruthy();
+  it('groups roles under one company with a month range', () => {
+    const { container } = render(<QuestLog roles={content.roles} />);
+    expect(screen.getAllByText('Clarity Techworks').length).toBe(1);
+    expect(screen.getByText('Sep 2023 to May 2026')).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 4, name: /^Software Developer/ })).toBeTruthy();
+    expect(container.querySelectorAll('details').length).toBe(2);
+    expect(container.querySelectorAll('summary')[0].textContent).toBe('Show more');
   });
-  it('shows Present when a role has no end', () => {
-    const roles = [{ ...content.roles[0], end: undefined }];
-    render(<QuestLog roles={roles} />);
-    expect(screen.getByText('2025 to Present')).toBeTruthy();
-    expect(screen.getByText('Jan 2025 to Present')).toBeTruthy();
+  it('shows Present when a role has no end and no details for 3 or fewer highlights', () => {
+    const roles = [{ ...content.roles[0], end: undefined, highlights: ['a', 'b', 'c'] }];
+    const { container } = render(<QuestLog roles={roles} />);
+    expect(screen.getAllByText('Jan 2025 to Present').length).toBe(2);
+    expect(container.querySelectorAll('details').length).toBe(0);
   });
 });
 
@@ -65,11 +67,23 @@ describe('optional sections', () => {
   });
 });
 
-describe('Achievements', () => {
-  it('shows the achievements', () => {
-    render(<Achievements achievements={content.achievements} />);
-    expect(screen.getByText('Top of the class')).toBeTruthy();
-    expect(screen.getByText('CS degree, UTM, CGPA 3.97')).toBeTruthy();
+describe('Education', () => {
+  it('shows schools, grades and achievements', () => {
+    render(<Education education={content.education} achievements={content.achievements} />);
+    expect(screen.getByText('Universiti Teknologi Malaysia')).toBeTruthy();
+    expect(screen.getByText(/BSc Computer Science/)).toBeTruthy();
+    expect(screen.getByText('CGPA 3.97')).toBeTruthy();
+    for (const a of content.achievements) expect(screen.getByText(a.title)).toBeTruthy();
+  });
+});
+
+describe('ContactBlock', () => {
+  it('states the roles sought', () => {
+    render(<ContactBlock contact={content.contact} languages={content.profile.languages} />);
+    expect(screen.getByText(/Open to software and AI engineering roles/)).toBeTruthy();
+  });
+  it('no longer ships a resume url', () => {
+    expect(content.contact.resumeUrl).toBeUndefined();
   });
 });
 
@@ -137,7 +151,7 @@ describe('ResumeHero play link', () => {
 describe('ResumePage', () => {
   it('has all fixed headings and no private details', () => {
     const { container } = render(<ResumePage />);
-    for (const h of ['Quest log', 'Inventory', "Things I've built", 'Achievements', 'My cat', 'Hiring? Say hi.']) {
+    for (const h of ['Experience Quest log', 'Inventory', "Things I've built", 'Education Achievements', 'My cat', 'Hiring? Say hi.']) {
       expect(screen.getByRole('heading', { name: h })).toBeTruthy();
     }
     expect(screen.getByRole('heading', { level: 1, name: 'Husny Musharraf' })).toBeTruthy();

@@ -8,7 +8,7 @@ export function ContactBlock({ contact, languages }: { contact: Contact; languag
       <Bevel className="contact">
         <div>
           <h2 id="contact-h">Hiring? Say hi.</h2>
-          <p>Open to roles in any industry. I work in {languages.join(' and ')}.</p>
+          <p>Open to software and AI engineering roles. I work in {languages.join(' and ')}.</p>
         </div>
         <ContactLinks contact={contact} variant="buttons" />
       </Bevel>
