@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 
 test('resume renders every non-empty section', async ({ page }) => {
   await page.goto('/resume')
-  for (const id of ['intro', 'quests', 'inventory', 'builds', 'achievements', 'cats', 'contact']) {
+  for (const id of ['intro', 'quests', 'inventory', 'builds', 'education', 'cats', 'contact']) {
     await expect(page.locator(`#${id}`)).toBeVisible()
   }
   await expect(page.locator('#ai')).toHaveCount(0)

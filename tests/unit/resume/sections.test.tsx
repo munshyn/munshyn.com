@@ -11,6 +11,7 @@ import { ContactBlock } from '@/components/resume/ContactBlock';
 import { Cats } from '@/components/resume/Cats';
 import { ResumeHero } from '@/components/resume/ResumeHero';
 import { Footer } from '@/components/resume/Footer';
+import { GrassDivider } from '@/components/resume/GrassDivider';
 import ResumePage from '@/app/resume/page';
 
 describe('QuestLog', () => {
@@ -37,6 +38,43 @@ describe('Inventory', () => {
     expect(container.querySelectorAll('[data-core="true"]').length).toBe(4);
     expect(container.querySelectorAll('ul > li').length).toBe(content.skills.length);
     expect(screen.getByText('Gold frame: the four I reach for first. Number: years of use.')).toBeTruthy();
+  });
+});
+
+describe('Inventory groups and core marker', () => {
+  it('renders a heading per non-empty group and none for the empty AI group', () => {
+    render(<Inventory skills={content.skills} />);
+    for (const g of ['Frontend', 'Mobile', 'Backend', 'Data', 'Tools']) {
+      expect(screen.getByRole('heading', { level: 3, name: g })).toBeTruthy();
+    }
+    expect(screen.queryByRole('heading', { level: 3, name: 'AI' })).toBeNull();
+  });
+  it('gives every core slot the accessible text ", core skill"', () => {
+    const { container } = render(<Inventory skills={content.skills} />);
+    const core = container.querySelectorAll('[data-core="true"]');
+    expect(core.length).toBe(4);
+    core.forEach((c) => expect(c.parentElement?.textContent).toContain(', core skill'));
+  });
+});
+
+describe('ContactBlock cat', () => {
+  it('renders a napping cat when there is a cat, none otherwise', () => {
+    const { container, unmount } = render(
+      <ContactBlock contact={content.contact} languages={['English']} cats={[{ name: 'A' }]} />,
+    );
+    const cat = container.querySelector('.contact-cat');
+    expect(cat?.getAttribute('aria-hidden')).toBe('true');
+    expect(cat?.querySelector('svg')).toBeTruthy();
+    unmount();
+    const r = render(<ContactBlock contact={content.contact} languages={['English']} cats={[]} />);
+    expect(r.container.querySelector('.contact-cat')).toBeNull();
+  });
+});
+
+describe('GrassDivider', () => {
+  it('is aria-hidden', () => {
+    const { container } = render(<GrassDivider />);
+    expect(container.querySelector('.grass-divider')?.getAttribute('aria-hidden')).toBe('true');
   });
 });
 
@@ -79,7 +117,7 @@ describe('Education', () => {
 
 describe('ContactBlock', () => {
   it('states the roles sought', () => {
-    render(<ContactBlock contact={content.contact} languages={content.profile.languages} />);
+    render(<ContactBlock contact={content.contact} languages={content.profile.languages} cats={content.cats} />);
     expect(screen.getByText(/Open to software and AI engineering roles/)).toBeTruthy();
   });
   it('no longer ships a resume url', () => {
@@ -151,7 +189,7 @@ describe('ResumeHero play link', () => {
 describe('ResumePage', () => {
   it('has all fixed headings and no private details', () => {
     const { container } = render(<ResumePage />);
-    for (const h of ['Experience Quest log', 'Inventory', "Things I've built", 'Education Achievements', 'My cat', 'Hiring? Say hi.']) {
+    for (const h of ['Experience Quest log', 'Skills Inventory', 'Projects Builds', 'Education Achievements', 'My cat', 'Hiring? Say hi.']) {
       expect(screen.getByRole('heading', { name: h })).toBeTruthy();
     }
     expect(screen.getByRole('heading', { level: 1, name: 'Husny Musharraf' })).toBeTruthy();

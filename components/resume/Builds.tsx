@@ -5,7 +5,7 @@ export function Builds({ projects }: { projects: Project[] }) {
   return (
     <section id="builds" aria-labelledby="builds-h">
       <h2 id="builds-h" className="qh">
-        Things I&apos;ve built
+        Projects <span className="qh-kicker">Builds</span>
       </h2>
       <div className="builds">
         {projects.map((p) => (

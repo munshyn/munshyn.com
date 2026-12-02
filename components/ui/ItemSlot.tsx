@@ -14,6 +14,7 @@ export function ItemSlot({ color, label, count, core = false }: Props) {
       <span className="item-label">
         {label}
         {count !== undefined && <span className="sr-only">{`, ${count} ${count === 1 ? 'year' : 'years'}`}</span>}
+        {core && <span className="sr-only">, core skill</span>}
       </span>
     </div>
   );

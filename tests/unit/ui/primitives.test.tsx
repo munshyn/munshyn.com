@@ -32,6 +32,12 @@ describe('primitives', () => {
     expect(container.querySelector('.item-label')?.textContent).toBe('React, 3 years');
     expect(container.querySelector('.item-count')?.getAttribute('aria-hidden')).toBe('true');
   });
+  it('ItemSlot adds screen reader text for core skills only', () => {
+    const { container, rerender } = render(<ItemSlot color="#fff" label="React" core />);
+    expect(container.querySelector('.sr-only')?.textContent).toBe(', core skill');
+    rerender(<ItemSlot color="#fff" label="React" />);
+    expect(container.textContent).not.toContain('core skill');
+  });
   it('ItemSlot without core sets data-core false', () => {
     const { container } = render(<ItemSlot color="#fff" label="Go" />);
     expect(container.querySelector('[data-core="false"]')).not.toBeNull();
