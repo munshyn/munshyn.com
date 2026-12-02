@@ -24,7 +24,7 @@ export function ResumeHero({ profile, contact, features, cats, roles, skills }: 
         <p className="qhero-role">{`${profile.role} · ${profile.location}`}</p>
         <blockquote className="qhero-quote">{profile.headline}</blockquote>
         <p>{profile.intro}</p>
-        <ul className="qhero-facts">
+        <ul className="qhero-facts" role="list">
           {factChips({ roles, skills, profile }).map((chip) => (
             <li key={chip}>{chip}</li>
           ))}

@@ -16,6 +16,10 @@ import { laneOffset, legKeyframes, projectPct } from './yardMotion';
 const LABEL = 'A little cat yard at dusk, with a cat tree, boxes and yarn';
 const LEG_CSS = legKeyframes('yard-leg-a', 0) + legKeyframes('yard-leg-b', 1);
 
+function joinNames(names: string[]): string {
+  return names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+}
+
 /** Server-rendered SVG markup from trusted model data only. */
 function Svg({ voxels, viewBox, className }: { voxels: Voxel[]; viewBox: ViewBox; className?: string }) {
   return (
@@ -79,7 +83,7 @@ export function CatYard({ cats }: { cats: Cat[] }) {
   const vb = yardViewBox();
   const [front, perch, mid] = cats;
   const names = cats.slice(0, 3).map((c) => c.name);
-  const label = names.length ? `${LABEL}, where ${names.join(' and ')} play` : LABEL;
+  const label = names.length ? `${LABEL}, where ${joinNames(names)} ${names.length === 1 ? 'plays' : 'play'}` : LABEL;
   return (
     <div className="yard" role="img" aria-label={label}>
       <Svg className="yard-base" viewBox={vb} voxels={s.base} />

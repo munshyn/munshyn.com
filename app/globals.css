@@ -573,9 +573,6 @@ main:focus {
   .topnav-links a:not(:first-child) {
     display: none;
   }
-  .landing-sky .sky-cloud {
-    display: none;
-  }
   .landing-scene {
     padding: 0 16px 16px;
   }
@@ -871,7 +868,7 @@ main:focus {
   }
 }
 
-/* Name tags: the front cat's is always up, the mid lane cat's shows during its pauses, the perch cat's on hover. */
+/* Name tags: the front cat's is always up, the mid lane cat's shows during its pauses, the napping perch cat's is always up. */
 .nametag {
   position: absolute;
   transform: translate(-50%, -100%);
@@ -905,13 +902,6 @@ main:focus {
   85% {
     opacity: 1;
   }
-}
-.yard-perch .nametag {
-  opacity: 0;
-  transition: opacity 0.3s;
-}
-.yard-perch:hover .nametag {
-  opacity: 1;
 }
 
 /* Résumé view (ported from mockup .qv/.qhero/.qh/.questlog/.qrole/.inv/.builds/.build/.tag/.adv/.contact) */

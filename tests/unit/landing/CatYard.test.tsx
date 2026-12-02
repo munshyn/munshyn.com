@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { render, screen } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -32,7 +34,21 @@ describe('CatYard', () => {
     expect(container.querySelectorAll('.yard-perch')).toHaveLength(1);
     expect(container.querySelector('.yard-perch .nametag')?.textContent).toBe('Bo');
     expect(container.textContent).not.toContain('Dot');
-    expect(screen.getByRole('img').getAttribute('aria-label')).toBe(`${NO_CAT_LABEL}, where Ada and Bo and Cy play`);
+    expect(screen.getByRole('img').getAttribute('aria-label')).toBe(`${NO_CAT_LABEL}, where Ada, Bo and Cy play`);
+  });
+
+  it.each([
+    [['Ada'], 'Ada plays'],
+    [['Ada', 'Bo'], 'Ada and Bo play'],
+    [['Ada', 'Bo', 'Cy'], 'Ada, Bo and Cy play'],
+  ])('words the label grammatically for %j', (names, tail) => {
+    render(<CatYard cats={names.map((name) => ({ name }))} />);
+    expect(screen.getByRole('img').getAttribute('aria-label')).toBe(`${NO_CAT_LABEL}, where ${tail}`);
+  });
+
+  it('keeps the perch cat name tag always visible (no hover-only rule)', () => {
+    const css = readFileSync(join(process.cwd(), 'app/globals.css'), 'utf8');
+    expect(css).not.toMatch(/\.yard-perch[^{]*\.nametag/);
   });
 
   it('renders the empty yard with no cats', () => {

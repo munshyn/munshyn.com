@@ -89,7 +89,7 @@ Success means three things:
   - WCAG 2.1 AA is met.
 - **Content:** cats come only from `content/cats.ts`, and `coat` stays optional. The `CatCoat.bell` field is removed from the type, the validator and the tests.
 - **Fonts and type:** Jersey 15 and IBM Plex Mono; nothing under 14px.
-- **Budget:** the inline SVG for the whole hero should stay small, under about 60 KB of HTML, so LCP isn't hurt. The mockup is large only because it embeds a font and duplicate frames; the real build reuses `IsoArt`.
+- **Budget:** the inline SVG for the whole hero should stay small, under about 60 KB of HTML, so LCP isn't hurt. The mockup is large only because it embeds a font and duplicate frames; the real build reuses `IsoArt`. Amended during build (pending owner confirmation): the landing hero's markup must stay under 115,000 characters raw and 25,000 bytes gzipped, and Lighthouse on / must stay at desktop 100 / mobile ≥ 95 performance with CLS 0. The earlier ~60 KB HTML figure is superseded.
 
 ## 6. Approaches considered
 

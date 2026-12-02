@@ -96,7 +96,7 @@ export function yardScene(): YardLayers {
   box(front, 36, 7, 1, 1, 1, 5, SISAL); // scratching post
   box(front, 35, 6, 1, 3, 3, 1, CARPET);
   add(front, 36, 7, 6, CARPET);
-  box(front, 40, 8, 1, 2, 2, 1, '#8E8AA0'); // food bowl
+  box(front, 40, 8, 1, 2, 2, 1, '#8CA0A4'); // food bowl
   add(front, 40, 8, 2, '#D9A86B');
   add(front, 41, 9, 2, '#C08F55');
 
