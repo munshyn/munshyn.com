@@ -64,8 +64,9 @@ function yarnBall(x: number, y: number): Voxel[] {
 export function yardScene(): YardLayers {
   const base: Voxel[] = [];
   grass(base, W, D, 1, 12, 6);
-  for (const [x, y] of [[16, 12], [17, 12], [16, 13], [36, 13], [42, 6], [14, 0], [27, 0], [28, 0], [43, 1]])
-    add(base, x, y, 1, '#4F7A2C'); // grass tufts
+  // grass tufts, kept off both lanes (front y 11..13, mid y 5..7)
+  for (const [x, y] of [[14, 9], [15, 9], [14, 10], [36, 13], [42, 6], [14, 0], [27, 0], [28, 0], [43, 1]])
+    add(base, x, y, 1, '#4F7A2C');
 
   const back: Voxel[] = [];
   catTree(back);

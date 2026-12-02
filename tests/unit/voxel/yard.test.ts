@@ -26,7 +26,9 @@ describe('yard scene', () => {
     expect(scene.lamps.filter((v) => v.glow).every((v) => v.cls === 'vox-lantern')).toBe(true);
   });
   it('keeps every lane path clear of props', () => {
-    const props = new Set([...scene.back, ...scene.front].map((v) => xy(v.x, v.y)));
+    // grass tufts (base voxels above the ground) count as props too
+    const tufts = scene.base.filter((v) => v.z > 0);
+    const props = new Set([...scene.back, ...scene.front, ...tufts].map((v) => xy(v.x, v.y)));
     for (const lane of [YARD_FRONT_LANE, YARD_MID_LANE]) {
       const step = Math.sign(lane.travel);
       for (let i = 0; i <= Math.abs(lane.travel); i++) {

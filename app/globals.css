@@ -334,8 +334,16 @@ body {
   line-height: 0.85;
   color: var(--color-cream);
   text-shadow: 6px 6px 0 var(--color-ink);
-  margin: 6px 0 14px;
+  margin: 6px 0 10px;
   overflow-wrap: anywhere;
+}
+.landing-role {
+  font-family: var(--font-display);
+  font-size: 26px;
+  line-height: 1;
+  color: var(--color-lantern);
+  text-shadow: 2px 2px 0 var(--color-ink);
+  margin: 0 0 14px;
 }
 .landing-pitch {
   max-width: 34ch;
@@ -353,11 +361,7 @@ body {
 .landing-scene {
   align-self: end;
   min-width: 0;
-}
-.landing-scene svg {
-  display: block;
-  width: 100%;
-  height: auto;
+  padding: 0 16px 24px 0;
 }
 .topnav {
   position: absolute;
@@ -407,72 +411,18 @@ main:focus {
   .landing-sky .sky-cloud {
     display: none;
   }
+  .landing-scene {
+    padding: 0 16px 16px;
+  }
+  /* One cat on small screens: only the front lane walks. */
+  .yard-perch,
+  .yard-lane-mid {
+    display: none;
+  }
 }
 
-/* Motion: transform and opacity only, so layout never shifts. The global reduce rule above stops all of it. */
-@keyframes vox-drop {
-  from {
-    transform: translateY(-24px);
-    opacity: 0;
-  }
-  to {
-    transform: translateY(0);
-    opacity: 1;
-  }
-}
-@keyframes vox-hop {
-  0% {
-    transform: translateY(-16px);
-    opacity: 0;
-  }
-  40% {
-    transform: translateY(0);
-    opacity: 1;
-  }
-  62% {
-    transform: translateY(-5px);
-  }
-  80% {
-    transform: translateY(0);
-  }
-  90% {
-    transform: translateY(-1.5px);
-  }
-  100% {
-    transform: translateY(0);
-    opacity: 1;
-  }
-}
-@keyframes vox-blink {
-  0%,
-  96.8%,
-  100% {
-    opacity: 1;
-  }
-  97.2%,
-  99% {
-    opacity: 1;
-    fill: #868a8e;
-    stroke: #868a8e;
-  }
-}
-@keyframes vox-sway {
-  from {
-    translate: 0 0;
-  }
-  to {
-    translate: 1px 0;
-  }
-}
-@keyframes vox-pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.75;
-  }
-}
+/* Motion: transform and opacity only, so layout never shifts. The global reduce rule above stops all of it,
+   leaving each cat at its lane start with frame B hidden and the copy visible. */
 @keyframes sky-drift {
   0% {
     transform: translateX(-8vw);
@@ -507,34 +457,6 @@ main:focus {
   }
 }
 
-.vox-drop,
-.vox-cat,
-.vox-blink,
-.vox-tail,
-.vox-lantern {
-  transform-box: fill-box;
-}
-.vox-drop {
-  animation: vox-drop 420ms cubic-bezier(0.3, 1.4, 0.5, 1) var(--d, 0ms) both;
-}
-/* The cat waits for the last letter (about 1.4s), then hops in once. */
-.vox-cat {
-  animation: vox-hop 700ms ease-out 1.4s both;
-}
-/* Blink and sway sit on elements that also hop: they animate different properties (opacity after the hop ends, translate), so they compose. */
-.vox-cat.vox-blink {
-  animation:
-    vox-hop 700ms ease-out 1.4s both,
-    vox-blink 5s linear 3s infinite;
-}
-.vox-cat.vox-tail {
-  animation:
-    vox-hop 700ms ease-out 1.4s both,
-    vox-sway 1.2s steps(2, jump-none) 2.4s infinite alternate;
-}
-.vox-lantern {
-  animation: vox-pulse 3s ease-in-out infinite;
-}
 .sky-star {
   animation: sky-twinkle 4s ease-in-out infinite;
 }
@@ -555,18 +477,270 @@ main:focus {
 }
 .landing-hello,
 .landing-name,
+.landing-role,
 .landing-pitch,
 .landing-ctas {
-  animation: rise-in 320ms ease-out both;
+  animation: rise-in 500ms ease-out both;
 }
 .landing-name {
-  animation-delay: 80ms;
+  animation-delay: 100ms;
+}
+.landing-role {
+  animation-delay: 200ms;
 }
 .landing-pitch {
-  animation-delay: 160ms;
+  animation-delay: 300ms;
 }
 .landing-ctas {
-  animation-delay: 240ms;
+  animation-delay: 400ms;
+}
+
+/* Cat yard (ported from the landing motion mockup .scene/.lane/.perch). The base SVG sizes the box;
+   every other layer is absolutely positioned over it with the same viewBox, stacked in DOM order. */
+.yard {
+  position: relative;
+  width: 100%;
+}
+.yard-base svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.yard-layer,
+.yard-lane,
+.yard-perch,
+.yard-lane .hop,
+.yard-lane .frame,
+.yard-perch .breathe {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.yard-layer svg,
+.yard-lane svg,
+.yard-perch svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* Only the sleeping cat's own blocks catch the pointer, so hovering it shows its name. */
+.yard-perch polygon {
+  pointer-events: visiblePainted;
+}
+
+.vox-lantern {
+  animation: pulse 3.2s ease-in-out infinite;
+}
+@keyframes pulse {
+  50% {
+    opacity: 0.75;
+  }
+}
+.yard-layer.yarn polygon.yarn {
+  animation: roll 9s ease-in-out infinite;
+}
+@keyframes roll {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  40%,
+  55% {
+    transform: translate(-20px, -10px);
+  }
+}
+
+/* Walking: out for 35%, pause, back from 50% to 85%, pause. Frame A faces the way out, frame B the way back. */
+.yard-lane {
+  animation: walk var(--dur) linear var(--delay) infinite;
+}
+.yard-lane .hop {
+  animation: hop var(--dur) linear var(--delay) infinite;
+}
+.yard-lane .frame-a {
+  animation: face-a var(--dur) steps(1, end) var(--delay) infinite;
+}
+.yard-lane .frame-b {
+  opacity: 0;
+  animation: face-b var(--dur) steps(1, end) var(--delay) infinite;
+}
+@keyframes walk {
+  0% {
+    transform: translate(0, 0);
+  }
+  35%,
+  50% {
+    transform: translate(var(--sx), var(--sy));
+  }
+  85%,
+  100% {
+    transform: translate(0, 0);
+  }
+}
+@keyframes hop {
+  0%,
+  15%,
+  19%,
+  64%,
+  68%,
+  100% {
+    transform: translateY(0);
+  }
+  17%,
+  66% {
+    transform: translateY(-3.5%);
+  }
+}
+@keyframes face-a {
+  0% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes face-b {
+  0% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+/* legA and legB are emitted by CatYard (101 stops each). */
+.yard-lane polygon.cat-leg-a {
+  animation: legA var(--dur) steps(1, end) var(--delay) infinite;
+}
+.yard-lane polygon.cat-leg-b {
+  animation: legB var(--dur) steps(1, end) var(--delay) infinite;
+}
+.yard polygon.cat-tail {
+  animation: tail 6s ease-in-out infinite;
+}
+.yard polygon.cat-tail-tip {
+  animation: tailtip 6s ease-in-out infinite;
+}
+@keyframes tail {
+  0%,
+  70%,
+  100% {
+    transform: translateX(0);
+  }
+  80% {
+    transform: translateX(-2px);
+  }
+  90% {
+    transform: translateX(2px);
+  }
+}
+@keyframes tailtip {
+  0%,
+  70%,
+  100% {
+    transform: translate(0, 0);
+  }
+  80% {
+    transform: translate(-4px, -1px);
+  }
+  90% {
+    transform: translate(4px, 0);
+  }
+}
+.yard polygon.cat-eye {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: blink 4.6s steps(1, end) infinite;
+}
+@keyframes blink {
+  0%,
+  94%,
+  100% {
+    transform: scaleY(1);
+  }
+  95%,
+  97% {
+    transform: scaleY(0.15);
+  }
+}
+.yard-perch .breathe {
+  transform-origin: 15% 30%;
+  animation: breathe 3.6s ease-in-out infinite;
+}
+@keyframes breathe {
+  50% {
+    transform: scaleY(1.012);
+  }
+}
+.zzz {
+  position: absolute;
+  font-family: var(--font-display);
+  font-size: 18px;
+  line-height: 1;
+  color: var(--color-cream);
+  text-shadow: 2px 2px 0 var(--color-ink);
+  animation: zzz 3.6s ease-out infinite;
+}
+@keyframes zzz {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(10px, -24px);
+    opacity: 0;
+  }
+}
+
+/* Name tags: the front cat's is always up, the mid lane cat's shows during its pauses, the perch cat's on hover. */
+.nametag {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  font-family: var(--font-display);
+  font-size: 16px;
+  line-height: 1;
+  white-space: nowrap;
+  max-width: 40vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--color-cream);
+  background: var(--color-plum);
+  padding: 3px 6px 4px;
+  box-shadow:
+    0 0 0 2px var(--color-plum-hi),
+    0 0 0 4px var(--color-ink);
+}
+.yard-lane-mid .nametag {
+  animation: tag var(--dur) steps(1, end) var(--delay) infinite;
+}
+@keyframes tag {
+  0% {
+    opacity: 0;
+  }
+  35% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+  85% {
+    opacity: 1;
+  }
+}
+.yard-perch .nametag {
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.yard-perch:hover .nametag {
+  opacity: 1;
 }
 
 /* Résumé view (ported from mockup .qv/.qhero/.qh/.questlog/.qrole/.inv/.builds/.build/.tag/.adv/.contact) */

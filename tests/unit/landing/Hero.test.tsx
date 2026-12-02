@@ -22,9 +22,14 @@ describe('Hero', () => {
     render(<Hero content={fixture} />);
     expect(screen.getByText(fixture.profile.pitch)).toBeTruthy();
   });
-  it('renders the block art with a label', () => {
+  it('shows the role under the name', () => {
     render(<Hero content={fixture} />);
-    expect(screen.getByRole('img', { name: /HUSNY built from blocks/ })).toBeTruthy();
+    const role = screen.getByRole('heading', { level: 1 }).nextElementSibling;
+    expect(role?.textContent).toBe(fixture.profile.role);
+  });
+  it('renders the cat yard with a label', () => {
+    render(<Hero content={fixture} />);
+    expect(screen.getByRole('img', { name: /cat yard at dusk/ })).toBeTruthy();
   });
   it('links to the résumé', () => {
     render(<Hero content={fixture} />);

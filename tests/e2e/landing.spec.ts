@@ -16,11 +16,11 @@ test('landing shows name, pitch and contact above the fold', async ({ page }) =>
   }
 })
 
-test('block art is labelled', async ({ page }) => {
+test('cat yard is labelled', async ({ page }) => {
   await page.goto('/')
   const img = page.locator('[role="img"]')
   await expect(img).toHaveCount(1)
-  await expect(img).toHaveAccessibleName(/HUSNY built from blocks/)
+  await expect(img).toHaveAccessibleName(/cat yard at dusk/)
 })
 
 test('keyboard focus is visible', async ({ page }) => {
@@ -64,8 +64,8 @@ test.describe('motion', () => {
   test('block animations run by default', async ({ page }) => {
     await page.goto('/')
     const name = (sel: string) => page.locator(sel).first().evaluate((el) => getComputedStyle(el).animationName)
-    expect(await name('.vox-drop')).not.toBe('none')
-    expect(await name('.vox-cat')).not.toBe('none')
+    expect(await name('.yard-lane')).not.toBe('none')
+    expect(await name('.vox-lantern')).not.toBe('none')
   })
 
   test.describe('reduced motion', () => {
@@ -73,8 +73,9 @@ test.describe('motion', () => {
     test('block animations are off', async ({ page }) => {
       await page.goto('/')
       const name = (sel: string) => page.locator(sel).first().evaluate((el) => getComputedStyle(el).animationName)
-      expect(await name('.vox-drop')).toBe('none')
-      expect(await name('.vox-cat')).toBe('none')
+      expect(await name('.yard-lane')).toBe('none')
+      expect(await name('.vox-lantern')).toBe('none')
+      expect(await page.locator('.yard-lane .frame-b').first().evaluate((el) => getComputedStyle(el).opacity)).toBe('0')
       expect(await name('.landing-name')).toBe('none')
     })
   })

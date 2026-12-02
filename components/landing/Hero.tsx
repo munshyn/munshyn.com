@@ -1,11 +1,8 @@
 import type { Content } from '@/content/types';
-import { heroScene } from '@/lib/voxel/models/scenes';
-import { IsoArt } from '@/components/ui/IsoArt';
 import { Button } from '@/components/ui/Button';
 import { PlayButton } from './PlayButton';
 import { ContactLinks } from '@/components/contact/ContactLinks';
-
-const ART_LABEL = "The name HUSNY built from blocks, with Husny's silver tabby cat sitting at the end";
+import { CatYard } from './CatYard';
 
 export function Hero({ content }: { content: Content }) {
   return (
@@ -13,6 +10,7 @@ export function Hero({ content }: { content: Content }) {
       <div className="landing-copy">
         <div className="landing-hello">Hi, I&apos;m</div>
         <h1 className="landing-name">{content.profile.name}</h1>
+        <p className="landing-role">{content.profile.role}</p>
         <p className="landing-pitch">{content.profile.pitch}</p>
         <div className="landing-ctas">
           {content.features.play && <PlayButton />}
@@ -27,7 +25,7 @@ export function Hero({ content }: { content: Content }) {
         </div>
       </div>
       <div className="landing-scene">
-        <IsoArt voxels={heroScene()} label={ART_LABEL} />
+        <CatYard cats={content.cats} />
       </div>
     </div>
   );
