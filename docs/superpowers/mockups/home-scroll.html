@@ -1,0 +1,644 @@
+<title>Block Town Home Scroll</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+15&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+/* Layout: the real page on the left, design notes in a margin column on the right; notes drop under each section on phones.
+   Single look on purpose: the site is Teal dusk only. */
+:root {
+  color-scheme: dark;
+  --ink: #0b1e26;
+  --plum: #173b47;
+  --plum-hi: #2f6470;
+  --plum-lo: #0c2129;
+  --stone: #3f646d;
+  --dim: #b9cfd0;
+  --cream: #f3ead8;
+  --lantern: #ffd34e;
+  --glow: #ffb98a;
+  --sky-top: #163a48;
+  --sky-mid: #2c6a70;
+  --sky-bottom: #f2a98a;
+  --grass: #5f9a4a;
+  --grass-lo: #3f7234;
+  --note: #e9e4d6;
+  --note-ink: #23343a;
+  --pixel: "Jersey 15", "Courier New", monospace;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+body { background: var(--ink); color: var(--cream); font-family: var(--mono); font-size: 15px; line-height: 1.6; }
+.wrap { max-width: 1180px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 32px 64px; }
+h1, h2, h3, .px { font-family: var(--pixel); font-weight: 400; letter-spacing: 0.02em; text-wrap: balance; }
+a { color: var(--lantern); }
+:focus-visible { outline: 3px solid var(--lantern); outline-offset: 2px; }
+
+/* ---------- review header ---------- */
+.intro { display: grid; gap: 16px; margin-bottom: 32px; }
+.intro .eyebrow { font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--glow); }
+.intro h1 { font-size: clamp(36px, 6vw, 56px); line-height: 1; margin: 0; }
+.intro p { margin: 0; max-width: 68ch; color: var(--dim); }
+.changes { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-top: 8px; }
+.change { background: var(--plum); border: 2px solid; border-color: var(--plum-hi) var(--plum-lo) var(--plum-lo) var(--plum-hi); padding: 12px 14px; }
+.change b { display: block; font-family: var(--pixel); font-size: 20px; font-weight: 400; color: var(--lantern); }
+.change span { font-size: 13px; color: var(--dim); }
+.change s { color: #8aa3a6; }
+
+/* ---------- rows: page + note ---------- */
+.row { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 24px; align-items: start; }
+.row + .row { margin-top: 0; }
+.page { background: var(--ink); border-inline: 2px solid var(--plum); min-width: 0; }
+.row:first-of-type .page { border-top: 2px solid var(--plum); }
+.note { background: var(--note); color: var(--note-ink); padding: 12px 14px; font-size: 13px; line-height: 1.5; margin-top: 28px; position: relative; min-width: 0; }
+.note::before { content: ""; position: absolute; left: -12px; top: 14px; border: 6px solid transparent; border-right-color: var(--note); }
+.note h4 { margin: 0 0 4px; font-family: var(--pixel); font-weight: 400; font-size: 18px; color: var(--note-ink); }
+.note p { margin: 0 0 6px; }
+.note ul { margin: 4px 0 0; padding-left: 18px; }
+.note .tag { display: inline-block; font-size: 11px; padding: 1px 6px; background: var(--note-ink); color: var(--note); margin-bottom: 6px; letter-spacing: 0.06em; text-transform: uppercase; }
+.note .tag.keep { background: #4d6b3c; }
+.note .tag.new { background: #8a4b2a; }
+
+/* ---------- mock page pieces ---------- */
+.sec { padding: 56px 40px; display: grid; gap: 20px; }
+.kicker { font-family: var(--pixel); font-size: 18px; color: var(--glow); letter-spacing: 0.06em; }
+.sec h2 { font-size: clamp(30px, 4vw, 40px); line-height: 1.05; margin: 0; }
+.sec .lede { margin: 0; color: var(--dim); max-width: 60ch; }
+.panel { background: var(--plum); border: 3px solid; border-color: var(--plum-hi) var(--plum-lo) var(--plum-lo) var(--plum-hi); padding: 18px; min-width: 0; }
+.todo { background: rgba(255, 211, 78, 0.14); color: var(--lantern); padding: 0 4px; border: 1px dashed rgba(255, 211, 78, 0.6); font-style: normal; white-space: nowrap; }
+
+.btn { display: inline-flex; align-items: center; gap: 8px; font-family: var(--pixel); font-size: 20px; line-height: 1; padding: 10px 16px; text-decoration: none; color: var(--ink); background: var(--lantern); border: 3px solid; border-color: #fff1b0 #b88f12 #b88f12 #fff1b0; clip-path: polygon(4px 0, calc(100% - 4px) 0, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 0 calc(100% - 4px), 0 4px); cursor: pointer; }
+.btn.stone { background: var(--stone); color: var(--cream); border-color: #6f949b #263f45 #263f45 #6f949b; }
+.btn.soon { background: var(--plum); color: var(--dim); border-color: var(--plum-hi) var(--plum-lo) var(--plum-lo) var(--plum-hi); cursor: not-allowed; }
+
+/* sticky nav */
+.rnav { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; display: flex; gap: 4px 18px; flex-wrap: wrap; align-items: center; padding: 10px 40px; background: rgba(11, 30, 38, 0.92); border-block: 2px solid var(--plum); backdrop-filter: blur(4px); }
+.rnav .home { font-family: var(--pixel); font-size: 22px; color: var(--cream); text-decoration: none; margin-right: auto; }
+.rnav a:not(.home) { font-size: 13px; color: var(--dim); text-decoration: none; padding: 4px 0; border-bottom: 2px solid transparent; }
+.rnav a.on { color: var(--lantern); border-bottom-color: var(--lantern); }
+
+/* hero (unchanged, sketched) */
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 24px; align-items: center; padding: 48px 40px 0; background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 72%, var(--sky-bottom) 100%); position: relative; overflow: hidden; }
+.hero .copy { display: grid; gap: 10px; padding-bottom: 48px; position: relative; z-index: 1; }
+.hello { font-family: var(--pixel); font-size: 22px; color: var(--glow); }
+.hero h1 { font-size: clamp(44px, 6vw, 68px); line-height: 0.95; margin: 0; }
+.role { font-family: var(--pixel); font-size: 26px; color: var(--lantern); margin: 0; }
+.pitch { margin: 0; max-width: 44ch; color: #e6f0ef; }
+.open { display: inline-flex; align-items: center; gap: 8px; width: fit-content; font-size: 12px; padding: 4px 10px; background: rgba(11, 30, 38, 0.55); border: 1px solid rgba(255, 211, 78, 0.6); color: var(--cream); }
+.open i { width: 8px; height: 8px; background: #7fd16a; box-shadow: 0 0 0 2px rgba(127, 209, 106, 0.3); }
+.ctas { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+.yard { position: relative; height: 300px; align-self: end; }
+.yard .lawn { position: absolute; inset: auto 0 0 0; height: 70px; background: repeating-linear-gradient(90deg, var(--grass) 0 24px, var(--grass-lo) 24px 48px); }
+.yard .block { position: absolute; background: #8b6a4a; border: 3px solid; border-color: #b08b66 #5c4330 #5c4330 #b08b66; }
+.cat { position: absolute; bottom: 60px; width: 64px; height: 44px; }
+.cat b { position: absolute; background: #b9c1c6; border: 2px solid #7f8b91; }
+.cat .body { left: 0; top: 14px; width: 48px; height: 28px; }
+.cat .head { left: 36px; top: 0; width: 28px; height: 26px; }
+.cat .tail { left: -14px; top: 10px; width: 16px; height: 8px; }
+.cat-a { left: 18%; animation: walk 9s linear infinite alternate; }
+.cat-b { left: 62%; bottom: 128px; transform: scaleX(-1); }
+.cloud { position: absolute; height: 18px; background: #ffe4cf; box-shadow: 18px -14px 0 0 #ffe4cf; opacity: 0.85; animation: drift 40s linear infinite; }
+.caption-over { position: absolute; right: 12px; top: 12px; font-size: 11px; padding: 2px 8px; background: rgba(11, 30, 38, 0.75); color: var(--dim); z-index: 2; }
+@keyframes walk { to { transform: translateX(120px); } }
+@keyframes drift { from { transform: translateX(-60px); } to { transform: translateX(560px); } }
+
+/* scroll cue */
+.cue { display: flex; justify-content: center; padding: 14px 0 0; background: var(--ink); }
+.cue span { font-size: 12px; color: var(--dim); display: inline-flex; gap: 8px; align-items: center; }
+.cue span::after { content: ""; width: 8px; height: 8px; border-right: 2px solid var(--lantern); border-bottom: 2px solid var(--lantern); transform: rotate(45deg); animation: bob 1.6s ease-in-out infinite; }
+@keyframes bob { 50% { transform: translateY(4px) rotate(45deg); } }
+
+/* grass divider */
+.grassline { height: 12px; background: repeating-linear-gradient(90deg, var(--grass) 0 12px, var(--grass-lo) 12px 18px, var(--grass) 18px 30px, transparent 30px 36px); opacity: 0.7; }
+
+/* built cards */
+.cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.card { display: grid; gap: 8px; align-content: start; }
+.card h3 { margin: 0; font-size: 24px; line-height: 1.1; color: var(--cream); }
+.card dl { margin: 0; display: grid; gap: 6px; font-size: 13.5px; }
+.card dt { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--glow); }
+.card dd { margin: 0; color: var(--dim); }
+.card .stackline { font-size: 12px; color: #8fb0b2; border-top: 1px dashed var(--plum-hi); padding-top: 8px; margin-top: 2px; }
+
+/* retry belt */
+.belt { position: relative; height: 74px; margin: 4px 0 2px; background: var(--plum-lo); border: 2px solid var(--plum-lo); overflow: hidden; }
+.belt .track { position: absolute; left: 0; right: 0; bottom: 14px; height: 8px; background: repeating-linear-gradient(90deg, #2a4b55 0 10px, #1d3a43 10px 20px); animation: tread 0.8s linear infinite; }
+.belt .bin { position: absolute; right: 38%; bottom: 0; width: 44px; height: 12px; background: #4a2e2a; border-top: 2px solid var(--glow); }
+.belt .bin::after { content: "retry"; position: absolute; top: -18px; left: 0; font-size: 10px; color: var(--glow); }
+.belt .done { position: absolute; right: 6px; bottom: 24px; font-size: 10px; color: #7fd16a; }
+.job { position: absolute; bottom: 22px; left: -20px; width: 16px; height: 16px; background: var(--lantern); border: 2px solid; border-color: #fff1b0 #b88f12 #b88f12 #fff1b0; animation: ride 6s linear infinite; }
+.job.j2 { animation-delay: -2s; }
+.job.j3 { animation-delay: -4s; }
+.job.fail { animation: fail 6s linear infinite; animation-delay: -1s; background: var(--glow); }
+@keyframes tread { to { background-position: 20px 0; } }
+@keyframes ride { to { transform: translateX(calc(100cqw + 40px)); } }
+.belt { container-type: inline-size; }
+@keyframes fail {
+  0% { transform: translate(0, 0); }
+  45% { transform: translate(calc(62cqw - 14px), 0); }
+  52% { transform: translate(calc(62cqw - 4px), 16px); }
+  60% { transform: translate(calc(62cqw - 4px), 16px); background: #e86a5a; }
+  68% { transform: translate(calc(62cqw - 4px), -18px); background: var(--lantern); }
+  74% { transform: translate(calc(66cqw), 0); }
+  100% { transform: translate(calc(100cqw + 40px), 0); }
+}
+
+/* projects */
+.projects { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.proj { display: grid; gap: 8px; align-content: start; }
+.proj .thumb { aspect-ratio: 16 / 10; max-width: 100%; background: linear-gradient(160deg, var(--sky-mid), var(--sky-top)); border: 2px solid var(--plum-lo); position: relative; overflow: hidden; }
+.proj .thumb::after { content: ""; position: absolute; left: 18%; bottom: 18%; width: 34%; height: 40%; background: #8b6a4a; border: 3px solid; border-color: #b08b66 #5c4330 #5c4330 #b08b66; box-shadow: 46px -10px 0 -4px #3f646d; }
+.proj h3 { margin: 0; font-size: 22px; color: var(--cream); }
+.proj p { margin: 0; font-size: 13.5px; color: var(--dim); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font-size: 11.5px; padding: 2px 8px; background: var(--plum-lo); border: 1px solid var(--plum-hi); color: var(--dim); }
+.proj .links { font-size: 13px; display: flex; gap: 14px; }
+
+/* ask lobo */
+.ask { display: grid; gap: 10px; max-width: 620px; }
+.msg { padding: 10px 12px; font-size: 14px; max-width: 88%; }
+.msg.q { justify-self: end; background: var(--stone); }
+.msg.a { background: var(--plum-lo); border: 1px solid var(--plum-hi); color: var(--dim); }
+.msg.a b { display: block; font-family: var(--pixel); font-weight: 400; font-size: 18px; color: var(--lantern); }
+.msg .src { display: block; margin-top: 6px; font-size: 11px; color: #8fb0b2; }
+.askbar { display: flex; gap: 8px; align-items: center; justify-content: space-between; padding: 6px 6px 6px 12px; background: var(--ink); border: 2px solid var(--plum-hi); font-size: 13px; color: #8fb0b2; }
+.askbar .btn { font-size: 18px; padding: 6px 14px; }
+.example { margin: 0; font-size: 11px; color: #8fb0b2; }
+
+/* about: how I work + now */
+.two { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 14px; }
+.two p { margin: 0 0 8px; color: var(--dim); font-size: 14px; }
+.now ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; font-size: 14px; }
+.now li { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 8px; color: var(--dim); }
+.now li b { font-weight: 500; color: var(--glow); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; }
+.stamp { font-size: 11px; color: #8fb0b2; }
+
+/* beyond code */
+.beyond { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 14px; align-items: stretch; }
+.catcard { display: grid; gap: 6px; align-content: start; }
+.catcard .sleepy { height: 90px; position: relative; }
+.catcard .sleepy .cat { bottom: 10px; left: 20px; }
+.zz { position: absolute; left: 92px; top: 8px; font-family: var(--pixel); color: var(--dim); animation: zz 3s ease-in-out infinite; }
+@keyframes zz { 50% { transform: translateY(-6px); opacity: 0.5; } }
+.photos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.photo { aspect-ratio: 4 / 5; max-width: 100%; border: 6px solid #e9e4d6; border-bottom-width: 22px; background: linear-gradient(180deg, #2c6a70, #f2a98a); display: grid; place-items: center; font-size: 11px; color: rgba(11, 30, 38, 0.8); text-align: center; padding: 6px; }
+.photo:nth-child(2) { background: linear-gradient(180deg, #163a48, #3f646d); color: var(--dim); }
+.photo:nth-child(3) { background: linear-gradient(180deg, #5f9a4a, #173b47); color: var(--dim); }
+
+/* stack */
+.stack { display: flex; flex-wrap: wrap; gap: 8px; }
+.stack .slot { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; background: var(--plum); border: 2px solid; border-color: var(--plum-hi) var(--plum-lo) var(--plum-lo) var(--plum-hi); font-size: 13.5px; }
+.stack .slot i { width: 10px; height: 10px; border: 1px solid rgba(0, 0, 0, 0.35); }
+.stack .group { width: 100%; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--glow); margin-top: 6px; }
+.stack .group:first-child { margin-top: 0; }
+
+/* contact */
+.post { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 18px; align-items: center; }
+.post h2 { margin-bottom: 6px; }
+.mailrow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+.mail { font-size: 15px; padding: 8px 12px; background: var(--plum-lo); border: 2px solid var(--plum-hi); user-select: all; }
+.mailbox { width: 92px; height: 110px; position: relative; }
+.mailbox .boxtop { position: absolute; left: 6px; top: 0; width: 80px; height: 56px; background: #b5523b; border: 3px solid; border-color: #d9785f #7a3424 #7a3424 #d9785f; }
+.mailbox .flag { position: absolute; right: 0; top: 6px; width: 8px; height: 30px; background: var(--lantern); }
+.mailbox .post-leg { position: absolute; left: 38px; top: 56px; width: 16px; height: 54px; background: #8b6a4a; }
+.footer { padding: 18px 40px 28px; font-size: 12px; color: #8fb0b2; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; border-top: 2px solid var(--plum); }
+.row:last-of-type .page { border-bottom: 2px solid var(--plum); }
+
+/* ---------- bottom review blocks ---------- */
+.after { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin-top: 40px; }
+.after .panel h2 { font-size: 28px; margin: 0 0 8px; }
+.after ul { margin: 0; padding-left: 18px; color: var(--dim); font-size: 14px; display: grid; gap: 4px; }
+.after li b { color: var(--cream); font-weight: 500; }
+.decide { margin-top: 16px; }
+.decide h2 { font-size: 28px; margin: 0 0 8px; }
+.decide ol { margin: 0; padding-left: 22px; color: var(--dim); display: grid; gap: 6px; }
+.decide li b { color: var(--lantern); font-weight: 500; }
+
+/* ---------- responsive ---------- */
+@media (max-width: 980px) {
+  .row { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .note { margin: 0 0 18px; border-left: 6px solid #8a4b2a; }
+  .note::before { display: none; }
+  .page { border-inline: 2px solid var(--plum); }
+}
+@media (max-width: 720px) {
+  .sec { padding: 40px 18px; }
+  .rnav { padding: 8px 18px; }
+  .rnav .home { width: 100%; }
+  .hero { grid-template-columns: minmax(0, 1fr); padding: 36px 18px 0; }
+  .hero .copy { padding-bottom: 0; }
+  .yard { height: 200px; }
+  .cards, .projects, .two, .beyond { grid-template-columns: minmax(0, 1fr); }
+  .post { grid-template-columns: minmax(0, 1fr); }
+  .mailbox { display: none; }
+  .footer { padding: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; }
+}
+</style>
+
+<div class="wrap">
+
+  <header class="intro">
+    <div class="eyebrow">Design for review · home page, one scroll</div>
+    <h1>Your home page, with the résumé folded in</h1>
+    <p>The cat yard at the top stays exactly as it is. Everything below it is new, and replaces the separate /resume page. Each section shows proof of what you can do in a few lines; the full detail stays in your PDF résumé. The notes on the right explain each section. Yellow dashed text marks words only you can write.</p>
+    <div class="changes">
+      <div class="change"><b>Title</b><span><s>Software engineer, AI engineer</s> → Software Developer</span></div>
+      <div class="change"><b>Headline</b><span><s>I build payment systems that don't drop a cent.</s> → I turn ideas into products.</span></div>
+      <div class="change"><b>Open to</b><span>Software developer and AI developer roles, shown as a small badge in the hero</span></div>
+      <div class="change"><b>Framing</b><span>Fintech becomes where you proved yourself, not who you are. Copy leads with building whole products and learning new stacks.</span></div>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <div class="row">
+    <div class="page">
+      <section class="hero" aria-label="Hero">
+        <span class="caption-over">Cat yard: unchanged</span>
+        <div class="copy">
+          <div class="hello">Hi, I'm</div>
+          <h1>Husny Musharraf</h1>
+          <p class="role">Software Developer</p>
+          <p class="pitch">I turn ideas into products. Three years shipping web apps, mobile apps and the backends behind them, and now building with AI.</p>
+          <span class="open"><i></i>Open to software and AI developer roles</span>
+          <div class="ctas">
+            <a class="btn" href="#work">See my work</a>
+            <span class="btn soon" aria-disabled="true">Play as my cat</span>
+            <a class="btn stone" href="#contact">Email me</a>
+          </div>
+        </div>
+        <div class="yard" aria-hidden="true">
+          <div class="cloud" style="top:30px;width:70px"></div>
+          <div class="cloud" style="top:70px;width:46px;animation-delay:-18s"></div>
+          <div class="block" style="left:56%;bottom:68px;width:90px;height:60px"></div>
+          <div class="cat cat-b"><b class="tail"></b><b class="body"></b><b class="head"></b></div>
+          <div class="cat cat-a"><b class="tail"></b><b class="body"></b><b class="head"></b></div>
+          <div class="lawn"></div>
+        </div>
+      </section>
+      <div class="cue"><span>Scroll for my work</span></div>
+    </div>
+    <aside class="note">
+      <span class="tag keep">Kept, with new words</span>
+      <h4>Hero</h4>
+      <p>Same cat yard, clouds and motion. Only the words change:</p>
+      <ul>
+        <li>Title is now just "Software Developer".</li>
+        <li>The pitch opens with your new line and drops "crypto payment systems".</li>
+        <li>A small green badge says which roles you're open to.</li>
+        <li>"Read the résumé" becomes "See my work", which scrolls down instead of opening a page.</li>
+      </ul>
+      <p>If you'd rather have no headline at all, the pitch starts at "Three years shipping…".</p>
+    </aside>
+  </div>
+
+  <!-- NAV -->
+  <div class="row">
+    <div class="page">
+      <nav class="rnav" aria-label="Sections">
+        <a class="home" href="#top">Husny</a>
+        <a class="on" href="#work">Work</a>
+        <a href="#projects">Projects</a>
+        <a href="#about">About</a>
+        <a href="#stack">Stack</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </div>
+    <aside class="note">
+      <span class="tag new">New</span>
+      <h4>Slim section bar</h4>
+      <p>Appears once you scroll past the hero and sticks to the top. The current section is underlined in lantern yellow. Plain names, so a recruiter knows where to click.</p>
+    </aside>
+  </div>
+
+  <!-- WORK -->
+  <div class="row" id="work">
+    <div class="page">
+      <section class="sec">
+        <div class="kicker">The workshop</div>
+        <h2>Things I've built</h2>
+        <p class="lede">Most of my work so far has been in fintech, where software has to be right every time. That habit comes with me to whatever I build next.</p>
+        <div class="cards">
+          <article class="panel card">
+            <h3>A card program, end to end</h3>
+            <dl>
+              <dt>Problem</dt><dd>Launch a payment card with a web app, a mobile app and a backend, all at once.</dd>
+              <dt>What I did</dt><dd>Wrote the code for all three apps, and led 2–3 developers through the build.</dd>
+              <dt>Result</dt><dd><em class="todo">Your result: users, cards issued, launch date</em></dd>
+            </dl>
+            <div class="stackline">React · React Native · Node.js</div>
+          </article>
+          <article class="panel card">
+            <h3>Jobs that retry instead of failing</h3>
+            <div class="belt" aria-hidden="true">
+              <div class="track"></div><div class="bin"></div><div class="done">done ✓</div>
+              <span class="job"></span><span class="job j2"></span><span class="job j3"></span><span class="job fail"></span>
+            </div>
+            <dl>
+              <dt>Problem</dt><dd>Background jobs failed quietly and needed people to fix them by hand.</dd>
+              <dt>What I did</dt><dd>Rebuilt them with automatic retries, a place for failed jobs to wait, and safer scheduling.</dd>
+              <dt>Result</dt><dd><em class="todo">Your result: e.g. fewer manual fixes per week</em></dd>
+            </dl>
+            <div class="stackline">Laravel · NestJS · queues</div>
+          </article>
+          <article class="panel card">
+            <h3>Dashboards that answer in under a second</h3>
+            <dl>
+              <dt>Problem</dt><dd>The admin team needed live numbers from a busy database.</dd>
+              <dt>What I did</dt><dd>Built the dashboards and tuned the queries behind them.</dd>
+              <dt>Result</dt><dd>Sub-second answers. <em class="todo">Add who used it and how often</em></dd>
+            </dl>
+            <div class="stackline">Vue.js · ChartJS · Laravel · MySQL</div>
+          </article>
+          <article class="panel card">
+            <h3>Buying crypto with a card, safely</h3>
+            <dl>
+              <dt>Problem</dt><dd>Users needed to pay by card to buy crypto, through a gateway that was secure and met the payment rules.</dd>
+              <dt>What I did</dt><dd>Owned the backend design for the purchase flow and connected it to the Nuvei payment API.</dd>
+              <dt>Result</dt><dd><em class="todo">Your result: e.g. purchases processed, launch date</em></dd>
+            </dl>
+            <div class="stackline">Laravel · Nuvei API · MySQL</div>
+          </article>
+        </div>
+      </section>
+    </div>
+    <aside class="note">
+      <span class="tag new">New · replaces the quest log</span>
+      <h4>Things I've built</h4>
+      <p>Four short stories, each in the same three steps: problem, what I did, result. No dates, no job titles, no company ladder.</p>
+      <p>Written so a non-fintech team still sees themselves in it: shipping a whole product, reliability, speed, and a third-party integration.</p>
+      <p>The card program card says you wrote the code, not that you ran the servers.</p>
+      <p>The small belt is the one animated moment: jobs ride along, one drops into the retry bin and comes back. Pure CSS, off with reduced motion.</p>
+      <p><b>You write:</b> the four results. Real numbers make these land.</p>
+    </aside>
+  </div>
+
+  <div class="row"><div class="page"><div class="grassline"></div></div><div></div></div>
+
+  <!-- PROJECTS -->
+  <div class="row" id="projects">
+    <div class="page">
+      <section class="sec">
+        <div class="kicker">The builds yard</div>
+        <h2>Side projects</h2>
+        <div class="projects">
+          <article class="panel proj">
+            <div class="thumb" aria-hidden="true"></div>
+            <h3>This website</h3>
+            <p>A block-built town with a cat yard, drawn on the server so the page stays fast. A 3D version is on the way.</p>
+            <div class="chips"><span class="chip">Next.js</span><span class="chip">React Three Fiber</span><span class="chip">Rapier</span></div>
+            <div class="links"><a href="#">Code</a></div>
+          </article>
+          <article class="panel proj">
+            <div class="thumb" aria-hidden="true"></div>
+            <h3>Home server</h3>
+            <p>An old PC turned into a headless Linux server that runs game servers in Docker for my friends.</p>
+            <div class="chips"><span class="chip">Linux</span><span class="chip">Docker</span><span class="chip">Bash</span></div>
+          </article>
+          <article class="panel proj">
+            <div class="thumb" aria-hidden="true"></div>
+            <h3>Overwatch auto-editor</h3>
+            <p><em class="todo">Your description</em> A desktop app that turns my Overwatch gameplay recordings into edited clips.</p>
+            <div class="chips"><span class="chip">Desktop app</span><span class="chip">AI-assisted</span></div>
+            <div class="links"><em class="todo">GitHub link</em></div>
+          </article>
+        </div>
+      </section>
+    </div>
+    <aside class="note">
+      <span class="tag keep">Kept, shorter</span>
+      <h4>Side projects</h4>
+      <p>Your three projects as cards: a picture, two lines, the tools, and a link. "This website" goes first because a reader can poke at it right now.</p>
+      <p>The list will change as you finish the projects you're building now. Each card is one entry in a content file, so adding or swapping one is a small edit.</p>
+      <p><b>Per project, you'll send:</b></p>
+      <ul>
+        <li>a screenshot of its UI</li>
+        <li>an updated two-line description</li>
+        <li>its GitHub link</li>
+      </ul>
+      <p>Until a screenshot arrives, the card shows a small block scene instead.</p>
+    </aside>
+  </div>
+
+  <div class="row"><div class="page"><div class="grassline"></div></div><div></div></div>
+
+  <!-- ASK LOBO (later) -->
+  <div class="row">
+    <div class="page">
+      <section class="sec">
+        <div class="kicker">The signal tower · coming later</div>
+        <h2>Ask Lobo</h2>
+        <p class="lede">Ask anything about me or the things I've built.</p>
+        <div class="panel ask">
+          <div class="msg q">What has Husny built with React Native?</div>
+          <div class="msg a"><b>Lobo</b>The mobile app for a card program: the user-facing app, alongside the web app and backend he also wrote. <span class="src">From: Things I've built</span></div>
+          <div class="askbar"><span>Ask about my work, projects or stack…</span><span class="btn">Ask</span></div>
+          <p class="example">Example conversation, for the design only</p>
+        </div>
+      </section>
+    </div>
+    <aside class="note">
+      <span class="tag new">Idea · its own project</span>
+      <h4>Ask Lobo</h4>
+      <p>A small chat that answers questions about you and your projects, using your own LLM API. It's real AI work a recruiter can try on the spot.</p>
+      <p>This is a slot only. It needs its own design first:</p>
+      <ul>
+        <li>which model and provider, and a monthly spend cap</li>
+        <li>rate limits, so a stranger can't run up your bill</li>
+        <li>what Lobo may and may not say about you</li>
+        <li>what happens when it's switched off</li>
+      </ul>
+      <p>The home page ships without it, and the slot stays hidden until it's ready.</p>
+    </aside>
+  </div>
+
+  <div class="row"><div class="page"><div class="grassline"></div></div><div></div></div>
+
+  <!-- ABOUT -->
+  <div class="row" id="about">
+    <div class="page">
+      <section class="sec">
+        <div class="kicker">The rooftop</div>
+        <h2>How I work, and what I'm up to</h2>
+        <div class="two">
+          <div class="panel">
+            <p>I like owning a feature from the first sketch to the day it ships: the screen, the API and the database underneath. I plan for things going wrong, because they will.</p>
+            <p>I've led small teams of two or three, mostly by reviewing code with them and writing down how we do things.</p>
+            <p>I pick up new tools quickly. Most of my stacks I learned on the job, and right now I'm learning to build with AI.</p>
+            <p><em class="todo">Edit this in your own voice</em></p>
+          </div>
+          <div class="panel now">
+            <ul>
+              <li><b>Building</b><span>This town, and <em class="todo">an AI project</em></span></li>
+              <li><b>Learning</b><span><em class="todo">e.g. LLM apps, agents, Python</em></span></li>
+              <li><b>Based in</b><span>Johor Bahru, Malaysia. Happy to work remotely.</span></li>
+              <li><b>Looking for</b><span>Software developer or AI developer roles</span></li>
+            </ul>
+            <p class="stamp" style="margin-top:10px">Updated December 2026</p>
+          </div>
+        </div>
+      </section>
+    </div>
+    <aside class="note">
+      <span class="tag new">New</span>
+      <h4>How I work + Now</h4>
+      <p>Left: a short paragraph that tells a team what you're like to work with. I've drafted it from your résumé; please rewrite it so it sounds like you.</p>
+      <p>Right: a "Now" box with a date stamp. Update it every few months so the site never looks abandoned.</p>
+      <p>"Happy to work remotely" is a guess. Change it to whatever is true.</p>
+    </aside>
+  </div>
+
+  <div class="row"><div class="page"><div class="grassline"></div></div><div></div></div>
+
+  <!-- BEYOND CODE -->
+  <div class="row">
+    <div class="page">
+      <section class="sec">
+        <div class="kicker">The darkroom</div>
+        <h2>Away from the keyboard</h2>
+        <div class="beyond">
+          <div class="panel catcard">
+            <div class="sleepy" aria-hidden="true">
+              <div class="cat"><b class="tail"></b><b class="body"></b><b class="head"></b></div>
+              <span class="zz">z z</span>
+            </div>
+            <h3 class="px" style="margin:0;font-size:22px">Lonnie Lorrem</h3>
+            <p style="margin:0;font-size:13.5px;color:var(--dim)">Lives here too. She's the one you'll play as in the 3D town.</p>
+          </div>
+          <div class="photos">
+            <div class="photo">Your photo</div>
+            <div class="photo">Your photo</div>
+            <div class="photo">Your photo</div>
+          </div>
+        </div>
+        <p class="lede">I also take photos and make short videos. <em class="todo">One line on what you like to shoot</em></p>
+      </section>
+    </div>
+    <aside class="note">
+      <span class="tag new">New</span>
+      <h4>Away from the keyboard</h4>
+      <p>Your cat as a napping block model, and three of your own photos in print-style frames.</p>
+      <p>The photos stay hidden until you add them, so the page never shows empty boxes. With no photos, the cat card fills the row.</p>
+    </aside>
+  </div>
+
+  <div class="row"><div class="page"><div class="grassline"></div></div><div></div></div>
+
+  <!-- STACK -->
+  <div class="row" id="stack">
+    <div class="page">
+      <section class="sec">
+        <div class="kicker">The toolbox</div>
+        <h2>What I work with</h2>
+        <div class="stack">
+          <div class="group">Front end and mobile</div>
+          <span class="slot"><i style="background:#3FB8C9"></i>React</span>
+          <span class="slot"><i style="background:#5AA9E6"></i>React Native</span>
+          <span class="slot"><i style="background:#4A7FD1"></i>TypeScript</span>
+          <span class="slot"><i style="background:#E7E2D6"></i>Next.js</span>
+          <span class="slot"><i style="background:#4FB286"></i>Vue.js</span>
+          <div class="group">Back end and data</div>
+          <span class="slot"><i style="background:#6E9A3E"></i>Node.js</span>
+          <span class="slot"><i style="background:#E8475F"></i>NestJS</span>
+          <span class="slot"><i style="background:#F2675A"></i>Laravel</span>
+          <span class="slot"><i style="background:#5B83B5"></i>PostgreSQL</span>
+          <span class="slot"><i style="background:#D99A3C"></i>MySQL</span>
+          <div class="group">Tools</div>
+          <span class="slot"><i style="background:#3D9BD9"></i>Docker</span>
+          <span class="slot"><i style="background:#FFD34E"></i>Linux</span>
+        </div>
+      </section>
+    </div>
+    <aside class="note">
+      <span class="tag keep">Kept, much shorter</span>
+      <h4>What I work with</h4>
+      <p>12 tools in three groups, down from 20. No years and no gold "core" frames, so nothing reads as "only does React and Laravel".</p>
+      <p>Dropped: PHP, JavaScript, SQL, NoSQL, HTML/CSS, Git, ChartJS, Atlassian. They're implied by the rest or too basic to list.</p>
+      <p>Once you've used an AI tool for real (an LLM API, a vector store), it gets its own group.</p>
+    </aside>
+  </div>
+
+  <div class="row"><div class="page"><div class="grassline"></div></div><div></div></div>
+
+  <!-- CONTACT -->
+  <div class="row" id="contact">
+    <div class="page">
+      <section class="sec">
+        <div class="post">
+          <div>
+            <div class="kicker">The post office</div>
+            <h2>Let's talk</h2>
+            <p class="lede">Hiring for a software or AI developer? Or just want to say hi to Lonnie? Email is the fastest way to reach me.</p>
+            <div class="mailrow">
+              <span class="mail">your email address</span>
+              <button class="btn" type="button" id="copy">Copy email</button>
+            </div>
+            <div class="ctas" style="margin-top:12px">
+              <a class="btn stone" href="#">LinkedIn</a>
+              <a class="btn stone" href="#">GitHub</a>
+            </div>
+          </div>
+          <div class="mailbox" aria-hidden="true"><div class="boxtop"></div><div class="flag"></div><div class="post-leg"></div></div>
+        </div>
+      </section>
+      <footer class="footer"><span>© 2026 Husny Musharraf</span><span>Drawn in blocks, no cats were harmed</span></footer>
+    </div>
+    <aside class="note">
+      <span class="tag keep">Kept, simpler</span>
+      <h4>Let's talk</h4>
+      <p>Your email as text plus a Copy button (it still works when an email app isn't set up), then LinkedIn and GitHub. A block mailbox sits beside it.</p>
+      <p>Still no phone number or address, and the email stays encoded in the page source.</p>
+    </aside>
+  </div>
+
+  <!-- AFTER -->
+  <div class="after">
+    <section class="panel">
+      <h2>Left out on purpose</h2>
+      <ul>
+        <li><b>Job bullets, dates and titles.</b> Your PDF has these; the page shows the stories instead.</li>
+        <li><b>Education and GPA.</b> Kept off the page. Easy to add back as one line if you want it.</li>
+        <li><b>Achievements list and years per skill.</b></li>
+        <li><b>The /resume page.</b> It sends visitors to this page, so old links in your PDF still work.</li>
+        <li><b>Empty sections.</b> Anything you haven't filled in stays hidden.</li>
+      </ul>
+    </section>
+    <section class="panel">
+      <h2>What you'll need to write</h2>
+      <ul>
+        <li><b>Four results</b> for the "Things I've built" cards. Numbers are best.</li>
+        <li><b>"How I work"</b>, rewritten in your own voice. My draft is a starting point.</li>
+        <li><b>"Now":</b> what you're building and learning, and where you'll work from.</li>
+        <li><b>One line</b> about your photography, plus three photos when you're ready.</li>
+        <li><b>For each side project:</b> a UI screenshot, an updated description and a GitHub link.</li>
+      </ul>
+      <p style="margin:10px 0 0;font-size:13px;color:var(--dim)">I can build it with these marked as drafts. The release check stops it going live until they're filled in.</p>
+    </section>
+  </div>
+
+  <section class="panel decide">
+    <h2>After this page</h2>
+    <ol>
+      <li><b>Ask Lobo:</b> the chat about you and your projects. Its own design page first.</li>
+      <li><b>The 3D town game:</b> Yarn Trail (8 yarn balls, each unlocking a fact about you), then Photo Quest (photograph 6 landmarks to fill an album with your photos). Also its own design page first.</li>
+    </ol>
+  </section>
+
+</div>
+
+<script>
+  document.getElementById('copy').addEventListener('click', function (e) {
+    var btn = e.currentTarget;
+    var text = document.querySelector('.mail').textContent;
+    function done(label) { btn.textContent = label; setTimeout(function () { btn.textContent = 'Copy email'; }, 1600); }
+    try {
+      navigator.clipboard.writeText(text).then(function () { done('Copied'); }, function () { selectMail(); done('Press Ctrl+C'); });
+    } catch (err) { selectMail(); done('Press Ctrl+C'); }
+    function selectMail() {
+      var r = document.createRange(); r.selectNodeContents(document.querySelector('.mail'));
+      var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+    }
+  });
+</script>
