@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { features } from '../../content/features'
 
 const MAILTO = 'a[href="mailto:husny.sk@gmail.com"]'
 
@@ -94,25 +95,49 @@ test.describe('motion', () => {
   })
 })
 
-test('Play as my cat opens the town with a ready canvas', async ({ page }) => {
-  await page.goto('/')
-  const play = page.getByRole('link', { name: 'Play as my cat' })
-  await expect(play).toHaveAttribute('href', '/play')
-  await expect(play).toHaveAttribute('data-umami-event', 'play-start')
-  await play.click()
-  await expect(page).toHaveURL(/\/play$/)
-  await expect(page.locator('#game-root[data-state="ready"] canvas')).toBeVisible({ timeout: 20_000 })
+test.describe('while the town is closed', () => {
+  test.skip(features.play, 'the town is open')
+
+  test('Play says "Coming soon" on hover and keyboard focus, and goes nowhere', async ({ page }) => {
+    await page.goto('/')
+    const soon = page.getByRole('link', { name: 'Play as my cat' })
+    const tip = page.getByRole('tooltip', { name: 'Coming soon' })
+    await expect(soon).toHaveAttribute('aria-disabled', 'true')
+    await expect(page.locator('a[href="/play"]')).toHaveCount(0)
+    await soon.hover()
+    await expect(tip).toHaveCSS('opacity', '1')
+    // force: Playwright refuses to click aria-disabled elements, but a visitor can, and nothing must happen
+    await soon.click({ force: true })
+    await expect(page).toHaveURL(/\/$/)
+    await page.mouse.move(0, 0)
+    await soon.focus()
+    await expect(tip).toHaveCSS('opacity', '1')
+  })
 })
 
-test('the landing play bar completes once the bundle is warm', async ({ page }) => {
-  await page.goto('/')
-  await expect(page.locator('[data-loadbar]')).toHaveAttribute('data-state', 'ready', { timeout: 30_000 })
-})
+test.describe('once the town is open', () => {
+  test.skip(!features.play, 'the town is closed: Play shows "Coming soon"')
 
-test('the landing play link works without JavaScript', async ({ browser }) => {
-  const ctx = await browser.newContext({ javaScriptEnabled: false })
-  const page = await ctx.newPage()
-  await page.goto('/')
-  await expect(page.getByRole('link', { name: 'Play as my cat' })).toHaveAttribute('href', '/play')
-  await ctx.close()
+  test('Play as my cat opens the town with a ready canvas', async ({ page }) => {
+    await page.goto('/')
+    const play = page.getByRole('link', { name: 'Play as my cat' })
+    await expect(play).toHaveAttribute('href', '/play')
+    await expect(play).toHaveAttribute('data-umami-event', 'play-start')
+    await play.click()
+    await expect(page).toHaveURL(/\/play$/)
+    await expect(page.locator('#game-root[data-state="ready"] canvas')).toBeVisible({ timeout: 20_000 })
+  })
+
+  test('the landing play bar completes once the bundle is warm', async ({ page }) => {
+    await page.goto('/')
+    await expect(page.locator('[data-loadbar]')).toHaveAttribute('data-state', 'ready', { timeout: 30_000 })
+  })
+
+  test('the landing play link works without JavaScript', async ({ browser }) => {
+    const ctx = await browser.newContext({ javaScriptEnabled: false })
+    const page = await ctx.newPage()
+    await page.goto('/')
+    await expect(page.getByRole('link', { name: 'Play as my cat' })).toHaveAttribute('href', '/play')
+    await ctx.close()
+  })
 })

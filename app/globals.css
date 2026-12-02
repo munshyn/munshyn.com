@@ -136,6 +136,86 @@ body {
   transform: translateY(2px);
 }
 
+/* Play while the town is closed (PlaySoon): a dimmed panel-coloured button that goes nowhere,
+   with a lantern "Coming soon" bubble above it on hover or keyboard focus. */
+.soon-wrap {
+  position: relative;
+  display: inline-flex;
+}
+.btn-soon,
+.btn-soon:hover,
+.btn-soon:active {
+  background: var(--color-plum);
+  color: var(--color-dim);
+  cursor: not-allowed;
+  transform: none;
+  box-shadow:
+    inset var(--px) var(--px) 0 var(--color-plum-hi),
+    inset calc(var(--px) * -1) calc(var(--px) * -1) 0 var(--color-plum-lo),
+    0 0 0 var(--px) var(--color-ink);
+}
+.btn-soon:focus-visible {
+  box-shadow:
+    inset var(--px) var(--px) 0 var(--color-plum-hi),
+    inset calc(var(--px) * -1) calc(var(--px) * -1) 0 var(--color-plum-lo),
+    0 0 0 var(--px) var(--color-lantern);
+}
+.soon-tip {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 6px);
+  transform: translate(-50%, 4px);
+  font-family: var(--font-display);
+  font-size: 18px;
+  line-height: 1;
+  white-space: nowrap;
+  padding: 5px 10px 6px;
+  background: var(--color-lantern);
+  color: var(--color-ink);
+  box-shadow: 0 0 0 3px var(--color-ink);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 120ms ease-out,
+    transform 120ms ease-out;
+  z-index: 3;
+}
+/* the little pixel tail under the bubble */
+.soon-tip::after {
+  content: '';
+  position: absolute;
+  left: calc(50% - 4px);
+  top: 100%;
+  width: 8px;
+  height: 6px;
+  background: var(--color-lantern);
+  box-shadow: 3px 0 0 var(--color-ink), -3px 0 0 var(--color-ink), 0 3px 0 var(--color-ink);
+}
+.soon-wrap:hover .soon-tip,
+.soon-wrap:focus-within .soon-tip {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+/* touch screens have no hover: show it as a small tag pinned to the button's own corner,
+   so the button never looks broken and the tag never covers a neighbouring button */
+@media (hover: none) {
+  .soon-tip,
+  .soon-wrap:hover .soon-tip,
+  .soon-wrap:focus-within .soon-tip {
+    opacity: 1;
+    left: auto;
+    right: -2px;
+    bottom: auto;
+    top: -10px;
+    transform: none;
+    font-size: 14px;
+    padding: 3px 6px 4px;
+  }
+  .soon-tip::after {
+    display: none;
+  }
+}
+
 /* Keycap (ported from mockup .key) */
 .keycap {
   font-family: var(--font-display);

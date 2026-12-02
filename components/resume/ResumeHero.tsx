@@ -2,6 +2,7 @@ import type { Cat, Contact, Features, Profile, Role, Skill } from '@/content/typ
 import { Bevel } from '@/components/ui/Bevel';
 import { Button } from '@/components/ui/Button';
 import { IsoArt } from '@/components/ui/IsoArt';
+import { PlaySoon } from '@/components/ui/PlaySoon';
 import { EmailLink } from '@/components/contact/EmailLink';
 import { yardMini } from '@/lib/voxel/models/yard';
 import { factChips } from './facts';
@@ -46,10 +47,12 @@ export function ResumeHero({ profile, contact, features, cats, roles, skills }: 
               LinkedIn
             </Button>
           )}
-          {features.play && (
+          {features.play ? (
             <Button href="/play" variant="stone" data-umami-event="play-start">
               Play as my cat
             </Button>
+          ) : (
+            <PlaySoon />
           )}
         </div>
       </div>

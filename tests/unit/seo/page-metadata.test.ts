@@ -15,7 +15,7 @@ describe('SITE_URL', () => {
     const { SITE_URL } = await import('@/lib/site')
     const { default: sitemap } = await import('@/app/sitemap')
     expect(SITE_URL).toBe('https://example.dev')
-    expect(sitemap().map((e) => e.url)).toEqual(['https://example.dev/', 'https://example.dev/resume', 'https://example.dev/play'])
+    expect(sitemap().map((e) => e.url).slice(0, 2)).toEqual(['https://example.dev/', 'https://example.dev/resume'])
     vi.unstubAllEnvs()
   })
 })

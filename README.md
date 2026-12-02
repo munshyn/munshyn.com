@@ -4,7 +4,7 @@ The personal portfolio of **Husny Musharraf**, a software engineer. It's built a
 
 - **`/`**: the landing page. A cat yard at dusk: my cats walk, nap and blink among voxel props under a drifting teal sky, with my name, role and pitch beside it. All CSS motion, off when reduced motion is requested.
 - **`/resume`**: a plain, fast résumé for recruiters. Experience is a quest log, skills are an inventory, projects are things I've built, and there are achievements and my cats.
-- **`/play`**: a 3D town you explore as Lonnie, with WASD on desktop and a joystick on mobile. Every shop sign and poster is part of my résumé.
+- **`/play`** *(coming soon)*: a 3D town you explore as Lonnie, with WASD on desktop and a joystick on mobile. Every shop sign and poster is part of my résumé. It's built but closed for now (`content/features.ts`).
 
 ## Highlights
 
@@ -115,7 +115,7 @@ Edit the files in `content/`, not the components.
 | `cats.ts` | One entry per cat, shown as a named block model. Add an optional `coat` of 6-digit hex colours to give a cat its own look |
 | `ai.ts`, `media.ts` | AI projects and photos/videos. Their sections stay hidden while these are empty |
 | `contact.ts` | Email, LinkedIn, GitHub, résumé PDF |
-| `features.ts` | Feature flags (e.g. `play` for the 3D town) |
+| `features.ts` | Feature flags. `play` opens the 3D town. While it's `false`, the Play buttons say "Coming soon" and `/play` redirects home |
 
 `types.ts` defines the shapes, `validate.ts` checks them, and `index.ts` combines everything. Optional links and sections disappear when they're empty, so there are no dead links or empty headings.
 

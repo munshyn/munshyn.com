@@ -46,10 +46,15 @@ describe('Hero', () => {
     render(<Hero content={fixture} />);
     expect(screen.getByRole('link', { name: 'Email me' })).toBeTruthy();
   });
-  it('no Play button when features.play is false', () => {
-    render(<Hero content={{ ...fixture, features: { play: false } }} />);
-    expect(screen.queryByRole('link', { name: /play as my cat/i })).toBeNull();
-    expect(screen.queryByRole('button', { name: /play as my cat/i })).toBeNull();
+  it('shows a disabled "coming soon" Play, with no link to /play, when features.play is false', () => {
+    const { container } = render(<Hero content={{ ...fixture, features: { play: false } }} />);
+    const soon = screen.getByRole('link', { name: /play as my cat/i });
+    expect(soon.getAttribute('href')).toBeNull();
+    expect(soon.getAttribute('aria-disabled')).toBe('true');
+    expect(screen.getByRole('tooltip').textContent).toBe('Coming soon');
+    expect(soon.getAttribute('aria-describedby')).toBe(screen.getByRole('tooltip').id);
+    expect(container.querySelector('a[href="/play"]')).toBeNull();
+    expect(container.querySelector('[data-loadbar]')).toBeNull();
   });
   it('shows Play as the lantern button and switches the résumé link to stone', () => {
     render(<Hero content={{ ...fixture, features: { play: true } }} />);

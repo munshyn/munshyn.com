@@ -127,9 +127,11 @@ describe('ContactBlock', () => {
 
 describe('Cats', () => {
   it('renders each cat as a named block model', () => {
+    // Use whatever the first shipped cat is called, so renaming a cat in content never breaks this test.
+    const name = content.cats[0].name;
     render(<Cats cats={content.cats} />);
-    expect(screen.getByText('Lonnie Lorem')).toBeTruthy();
-    expect(screen.getByRole('img', { name: 'Lonnie Lorem, a silver tabby Scottish Fold in blocks' })).toBeTruthy();
+    expect(screen.getByText(name)).toBeTruthy();
+    expect(screen.getByRole('img', { name: `${name}, a silver tabby Scottish Fold in blocks` })).toBeTruthy();
     expect(document.querySelector('img')).toBeNull();
   });
   it('says "My cat" for one cat and "My cats" for several', () => {
@@ -181,8 +183,15 @@ describe('ResumeHero play link', () => {
     expect(a.getAttribute('href')).toBe('/play');
     expect(a.getAttribute('data-umami-event')).toBe('play-start');
   });
-  it('is on in the shipped content', () => {
-    expect(content.features.play).toBe(true);
+  it('shows a disabled "coming soon" Play when the town is closed', () => {
+    const { container } = render(<ResumeHero profile={content.profile} contact={content.contact} features={{ play: false }} cats={content.cats} roles={content.roles} skills={content.skills} />);
+    const soon = screen.getByRole('link', { name: /play as my cat/i });
+    expect(soon.getAttribute('aria-disabled')).toBe('true');
+    expect(screen.getByRole('tooltip').textContent).toBe('Coming soon');
+    expect(container.querySelector('a[href="/play"]')).toBeNull();
+  });
+  it('is closed in the shipped content until the town launches', () => {
+    expect(content.features.play).toBe(false);
   });
 });
 

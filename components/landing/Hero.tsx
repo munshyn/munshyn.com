@@ -1,5 +1,6 @@
 import type { Content } from '@/content/types';
 import { Button } from '@/components/ui/Button';
+import { PlaySoon } from '@/components/ui/PlaySoon';
 import { PlayButton } from './PlayButton';
 import { ContactLinks } from '@/components/contact/ContactLinks';
 import { CatYard } from './CatYard';
@@ -22,6 +23,7 @@ export function Hero({ content }: { content: Content }) {
           >
             Read the résumé
           </Button>
+          {!content.features.play && <PlaySoon />}
           <ContactLinks contact={content.contact} variant="buttons" />
         </div>
       </div>
