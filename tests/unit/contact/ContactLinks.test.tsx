@@ -17,6 +17,14 @@ describe('EmailLink', () => {
   });
 });
 
+describe('EmailLink id', () => {
+  it('emits an escaped id on the anchor', () => {
+    const { container } = render(<EmailLink email="a@b.co" id={'x"y'} />);
+    expect(container.querySelector('a')?.getAttribute('id')).toBe('x"y');
+    expect(renderToStaticMarkup(<EmailLink email="a@b.co" id="contact-email" />)).toContain('id="contact-email"');
+  });
+});
+
 describe('ContactLinks', () => {
   it('hides absent links', () => {
     render(<ContactLinks contact={{ ...base, github: undefined, resumeUrl: 'TODO x' }} variant="buttons" />);

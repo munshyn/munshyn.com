@@ -7,11 +7,12 @@ type Props = {
   children?: string;
   className?: string;
   variant?: 'lantern' | 'stone';
+  id?: string;
 };
 
 const escapeAttr = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
-export function EmailLink({ email, children, className = '', variant }: Props): ReactNode {
+export function EmailLink({ email, children, className = '', variant, id }: Props): ReactNode {
   const encoded = encodeEmail(email);
   const classes = [variant ? `btn ${variant === 'stone' ? 'btn-stone' : ''}` : '', className]
     .join(' ')
@@ -20,6 +21,7 @@ export function EmailLink({ email, children, className = '', variant }: Props): 
   const label = children !== undefined ? escapeText(children) : encoded;
   const html =
     `<a href="mailto:${encoded}"` +
+    (id ? ` id="${escapeAttr(id)}"` : '') +
     (classes ? ` class="${escapeAttr(classes)}"` : '') +
     ` data-umami-event="contact-email">${label}</a>`;
   return <span style={{ display: 'contents' }} dangerouslySetInnerHTML={{ __html: html }} />;
