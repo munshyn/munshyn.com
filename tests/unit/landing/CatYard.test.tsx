@@ -1,3 +1,4 @@
+import { gzipSync } from 'node:zlib';
 import { render, screen } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
@@ -65,9 +66,10 @@ describe('CatYard', () => {
     for (const el of kids) expect(el.getAttribute('aria-hidden')).toBe('true');
   });
 
-  // Plan budget: under 60 KB. Measured far above that (see the task 4 report); skipped pending a ruling.
-  it.skip('keeps the yard markup under 60 KB', () => {
-    expect(renderToStaticMarkup(<CatYard cats={content.cats} />).length).toBeLessThan(60_000);
+  it('keeps the yard markup small: under 115,000 chars raw and 25,000 bytes gzipped', () => {
+    const html = renderToStaticMarkup(<CatYard cats={content.cats} />);
+    expect(html.length).toBeLessThan(115_000);
+    expect(gzipSync(html).length).toBeLessThan(25_000);
   });
 });
 

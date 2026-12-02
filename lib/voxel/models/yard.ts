@@ -23,16 +23,23 @@ const BOX = '#C9955A';
 
 const deckColor = (x: number) => (x % 3 === 0 ? '#93673F' : '#A87B4F');
 
-function grass(arr: Voxel[], w: number, d: number, deckX: number, deckW: number, deckD: number): void {
-  for (let x = 0; x < w; x++)
-    for (let y = 0; y < d; y++) {
+/**
+ * Lawn with a wooden deck. `tile` 2 lays 2x2x2 blocks sunk one unit (z -1..1) so the top stays at z = 1,
+ * which keeps the markup small; the colour is picked per tile from its origin, so it still reads as a checker.
+ */
+function grass(arr: Voxel[], w: number, d: number, deckX: number, deckW: number, deckD: number, tile: 1 | 2 = 1): void {
+  for (let x = 0; x < w; x += tile)
+    for (let y = 0; y < d; y += tile) {
       const onDeck = x >= deckX && x < deckX + deckW && y < deckD;
+      const k = x / tile;
+      const j = y / tile;
       add(
         arr,
         x,
         y,
-        0,
-        onDeck ? deckColor(x) : (x * 7 + y * 3) % 5 === 0 ? '#5F8A35' : (x + y) % 2 ? '#6E9A3E' : '#679339',
+        1 - tile,
+        onDeck ? deckColor(k) : (k * 7 + j * 3) % 5 === 0 ? '#5F8A35' : (k + j) % 2 ? '#6E9A3E' : '#679339',
+        tile === 1 ? {} : { s: tile },
       );
     }
 }
@@ -63,9 +70,10 @@ function yarnBall(x: number, y: number): Voxel[] {
 
 export function yardScene(): YardLayers {
   const base: Voxel[] = [];
-  grass(base, W, D, 1, 12, 6);
-  // grass tufts, kept off both lanes (front y 11..13, mid y 5..7)
-  for (const [x, y] of [[14, 9], [15, 9], [14, 10], [36, 13], [42, 6], [14, 0], [27, 0], [28, 0], [43, 1]])
+  grass(base, W, D, 1, 12, 6, 2);
+  // grass tufts, kept off both lanes (front y 11..13, mid y 5..7) and off even/even cells,
+  // where a tuft would sit on a 2x2 tile's origin and hide that tile's top face
+  for (const [x, y] of [[14, 9], [15, 9], [15, 10], [36, 13], [43, 6], [15, 0], [27, 0], [28, 1], [43, 1]])
     add(base, x, y, 1, '#4F7A2C');
 
   const back: Voxel[] = [];

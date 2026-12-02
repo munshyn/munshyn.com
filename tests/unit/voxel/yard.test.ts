@@ -38,6 +38,13 @@ describe('yard scene', () => {
       }
     }
   });
+  it('lays the lawn as 2x2 tiles topped at z = 1, with no tuft hiding a tile top', () => {
+    const tiles = scene.base.filter((v) => v.s === 2);
+    expect(tiles).toHaveLength(22 * 7);
+    expect(tiles.every((v) => v.z === -1 && v.x % 2 === 0 && v.y % 2 === 0)).toBe(true);
+    const tufts = scene.base.filter((v) => v.s === undefined);
+    expect(tufts.every((v) => v.z === 1 && !(v.x % 2 === 0 && v.y % 2 === 0))).toBe(true);
+  });
   it('seats the perch cat on the bed (tail may hang off)', () => {
     const bed = new Set(scene.back.filter((v) => v.z === 9).map((v) => xy(v.x, v.y)));
     for (const v of catModel(YARD_PERCH, 1, undefined, { sleeping: true }).filter((q) => q.x >= YARD_PERCH.x))
