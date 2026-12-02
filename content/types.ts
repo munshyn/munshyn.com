@@ -15,7 +15,7 @@ export type AIProject = Project & { status: 'live' | 'wip' };
 export type Education = { school: string; degree: string; start: string; end: string; grade: string };
 export type Achievement = { title: string; detail: string; glyph: string; tone: 'lantern' | 'moss' };
 export type Media = { kind: 'photo' | 'video'; src: string; caption?: string; width: number; height: number };
-export type CatCoat = { base: string; light: string; stripe: string; muzzle: string; eyes: string; collar: string; bell: string };
+export type CatCoat = { base: string; light: string; stripe: string; muzzle: string; eyes: string; collar: string };
 export type Cat = { name: string; coat?: CatCoat };
 export type Profile = {
   name: string;

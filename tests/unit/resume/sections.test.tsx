@@ -88,7 +88,7 @@ describe('Cats', () => {
     expect(screen.getByRole('heading', { name: 'My cats' })).toBeTruthy();
   });
   it('uses a custom coat colour in the SVG', () => {
-    const coat = { base: '#FF0000', light: '#00FF00', stripe: '#0000FF', muzzle: '#FFFFFF', eyes: '#123456', collar: '#654321', bell: '#ABCDEF' };
+    const coat = { base: '#FF0000', light: '#00FF00', stripe: '#0000FF', muzzle: '#FFFFFF', eyes: '#123456', collar: '#654321' };
     const { container } = render(<Cats cats={[{ name: 'Rusty', coat }]} />);
     expect(screen.getByRole('img', { name: 'Rusty in blocks' })).toBeTruthy();
     // base #FF0000 top face is shaded 1.12 -> rgb(255,0,0)

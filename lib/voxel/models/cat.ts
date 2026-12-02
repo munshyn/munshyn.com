@@ -8,22 +8,39 @@ export const DEFAULT_COAT: CatCoat = {
   stripe: '#4B4F57',
   muzzle: '#E4E6E3',
   eyes: '#E8A53A',
-  collar: '#15121C',
-  bell: '#E7ECEF',
+  collar: '#0E171B',
 };
 
-/** The silver classic tabby: folded ears, amber eyes, black collar, silver bell. Faces +x. */
-export function catModel(origin: Origin, scale: 1 | 0.5 = 1, coat: CatCoat = DEFAULT_COAT): Voxel[] {
+export type CatOptions = { facing?: 'east' | 'west'; sleeping?: boolean; parts?: boolean };
+
+/**
+ * The silver classic tabby: folded ears, amber eyes, dark collar. Faces +x ('east') by default;
+ * 'west' mirrors local x (x -> 6 - x). `parts` tags legs, tail and eyes with cat-* classes.
+ */
+export function catModel(
+  origin: Origin,
+  scale: 1 | 0.5 = 1,
+  coat: CatCoat = DEFAULT_COAT,
+  opts: CatOptions = {},
+): Voxel[] {
+  const { facing = 'east', sleeping = false, parts = false } = opts;
   const SIL = coat.base;
   const SIL2 = coat.light;
   const STR = coat.stripe;
   const PALE = coat.muzzle;
   const arr: Voxel[] = [];
-  const A = (x: number, y: number, z: number, c: string, o: Partial<Voxel> = {}) =>
-    add(arr, origin.x + x * scale, origin.y + y * scale, origin.z + z * scale, c, { s: scale, ...o });
+  const A = (x: number, y: number, z: number, c: string, o: Partial<Voxel> = {}, cls?: string) => {
+    const lx = facing === 'west' ? 6 - x : x;
+    add(arr, origin.x + lx * scale, origin.y + y * scale, origin.z + z * scale, c, {
+      s: scale,
+      ...o,
+      ...(parts && cls ? { cls } : {}),
+    });
+  };
 
   // legs
-  for (const [x, y] of [[0, 0], [0, 2], [4, 0], [4, 2]]) A(x, y, 0, SIL2);
+  for (const [x, y] of [[0, 0], [0, 2], [4, 0], [4, 2]])
+    A(x, y, 0, SIL2, {}, (x === 0) === (y === 0) ? 'cat-leg-a' : 'cat-leg-b');
   // body
   for (let x = 0; x < 5; x++)
     for (let y = 0; y < 3; y++)
@@ -41,19 +58,20 @@ export function catModel(origin: Origin, scale: 1 | 0.5 = 1, coat: CatCoat = DEF
         if (x === 7 && z === 2) c = PALE; // muzzle
         A(x, y, z, c);
       }
-  A(7, 0, 3, coat.eyes, { glow: true }); // amber eyes
-  A(7, 2, 3, coat.eyes, { glow: true });
+  // amber eyes, shut (stripe colour, no glow) when sleeping
+  for (const y of [0, 2])
+    if (sleeping) A(7, y, 3, STR);
+    else A(7, y, 3, coat.eyes, { glow: true }, 'cat-eye');
   A(7, 1, 2, '#D9A3A0'); // nose
   // folded ears: low flat blocks
   A(6, 0, 5, STR);
   A(6, 2, 5, STR);
-  // collar + bell
+  // collar
   for (let y = 0; y < 3; y++) A(5, y, 2, coat.collar);
-  A(8, 1, 1, coat.bell);
   // tail, banded with dark tip
-  A(-1, 1, 2, SIL);
-  A(-2, 1, 3, STR);
-  A(-2, 1, 4, SIL);
-  A(-2, 1, 5, STR);
+  A(-1, 1, 2, SIL, {}, 'cat-tail');
+  A(-2, 1, 3, STR, {}, 'cat-tail');
+  A(-2, 1, 4, SIL, {}, 'cat-tail');
+  A(-2, 1, 5, STR, {}, 'cat-tail cat-tail-tip');
   return arr;
 }
