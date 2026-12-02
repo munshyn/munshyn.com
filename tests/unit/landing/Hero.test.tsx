@@ -25,9 +25,22 @@ describe('Hero', () => {
     expect(h1.textContent).toBe('Husny Musharraf');
     expect(h1.previousElementSibling?.textContent).toBe("Hi, I'm");
   });
-  it('shows the pitch', () => {
+  it('shows the headline and pitch as one paragraph', () => {
     render(<Hero content={fixture} />);
-    expect(screen.getByText(fixture.profile.pitch)).toBeTruthy();
+    expect(screen.getByText(`${fixture.profile.headline} ${fixture.profile.pitch}`)).toBeTruthy();
+  });
+  it('shows the open-to badge', () => {
+    render(<Hero content={fixture} />);
+    expect(screen.getByText(fixture.profile.openTo)).toBeTruthy();
+  });
+  it('links See my work to #work and no longer links the résumé', () => {
+    const { container } = render(<Hero content={fixture} />);
+    expect(screen.getByRole('link', { name: 'See my work' }).getAttribute('href')).toBe('#work');
+    expect(container.querySelector('a[href^="/resume"]')).toBeNull();
+  });
+  it('has a scroll cue hidden from assistive tech', () => {
+    const { container } = render(<Hero content={fixture} />);
+    expect(container.querySelector('.home-cue')?.getAttribute('aria-hidden')).toBe('true');
   });
   it('shows the role under the name', () => {
     render(<Hero content={fixture} />);
@@ -37,10 +50,6 @@ describe('Hero', () => {
   it('renders the cat yard with a label', () => {
     render(<Hero content={fixture} />);
     expect(screen.getByRole('img', { name: /cat yard at dusk/ })).toBeTruthy();
-  });
-  it('links to the résumé', () => {
-    render(<Hero content={fixture} />);
-    expect(screen.getByRole('link', { name: 'Read the résumé' }).getAttribute('href')).toBe('/resume');
   });
   it('has an email contact link', () => {
     render(<Hero content={fixture} />);
@@ -56,30 +65,36 @@ describe('Hero', () => {
     expect(container.querySelector('a[href="/play"]')).toBeNull();
     expect(container.querySelector('[data-loadbar]')).toBeNull();
   });
-  it('shows Play as the lantern button and switches the résumé link to stone', () => {
+  it('shows Play as the lantern button and See my work as stone', () => {
     render(<Hero content={{ ...fixture, features: { play: true } }} />);
     const play = screen.getByRole('link', { name: /play as my cat/i });
     expect(play.getAttribute('href')).toBe('/play');
     expect(play.getAttribute('data-umami-event')).toBe('play-start');
     expect(play.className).toContain('btn');
     expect(play.className).not.toContain('btn-stone');
-    expect(screen.getByRole('link', { name: 'Read the résumé' }).className).toContain('btn-stone');
+    expect(screen.getByRole('link', { name: 'See my work' }).className).toContain('btn-stone');
   });
-  it('keeps the résumé link as the lantern button without Play', () => {
+  it('keeps See my work as the lantern button without Play', () => {
     render(<Hero content={{ ...fixture, features: { play: false } }} />);
-    expect(screen.getByRole('link', { name: 'Read the résumé' }).className).not.toContain('btn-stone');
+    expect(screen.getByRole('link', { name: 'See my work' }).className).not.toContain('btn-stone');
   });
 });
 
 describe('SiteNav', () => {
-  it('hides Photos when media is empty', () => {
+  const photo = [{ kind: 'photo' as const, src: '/a.jpg', width: 1, height: 1 }];
+  it('links to on-page anchors, with no /resume hrefs', () => {
+    const { container } = render(<SiteNav content={{ ...fixture, media: [] }} />);
+    expect(screen.getByRole('link', { name: 'Work' }).getAttribute('href')).toBe('#work');
+    expect(screen.getByRole('link', { name: 'Projects' }).getAttribute('href')).toBe('#projects');
+    expect(screen.getByRole('link', { name: 'Contact' }).getAttribute('href')).toBe('#contact');
+    expect(container.querySelector('a[href^="/resume"]')).toBeNull();
+  });
+  it('hides Photos when media has no photo', () => {
     render(<SiteNav content={{ ...fixture, media: [] }} />);
     expect(screen.queryByRole('link', { name: 'Photos' })).toBeNull();
-    expect(screen.getByRole('link', { name: 'Contact' }).getAttribute('href')).toBe('/resume#contact');
   });
-  it('shows Photos when media exists', () => {
-    const media = [{ kind: 'photo' as const, src: '/a.jpg', width: 1, height: 1 }];
-    render(<SiteNav content={{ ...fixture, media }} />);
-    expect(screen.getByRole('link', { name: 'Photos' }).getAttribute('href')).toBe('/resume#photos');
+  it('shows Photos (#beyond) when media has a photo', () => {
+    render(<SiteNav content={{ ...fixture, media: photo }} />);
+    expect(screen.getByRole('link', { name: 'Photos' }).getAttribute('href')).toBe('#beyond');
   });
 });

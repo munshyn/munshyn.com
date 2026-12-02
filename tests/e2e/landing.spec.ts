@@ -38,7 +38,7 @@ test('keyboard focus is visible', async ({ page }) => {
 
   // Controller ruling: .btn focus is a lantern box-shadow ring (outline none, notched clip-path).
   await page.goto('/')
-  const link = page.getByRole('link', { name: 'Read the résumé' })
+  const link = page.getByRole('link', { name: 'See my work' })
   for (let i = 0; i < 20; i++) {
     await page.keyboard.press('Tab')
     if (await link.evaluate((el) => el === document.activeElement)) break
@@ -51,7 +51,7 @@ test('keyboard focus is visible', async ({ page }) => {
 test('keyboard focus shows an outline in forced-colors mode', async ({ page }) => {
   await page.emulateMedia({ forcedColors: 'active' })
   await page.goto('/')
-  const link = page.getByRole('link', { name: 'Read the résumé' })
+  const link = page.getByRole('link', { name: 'See my work' })
   for (let i = 0; i < 20; i++) {
     await page.keyboard.press('Tab')
     if (await link.evaluate((el) => el === document.activeElement)) break

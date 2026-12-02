@@ -12,11 +12,14 @@ export const metadata: Metadata = pageMetadata({
 
 export default function Home() {
   return (
-    <SkyBackdrop className="landing-sky" life>
+    <div className="home">
       <SiteNav content={content} />
       <main id="main" tabIndex={-1}>
-        <Hero content={content} />
+        <SkyBackdrop className="landing-sky" life>
+          <Hero content={content} />
+        </SkyBackdrop>
+        {/* Task 7 inserts SectionBar and the sections here */}
       </main>
-    </SkyBackdrop>
+    </div>
   );
 }

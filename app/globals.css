@@ -639,6 +639,86 @@ body {
 main:focus {
   outline: none;
 }
+/* Home: one long scroll. The nav floats over the sky, as it did when it lived inside it. */
+.home {
+  position: relative;
+}
+.home > .topnav {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  z-index: 3;
+  padding: 18px 24px 0 56px;
+}
+.home-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  margin-top: 12px;
+  padding: 4px 10px;
+  font-size: 13px;
+  color: var(--color-cream);
+  background: color-mix(in srgb, var(--color-well) 70%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-lantern) 60%, transparent);
+}
+.home-open-dot {
+  width: 8px;
+  height: 8px;
+  background: var(--color-moss);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-moss) 30%, transparent);
+}
+.home-cue {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 22px;
+  font-size: 12px;
+  color: var(--color-cream);
+  text-shadow: 2px 2px 0 var(--color-ink);
+}
+.home-cue::after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-right: 2px solid var(--color-lantern);
+  border-bottom: 2px solid var(--color-lantern);
+  transform: rotate(45deg);
+  animation: home-bob 1.6s ease-in-out infinite;
+}
+@keyframes home-bob {
+  50% {
+    transform: translateY(4px) rotate(45deg);
+  }
+}
+.hsec {
+  display: grid;
+  gap: 20px;
+  padding: 56px 40px;
+}
+.hsec-kicker {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 18px;
+  letter-spacing: 0.06em;
+  color: var(--color-glow);
+}
+.hsec h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 40px;
+  line-height: 1;
+  color: var(--color-lantern);
+}
+@media (max-width: 860px) {
+  .home > .topnav {
+    padding-left: 16px;
+  }
+  .hsec {
+    padding: 40px 18px;
+  }
+}
 @media (max-width: 860px) {
   .landing {
     grid-template-columns: 1fr;

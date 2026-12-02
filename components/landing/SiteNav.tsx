@@ -7,11 +7,11 @@ export function SiteNav({ content }: { content: Content }) {
       <span>{siteLabel(SITE_URL, content.profile.shortName)}</span>
       <span className="flex items-center">
         <span className="topnav-links">
-          <a href="/resume#builds">Projects</a>
-          <a href="/resume#quests">Experience</a>
-          {content.media.length > 0 && <a href="/resume#photos">Photos</a>}
+          <a href="#work">Work</a>
+          <a href="#projects">Projects</a>
+          {content.media.some((m) => m.kind === 'photo') && <a href="#beyond">Photos</a>}
         </span>
-        <a className="topnav-contact" href="/resume#contact">
+        <a className="topnav-contact" href="#contact">
           Contact
         </a>
       </span>
