@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 
-for (const path of ['/', '/resume']) {
+for (const path of ['/']) {
   test(`${path} has no axe violations`, async ({ page }) => {
     await page.goto(path)
     // Entrance animations fade text in; axe must not sample colors mid-fade.

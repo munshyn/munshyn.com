@@ -1,4 +1,5 @@
 'use client'
+/* eslint-disable @next/next/no-html-link-for-pages -- plain anchors on purpose, the repo ships no client-side Link */
 
 import { useEffect, useState } from 'react'
 import { content } from '@/content'
@@ -67,12 +68,12 @@ export function Hud() {
   const reduced = useReducedMotion()
   const [mapOpen, setMapOpen] = useState(false)
 
-  // R opens the résumé (the keycap on the button); same focus rules as the game keys
+  // R opens My work on the home page (the keycap on the button); same focus rules as the game keys
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.code !== 'KeyR' || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return
       if (shouldIgnoreKey(e.target, e.code) || useGame.getState().panel) return
-      window.location.assign('/resume')
+      window.location.assign('/#work')
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -110,8 +111,8 @@ export function Hud() {
       <Hotbar isMobile={isMobile} open={mapOpen} onClose={() => setMapOpen(false)} />
       <Toast isMobile={isMobile} />
       <div data-hud className="topbtns">
-        <a className="btn btn-stone hud-btn" href="/resume">
-          Résumé
+        <a className="btn btn-stone hud-btn" href="/#work">
+          My work
           {!isMobile && (
             <span aria-hidden="true">
               <Keycap>R</Keycap>

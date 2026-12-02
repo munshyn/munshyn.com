@@ -15,7 +15,7 @@ test('webgl unavailable shows fallback', async ({ page }) => {
   })
   await page.goto('/play')
   await expect(page.locator('[data-state="no-webgl"]')).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Read the résumé' })).toHaveAttribute('href', '/resume')
+  await expect(page.getByRole('link', { name: 'My work' })).toHaveAttribute('href', '/#work')
 })
 
 test('keyboard moves the cat', async ({ page }, info) => {
@@ -487,5 +487,5 @@ test('renderer creation failing after a successful probe still shows the fallbac
   })
   await page.goto('/play')
   await expect(page.locator('#game-root[data-state="no-webgl"]')).toBeVisible({ timeout: 10_000 })
-  await expect(page.getByRole('link', { name: 'Read the résumé' })).toHaveAttribute('href', '/resume')
+  await expect(page.getByRole('link', { name: 'My work' })).toHaveAttribute('href', '/#work')
 })

@@ -80,8 +80,10 @@ describe('models', () => {
   it('scenes build', () => {
     expect(heroScene().length).toBeGreaterThan(100);
     expect(catPortrait().length).toBeGreaterThan(50);
-    for (const s of ['home-server', 'vue-workshop', 'this-site', 'other']) {
+    for (const s of ['home-server', 'overwatch-editor', 'this-site', 'other']) {
       expect(buildThumb(s).length).toBeGreaterThan(5);
     }
+    // a slug with no dedicated thumbnail falls through to the generic crate
+    expect(buildThumb('overwatch-editor')).toEqual(buildThumb('other'));
   });
 });

@@ -8,13 +8,13 @@ describe('seo routes', () => {
   afterEach(() => {
     content.features.play = false
   })
-  it('sitemap lists the landing and resume pages, and leaves out /play while the town is closed', () => {
+  it('sitemap lists only the home page, and leaves out /play while the town is closed', () => {
     content.features.play = false
-    expect(sitemap().map((e) => e.url)).toEqual([`${SITE_URL}/`, `${SITE_URL}/resume`])
+    expect(sitemap().map((e) => e.url)).toEqual([`${SITE_URL}/`])
   })
   it('sitemap adds /play once the town opens', () => {
     content.features.play = true
-    expect(sitemap().map((e) => e.url)).toEqual([`${SITE_URL}/`, `${SITE_URL}/resume`, `${SITE_URL}/play`])
+    expect(sitemap().map((e) => e.url)).toEqual([`${SITE_URL}/`, `${SITE_URL}/play`])
   })
   it('robots allows everything and points at the sitemap', () => {
     const r = robots()

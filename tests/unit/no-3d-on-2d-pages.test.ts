@@ -2,15 +2,14 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative, resolve } from 'node:path'
 import { expect, test } from 'vitest'
 
-// The 2D pages (/ and /resume) must never pull in the 3D game code.
+// The 2D pages (/) must never pull in the 3D game code.
 // One exception, ruled by the controller: the landing PlayButton island may dynamically import
 // '@/world/Game' to warm the chunk. Nothing else.
 const targets = [
   'app/page.tsx',
   'app/layout.tsx',
-  'app/resume',
   'components/landing',
-  'components/resume',
+  'components/home',
   'components/ui',
   'components/contact',
 ]

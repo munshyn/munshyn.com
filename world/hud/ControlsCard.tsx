@@ -29,7 +29,7 @@ export function ControlsCard({ isMobile }: { isMobile: boolean }) {
             <Keycap>D</Keycap> walk <Keycap>Shift</Keycap> run
           </span>
           <span>
-            <Keycap>Space</Keycap> jump <Keycap>E</Keycap> read <Keycap>M</Keycap> meow <Keycap>R</Keycap> résumé
+            <Keycap>Space</Keycap> jump <Keycap>E</Keycap> read <Keycap>M</Keycap> meow <Keycap>R</Keycap> my work
           </span>
         </>
       )}

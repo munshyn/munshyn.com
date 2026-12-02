@@ -381,12 +381,12 @@ describe('Hud', () => {
     expect(document.activeElement).toBe(root);
     root.remove();
   });
-  it('the desktop controls card lists Shift (run) and R (résumé)', () => {
+  it('the desktop controls card lists Shift (run) and R (my work)', () => {
     render(<ControlsCard isMobile={false} />);
     expect(screen.getByText('Shift')).toBeInTheDocument();
     expect(screen.getByText('R')).toBeInTheDocument();
     expect(document.body.textContent).toMatch(/run/);
-    expect(document.body.textContent).toMatch(/résumé/);
+    expect(document.body.textContent).toMatch(/my work/);
   });
   it('renders the settings panel from the store and edits settings', () => {
     seed({ panel: { kind: 'settings' } });
@@ -399,9 +399,9 @@ describe('Hud', () => {
     fireEvent.click(within(dlg).getByLabelText('Reduced motion'));
     expect(useGame.getState().settings.reducedMotion).toBe(true);
   });
-  it('top-right has Résumé (link) and Contact (opens panel)', () => {
+  it('top-right has My work (link) and Contact (opens panel)', () => {
     render(<Hud />);
-    expect(screen.getByRole('link', { name: /Résumé/ })).toHaveAttribute('href', '/resume');
+    expect(screen.getByRole('link', { name: /My work/ })).toHaveAttribute('href', '/#work');
     fireEvent.click(screen.getByRole('button', { name: 'Contact' }));
     expect(useGame.getState().panel).toEqual({ kind: 'contact', key: 'contact' });
   });

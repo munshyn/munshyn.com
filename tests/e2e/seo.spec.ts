@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-for (const path of ['/', '/resume']) {
+for (const path of ['/']) {
   test(`${path} emits complete canonical, open graph and twitter tags`, async ({ page }) => {
     await page.goto(path)
     const attr = (sel: string, name: string) => page.locator(sel).first().getAttribute(name)

@@ -14,7 +14,7 @@ const { voxels, groups } = townVoxels(placed);
 
 // a full town: every market slot and every build plot used
 const skills: Skill[] = Array.from({ length: 40 }, (_, i) => ({ name: `S${i}`, group: 'tools', color: '#3fb8c9', core: i < 4 }));
-const projects: Project[] = ['home-server', 'vue-workshop', 'this-site', 'other'].map((slug) => ({
+const projects: Project[] = ['home-server', 'overwatch-editor', 'this-site', 'other'].map((slug) => ({
   slug, title: slug, year: 2025, summary: '', stack: [], highlights: [],
 }));
 const fullPlaced = fillSlots({ ...content, skills, projects } as Content).placed;

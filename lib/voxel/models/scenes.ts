@@ -44,12 +44,6 @@ export function buildThumb(slug: string): Voxel[] {
       box(a, 1, 1, 1, 2, 1, 4, '#10252D');
       for (let z = 1; z < 5; z++) add(a, 1, 2, z, z % 2 ? '#6E9A3E' : '#3FB8C9', { glow: true });
       break;
-    case 'vue-workshop':
-      box(a, 0, 0, 0, 5, 3, 1, '#A87B4F');
-      box(a, 0, 0, 1, 5, 1, 3, '#2F4A3A');
-      add(a, 1, 1, 1, '#E7E2D6');
-      add(a, 3, 1, 1, '#E7E2D6');
-      break;
     case 'this-site':
       box(a, 0, 0, 0, 5, 4, 1, '#6E9A3E');
       box(a, 0, 0, 1, 2, 2, 3, '#B5523B');

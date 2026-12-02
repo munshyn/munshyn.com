@@ -1,4 +1,5 @@
 'use client'
+/* eslint-disable @next/next/no-html-link-for-pages -- plain anchors on purpose, the repo ships no client-side Link */
 
 import dynamic from 'next/dynamic'
 import { useEffect, useState } from 'react'
@@ -58,8 +59,8 @@ export function PlayClient() {
     >
       <h1 className="sr-only">Block Town, Husny Musharraf&apos;s portfolio</h1>
       <p className="sr-only">
-        <a href="/resume" className="focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:bg-ink focus:p-2 focus:text-lantern">
-          The résumé has the same content
+        <a href="/#work" className="focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:bg-ink focus:p-2 focus:text-lantern">
+          The home page has the same content
         </a>
       </p>
       {support === 'checking' && <Loader />}
@@ -72,9 +73,9 @@ export function PlayClient() {
         <div className="absolute inset-0 grid place-items-center p-4">
           <div className="bevel flex max-w-md flex-col items-center gap-5 p-8 text-center">
             <p className="font-display text-3xl text-cream">Your browser can&apos;t show the 3D town.</p>
-            <p className="text-dim">The résumé has everything the town does, as plain pages.</p>
-            <a className="btn" href="/resume">
-              Read the résumé
+            <p className="text-dim">The home page has everything the town does, as plain text.</p>
+            <a className="btn" href="/#work">
+              My work
             </a>
           </div>
         </div>

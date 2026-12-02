@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 
 type Label = 'Copy email' | 'Copied' | 'Press Ctrl+C';
 
@@ -9,12 +9,16 @@ type Label = 'Copy email' | 'Copied' | 'Press Ctrl+C';
  * It deliberately takes no email prop, so the plain address never enters the RSC payload.
  */
 export function CopyEmail({ sourceId }: { sourceId: string }) {
-  const [mounted, setMounted] = useState(false);
+  // false on the server and during hydration, true afterwards, without a setState in an effect
+  const mounted = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
   const [label, setLabel] = useState<Label>('Copy email');
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   useEffect(() => {
-    setMounted(true);
     return () => clearTimeout(timer.current);
   }, []);
 
