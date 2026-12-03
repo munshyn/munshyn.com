@@ -2,13 +2,13 @@
 
 The personal portfolio of **Husny Musharraf**, a software engineer. It's built as **Block Town**: a small block-built town at dusk in a **Teal dusk** palette, retro pixel type, and chunky bevelled UI. My cat, Lonnie Lorem, lives here too.
 
-- **`/`**: the landing page. A cat yard at dusk: my cats walk, nap and blink among voxel props under a drifting teal sky, with my name, role and pitch beside it. All CSS motion, off when reduced motion is requested.
-- **`/resume`**: a plain, fast résumé for recruiters. Experience is a quest log, skills are an inventory, projects are things I've built, and there are achievements and my cats.
+- **`/`**: one long scroll. A cat yard at dusk opens the page (my cats walk, nap and blink under a drifting teal sky, with my name, role and pitch). Below it, a sticky section bar with a live highlight leads through Things I've built, Side projects, How I work and what I'm up to, Away from the keyboard, What I work with, and Let's talk. All CSS motion, off when reduced motion is requested.
+- **`/resume`**: redirects to `/`.
 - **`/play`** *(coming soon)*: a 3D town you explore as Lonnie, with WASD on desktop and a joystick on mobile. Every shop sign and poster is part of my résumé. It's built but closed for now (`content/features.ts`).
 
 ## Highlights
 
-- **No client JavaScript on the main pages.** Both pages are React Server Components. The block art is drawn as SVG on the server by a small isometric voxel renderer (`lib/voxel`). The landing motion is pure CSS and turns off when your system asks for reduced motion.
+- **Two tiny client islands (section highlight and copy email); everything else is server-rendered.** The pages are React Server Components. The block art is drawn as SVG on the server by a small isometric voxel renderer (`lib/voxel`). The landing motion is pure CSS and turns off when your system asks for reduced motion.
 - **One content source.** Everything I say about myself lives in typed files under `content/`, and the pages (and later the 3D town) read from it.
 - **Release guard.** A production build fails if any placeholder (`TODO`) is left in the content, a phone-number-like string appears, or the site URL is missing or a placeholder.
 - **Privacy by default.** No phone number or street address. The email is HTML-entity-encoded, so it isn't sitting in the page source for scrapers.
@@ -48,7 +48,7 @@ Playwright needs its browser once: `npx playwright install chromium`.
 ## Project structure
 
 ```
-app/                 routes: / (landing), /resume, /play, OG image, icon, robots, sitemap
+app/                 routes: / (the one-scroll home), /resume (redirect), /play, OG image, icon, robots, sitemap
 world/               the 3D town (React Three Fiber + Rapier), loaded only by /play
   logic/             pure rules: movement, layout, districts, picking, quality tiers
   models/            the town and signs, generated in code
@@ -56,7 +56,7 @@ world/               the 3D town (React Three Fiber + Rapier), loaded only by /p
 components/
   play/              /play shell: loader, WebGL check, fallback
   landing/           hero, nav and the Play button island
-  resume/            résumé sections (quest log, inventory, builds, cats, …)
+  home/              the home page sections, section bar and its two client islands
   ui/                bevelled panels, buttons, item slots, sky backdrop, IsoArt
   contact/           encoded email link and contact buttons
 content/             all copy and data (typed), plus the validator
@@ -109,7 +109,9 @@ Edit the files in `content/`, not the components.
 | --- | --- |
 | `profile.ts` | Name, headline, pitch, intro, location |
 | `experience.ts` | Roles, newest first |
-| `projects.ts` | Things I've built, with links |
+| `projects.ts` | Side projects, with links. The `featured` flag picks the ones shown on the home page |
+| `stories.ts` | The "Things I've built" stories: problem, what I did, result |
+| `now.ts` | What I'm building and learning, and where I'm based |
 | `skills.ts` | Inventory. The core four get a gold frame; the number shown is years of use |
 | `education.ts`, `achievements.ts` | Degrees and unlocked achievements |
 | `cats.ts` | One entry per cat, shown as a named block model. Add an optional `coat` of 6-digit hex colours to give a cat its own look |
@@ -163,7 +165,11 @@ Production deploys stay blocked until the release guard passes.
 
 ### Before launch
 
-- [ ] `content/projects.ts`: add the Vue workshop app's live URL (currently a `TODO`)
+- [ ] `content/stories.ts`: fill in the four story results
+- [ ] `content/profile.ts` (`howIWork`): write "How I work" in my own voice
+- [ ] `content/now.ts`: Building, Learning, Based in
+- [ ] `content/profile.ts`: one line on photography, plus up to three photos in `content/media.ts`
+- [ ] `content/projects.ts`: for each side project, a UI screenshot, an updated description and a GitHub link
 - [ ] `content/skills.ts`: confirm the years for skills beyond the core four (marked with a `TODO confirm years` comment, which the guard can't see)
 - [ ] `content/profile.ts`: confirm the headline, pitch and the shortened intro copy
 - [ ] `content/profile.ts`: add the slogan

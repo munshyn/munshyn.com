@@ -75,7 +75,7 @@ for (const vp of [
 test('nav Projects link tap target is at least 24px tall', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
   await page.goto('/')
-  const box = await page.getByRole('link', { name: 'Projects' }).boundingBox()
+  const box = await page.locator('.topnav').getByRole('link', { name: 'Projects' }).boundingBox()
   expect(box?.height ?? 0).toBeGreaterThanOrEqual(24)
 })
 

@@ -26,6 +26,7 @@ test('landing nav and greeting use cream text for contrast', async ({ page }) =>
   await page.goto('/')
   const nav = await page
     .getByRole('link', { name: 'Projects' })
+    .first()
     .evaluate((el) => getComputedStyle(el).color)
   expect(nav).toBe('rgb(243, 233, 210)')
   const hello = await page

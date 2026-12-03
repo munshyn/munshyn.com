@@ -125,7 +125,7 @@ export function yardViewBox(): ViewBox {
   return { x: b.x - pad, y: b.y - 30 - pad, w: b.w + pad * 2, h: b.h + 30 + pad * 2 };
 }
 
-/** A still yard for /resume: deck, cat tree, one box, red yarn and a sitting cat. */
+/** A still yard for the home page: deck, cat tree, one box, red yarn and a sitting cat. */
 export function yardMini(coat: CatCoat = DEFAULT_COAT): Voxel[] {
   const v: Voxel[] = [];
   grass(v, 22, 10, 1, 12, 6);

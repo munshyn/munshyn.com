@@ -293,7 +293,7 @@ test('desktop HUD: E opens a skill panel, Esc closes it and focus returns to the
   test.skip(info.project.name !== 'chromium', 'keyboard; chromium only')
   await page.setViewportSize({ width: 1280, height: 800 })
   const root = await ready(page, '/play?spawn=19,32')
-  await expect(page.getByText('Software engineer, AI engineer')).toBeVisible()
+  await expect(page.getByText('Software Developer')).toBeVisible()
   await expect(page.getByRole('group', { name: 'Fast travel' }).getByRole('button')).toHaveCount(8)
   await expect(page.getByRole('button', { name: /^Read the .+ sign$/ })).toBeVisible()
   await page.keyboard.press('KeyE')
