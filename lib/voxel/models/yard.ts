@@ -125,6 +125,17 @@ export function yardViewBox(): ViewBox {
   return { x: b.x - pad, y: b.y - 30 - pad, w: b.w + pad * 2, h: b.h + 30 + pad * 2 };
 }
 
+/**
+ * The whole yard as one still picture, for the link-preview image: every layer plus the first cat
+ * standing halfway along the front lane. The iso renderer depth-sorts, so one list draws correctly.
+ */
+export function yardStill(coat: CatCoat = DEFAULT_COAT): Voxel[] {
+  const s = yardScene();
+  const lane = YARD_FRONT_LANE;
+  const cat = catModel({ x: lane.x + Math.round(lane.travel / 2), y: lane.y, z: lane.z }, 1, coat);
+  return [...s.base, ...s.back, ...s.front, ...s.yarn, ...s.lamps, ...cat];
+}
+
 /** A sleeping cat on a 10x4 cushion slab. */
 export function catNap(coat: CatCoat = DEFAULT_COAT): Voxel[] {
   const v: Voxel[] = [];

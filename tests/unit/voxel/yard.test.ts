@@ -4,6 +4,7 @@ import { catModel } from '@/lib/voxel/models/cat';
 import {
   catNap,
   yardScene,
+  yardStill,
   yardViewBox,
   YARD_FRONT_LANE,
   YARD_MID_LANE,
@@ -11,6 +12,17 @@ import {
 } from '@/lib/voxel/models/yard';
 
 const xy = (x: number, y: number) => `${x},${y}`;
+
+describe('yardStill (link-preview picture)', () => {
+  it('is every yard layer plus one standing cat in the coat it is given', () => {
+    const s = yardScene();
+    const layers = s.base.length + s.back.length + s.front.length + s.yarn.length + s.lamps.length;
+    const coat = { base: '#111111', light: '#222222', stripe: '#333333', muzzle: '#444444', eyes: '#555555', collar: '#666666' };
+    const v = yardStill(coat);
+    expect(v.length).toBe(layers + catModel({ x: 0, y: 0, z: 0 }, 1, coat).length);
+    expect(v.some((q) => q.c === '#111111')).toBe(true);
+  });
+});
 
 describe('yard scene', () => {
   const scene = yardScene();

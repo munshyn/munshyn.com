@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { wordModel } from '@/lib/voxel/models/letters';
 import { catModel, DEFAULT_COAT } from '@/lib/voxel/models/cat';
-import { buildThumb, catPortrait, heroScene } from '@/lib/voxel/models/scenes';
+import { buildThumb, catPortrait } from '@/lib/voxel/models/scenes';
 
 const o = { x: 0, y: 0, z: 0 };
 describe('models', () => {
@@ -57,28 +57,7 @@ describe('models', () => {
   it('catModel half scale uses half-size voxels', () => {
     expect(catModel(o, 0.5).every((x) => x.s === 0.5)).toBe(true);
   });
-  it('heroScene tags letters with rising delays, the cat and the lanterns', () => {
-    const v = heroScene();
-    const drops = v.filter((x) => x.cls === 'vox-drop');
-    expect(drops.length).toBeGreaterThan(20);
-    const delays = drops.map((d) => d.delay as number);
-    expect(Math.min(...delays)).toBe(0);
-    expect(Math.max(...delays)).toBe(4 * 180 + 4 * 60);
-    // a higher row of the same letter starts later than the bottom row
-    const h = drops.filter((d) => d.x >= 1 && d.x <= 4);
-    const bottom = h.find((d) => d.z === 1)!;
-    const top = h.find((d) => d.z === 5)!;
-    expect(top.delay!).toBeGreaterThan(bottom.delay!);
-    const cat = v.filter((x) => x.cls?.includes('vox-cat'));
-    expect(cat.length).toBeGreaterThan(40);
-    expect(cat.some((x) => x.cls?.includes('vox-blink'))).toBe(true);
-    expect(cat.some((x) => x.cls?.includes('vox-tail'))).toBe(true);
-    expect(v.filter((x) => x.cls === 'vox-lantern').length).toBe(2);
-    // slab is not animated
-    expect(v.filter((x) => x.z === 0).every((x) => !x.cls)).toBe(true);
-  });
   it('scenes build', () => {
-    expect(heroScene().length).toBeGreaterThan(100);
     expect(catPortrait().length).toBeGreaterThan(50);
     for (const s of ['home-server', 'overwatch-editor', 'this-site', 'other']) {
       expect(buildThumb(s).length).toBeGreaterThan(5);

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Jersey_15, IBM_Plex_Mono } from "next/font/google";
 import Script from "next/script";
 import { SITE_URL } from "@/lib/site";
+import { SITE_NAME, SITE_TITLE } from "@/lib/seo";
 import { content } from "@/content";
 import "./globals.css";
 
@@ -17,16 +18,16 @@ const plex = IBM_Plex_Mono({
   subsets: ["latin"],
 });
 
-const TITLE = "Husny Musharraf, software developer";
+const TITLE = SITE_TITLE;
 const DESCRIPTION = content.profile.pitch;
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: TITLE, template: "%s, Husny Musharraf" },
+  title: { default: TITLE, template: `%s, ${SITE_NAME}` },
   description: DESCRIPTION,
   openGraph: {
     type: "website",
-    siteName: "Husny Musharraf",
+    siteName: SITE_NAME,
     title: TITLE,
     description: DESCRIPTION,
   },

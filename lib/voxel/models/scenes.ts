@@ -1,32 +1,6 @@
 import type { CatCoat } from '@/content/types';
 import { add, box, type Voxel } from '../types';
 import { catModel } from './cat';
-import { wordModel } from './letters';
-
-/** Stone slab, HUSNY letters, the cat at the end, two lantern posts. */
-export function heroScene(): Voxel[] {
-  const a: Voxel[] = [];
-  box(a, 0, 0, 0, 42, 7, 1, null, (x, y) => ((x * 7 + y * 3) % 5 === 0 ? '#66777C' : '#78898D'));
-  box(a, 0, 0, 1, 42, 1, 1, '#6E9A3E');
-  a.push(
-    ...wordModel('HUSNY', { x: 1, y: 2, z: 1 }, ['#C2553C', '#D9B074', '#C2553C', '#D9B074', '#C2553C'], (letter, row) => ({
-      cls: 'vox-drop',
-      delay: letter * 180 + row * 60,
-    })),
-  );
-  const CAT_X = 32;
-  a.push(
-    ...catModel({ x: CAT_X, y: 3, z: 1 }).map((v) => ({
-      ...v,
-      cls: ['vox-cat', v.glow ? 'vox-blink' : '', v.x < CAT_X ? 'vox-tail' : ''].filter(Boolean).join(' '),
-    })),
-  );
-  box(a, 0, 6, 1, 1, 1, 3, '#7A5434');
-  add(a, 0, 6, 4, '#FFD34E', { glow: true, cls: 'vox-lantern' });
-  box(a, 41, 6, 1, 1, 1, 3, '#7A5434');
-  add(a, 41, 6, 4, '#FFD34E', { glow: true, cls: 'vox-lantern' });
-  return a;
-}
 
 /** Checker slab with the cat on it. */
 export function catPortrait(coat?: CatCoat): Voxel[] {
