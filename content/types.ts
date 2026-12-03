@@ -10,7 +10,6 @@ export type Skill = {
 };
 export type Role = { company: string; title: string; start: string; end?: string; highlights: string[] };
 export type ProjectLinks = { live?: string; repo?: string };
-export type ProjectImage = { src: string; width: number; height: number; alt: string };
 export type Project = {
   slug: 'home-server' | 'overwatch-editor' | 'this-site' | (string & {});
   title: string;
@@ -19,7 +18,6 @@ export type Project = {
   stack: string[];
   highlights: string[];
   links?: ProjectLinks;
-  image?: ProjectImage;
 };
 export type AIProject = Project & { status: 'live' | 'wip' };
 export type Education = { school: string; degree: string; start: string; end: string; grade: string };

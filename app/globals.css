@@ -1854,28 +1854,18 @@ html:has(.hbar) {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 14px;
 }
+/* No pictures: a year kicker, the text, then the buttons pinned to the bottom so they line up across cards */
 .home-proj {
-  display: grid;
-  gap: 8px;
-  align-content: start;
-  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px;
 }
-.home-proj-pic {
-  aspect-ratio: 16 / 10;
-  overflow: hidden;
-  background: linear-gradient(160deg, var(--color-sky-mid), var(--color-sky-top));
-  border: 2px solid var(--color-plum-lo);
-  display: grid;
-  place-items: center;
-}
-.home-proj-pic img,
-.home-proj-pic svg {
-  display: block;
-  max-width: 100%;
-  max-height: 100%;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+.home-proj .home-proj-year {
+  font-family: var(--font-display);
+  font-size: 16px;
+  line-height: 1;
+  color: var(--color-lantern);
 }
 .home-proj h3,
 .home-catcard h3 {
@@ -1905,10 +1895,17 @@ html:has(.hbar) {
   padding: 2px 8px;
   border: 1px solid var(--color-plum-hi);
 }
-.home-proj-links {
+.home-proj .home-proj-links {
+  margin-top: auto;
+  padding-top: 6px;
   display: flex;
-  gap: 14px;
-  font-size: 13px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.home-proj-btn {
+  font-size: 20px;
+  padding: 9px 16px 11px;
+  gap: 8px;
 }
 .home-two {
   display: grid;

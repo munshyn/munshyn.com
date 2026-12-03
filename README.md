@@ -169,7 +169,7 @@ Production deploys stay blocked until the release guard passes.
 - [ ] `content/profile.ts` (`howIWork`): write "How I work" in my own voice
 - [ ] `content/now.ts`: Building, Learning, Based in
 - [ ] `content/profile.ts`: one line on photography, plus up to three photos in `content/media.ts`
-- [ ] `content/projects.ts`: for each side project, a UI screenshot, an updated description, a GitHub link and the stack (the Overwatch card's stack chips are placeholders)
+- [ ] `content/projects.ts`: for each side project, an updated description, a GitHub link and the stack
 - [ ] `content/skills.ts`: confirm the years for skills beyond the core four (marked with a `TODO confirm years` comment, which the guard can't see)
 - [ ] `content/profile.ts`: confirm the headline, pitch and the shortened intro copy
 - [ ] `content/profile.ts`: add the slogan

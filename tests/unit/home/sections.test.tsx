@@ -19,23 +19,20 @@ describe('Projects', () => {
   });
   it('hides links for TODO repo', () => {
     render(<Projects projects={[{ ...base, links: { repo: 'TODO repo' } }]} />);
-    expect(screen.queryByText('Code')).toBeNull();
+    expect(screen.queryByRole('link')).toBeNull();
   });
-  it('shows a real repo link safely', () => {
+  it('shows a real repo link as a button, safely', () => {
     render(<Projects projects={[{ ...base, links: { repo: 'https://github.com/a/b' } }]} />);
-    const a = screen.getByText('Code') as HTMLAnchorElement;
+    const a = screen.getByRole('link', { name: 'View code' });
+    expect(a.getAttribute('href')).toBe('https://github.com/a/b');
+    expect(a.className).toContain('btn');
     expect(a.getAttribute('target')).toBe('_blank');
     expect(a.getAttribute('rel')).toBe('noopener noreferrer');
   });
-  it('uses image when present, else an aria-hidden scene', () => {
-    const { container, rerender } = render(
-      <Projects projects={[{ ...base, image: { src: '/a.png', width: 10, height: 5, alt: 'Shot' } }]} />,
-    );
-    const img = screen.getByAltText('Shot');
-    expect(img.getAttribute('loading')).toBe('lazy');
-    rerender(<Projects projects={[base]} />);
-    expect(container.querySelector('img')).toBeNull();
-    expect(container.querySelector('svg[aria-hidden="true"]')).toBeTruthy();
+  it('shows the year and no picture', () => {
+    const { container } = render(<Projects projects={[base]} />);
+    expect(container.querySelector('.home-proj-year')?.textContent).toBe('2026');
+    expect(container.querySelector('img, .home-proj-pic')).toBeNull();
   });
 });
 
