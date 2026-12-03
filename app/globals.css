@@ -721,18 +721,6 @@ main:focus {
 html:has(.hbar) {
   scroll-padding-top: 76px;
 }
-@media (max-width: 860px) {
-  .hbar {
-    padding-inline: 18px;
-  }
-  .hbar .hbar-home {
-    flex-basis: 100%;
-    margin-right: 0;
-  }
-  html:has(.hbar) {
-    scroll-padding-top: 117px;
-  }
-}
 .hsec-kicker {
   margin: 0;
   font-family: var(--font-display);
@@ -748,7 +736,24 @@ html:has(.hbar) {
   line-height: 1;
   color: var(--color-lantern);
 }
+/* Five links must stay on one row down to 320px, or the two-row scroll-padding below is wrong. */
+@media (max-width: 400px) {
+  .hbar {
+    column-gap: 12px;
+    font-size: 13px;
+  }
+}
 @media (max-width: 860px) {
+  .hbar {
+    padding-inline: 18px;
+  }
+  .hbar .hbar-home {
+    flex-basis: 100%;
+    margin-right: 0;
+  }
+  html:has(.hbar) {
+    scroll-padding-top: 117px;
+  }
   .home > .topnav {
     padding-left: 16px;
   }

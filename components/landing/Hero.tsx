@@ -19,10 +19,10 @@ export function Hero({ content }: { content: Content }) {
           {content.profile.openTo}
         </p>
         <div className="landing-ctas">
-          {content.features.play && <PlayButton />}
-          <Button href="#work" variant={content.features.play ? 'stone' : 'lantern'}>
+          <Button href="#work" variant="lantern">
             See my work
           </Button>
+          {content.features.play && <PlayButton />}
           {!content.features.play && <PlaySoon />}
           <ContactLinks contact={content.contact} variant="buttons" />
         </div>

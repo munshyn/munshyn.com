@@ -65,18 +65,24 @@ describe('Hero', () => {
     expect(container.querySelector('a[href="/play"]')).toBeNull();
     expect(container.querySelector('[data-loadbar]')).toBeNull();
   });
-  it('shows Play as the lantern button and See my work as stone', () => {
+  it('always puts See my work first as the lantern button, then Play, in both play states', () => {
+    for (const play of [true, false]) {
+      const { container, unmount } = render(<Hero content={{ ...fixture, features: { play } }} />);
+      const ctas = container.querySelector('.landing-ctas') as HTMLElement;
+      const first = ctas.firstElementChild as HTMLElement;
+      expect(first.textContent).toBe('See my work');
+      expect(first.className).toContain('btn');
+      expect(first.className).not.toContain('btn-stone');
+      const second = ctas.children[1] as HTMLElement;
+      expect(second.textContent).toMatch(/play as my cat/i);
+      unmount();
+    }
+  });
+  it('links Play to /play with its umami event when the town is open', () => {
     render(<Hero content={{ ...fixture, features: { play: true } }} />);
     const play = screen.getByRole('link', { name: /play as my cat/i });
     expect(play.getAttribute('href')).toBe('/play');
     expect(play.getAttribute('data-umami-event')).toBe('play-start');
-    expect(play.className).toContain('btn');
-    expect(play.className).not.toContain('btn-stone');
-    expect(screen.getByRole('link', { name: 'See my work' }).className).toContain('btn-stone');
-  });
-  it('keeps See my work as the lantern button without Play', () => {
-    render(<Hero content={{ ...fixture, features: { play: false } }} />);
-    expect(screen.getByRole('link', { name: 'See my work' }).className).not.toContain('btn-stone');
   });
 });
 

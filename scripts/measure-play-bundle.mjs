@@ -1,6 +1,6 @@
 // Builds the site, serves it on a free port, loads /play in headless Chromium and sums the gzip
 // size of every JS and wasm file the page fetches before the town is playable. Also reports script
-// counts on / and /resume (the 2D pages must not grow).
+// counts on / (the 2D page must not grow).
 //
 // It fails (never passes vacuously) if nothing was captured, the game chunk was not seen, the total
 // is implausibly small, any response body could not be read, or the served build is not the one
@@ -95,7 +95,7 @@ try {
   await browser.close()
 }
 
-const counts = { '/': await scriptCount('/'), '/resume': await scriptCount('/resume'), '/play': await scriptCount('/play') }
+const counts = { '/': await scriptCount('/'), '/play': await scriptCount('/play') }
 stop()
 
 const sorted = [...files.entries()].sort((a, b) => b[1].gz - a[1].gz)
@@ -103,7 +103,7 @@ const total = sorted.reduce((s, [, f]) => s + f.gz, 0)
 console.log(`\n/play first-playable JS + wasm (gzip level 9): ${kb(total)} in ${sorted.length} files (budget ${kb(BUDGET)})`)
 console.log('Top 5:')
 for (const [name, f] of sorted.slice(0, 5)) console.log(`  ${kb(f.gz).padStart(10)}  ${name}${f.game ? '  [game code]' : ''}`)
-console.log(`Script tags: / = ${counts['/']}, /resume = ${counts['/resume']}, /play = ${counts['/play']}`)
+console.log(`Script tags: / = ${counts['/']}, /play = ${counts['/play']}`)
 
 if (failures.length) fail(`could not read ${failures.length} response bod${failures.length === 1 ? 'y' : 'ies'}:\n  ${failures.join('\n  ')}`)
 if (sorted.length === 0) fail('no JS or wasm files were captured')

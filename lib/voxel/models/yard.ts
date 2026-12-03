@@ -125,17 +125,6 @@ export function yardViewBox(): ViewBox {
   return { x: b.x - pad, y: b.y - 30 - pad, w: b.w + pad * 2, h: b.h + 30 + pad * 2 };
 }
 
-/** A still yard for the home page: deck, cat tree, one box, red yarn and a sitting cat. */
-export function yardMini(coat: CatCoat = DEFAULT_COAT): Voxel[] {
-  const v: Voxel[] = [];
-  grass(v, 22, 10, 1, 12, 6);
-  catTree(v);
-  boxStack(v, 17);
-  for (const y of yarnBall(15, 7)) v.push(y);
-  v.push(...catModel({ x: 6, y: 6, z: 1 }, 1, coat));
-  return v;
-}
-
 /** A sleeping cat on a 10x4 cushion slab. */
 export function catNap(coat: CatCoat = DEFAULT_COAT): Voxel[] {
   const v: Voxel[] = [];

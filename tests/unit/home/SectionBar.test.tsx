@@ -2,31 +2,38 @@ import { act, render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SectionBar } from '@/components/home/SectionBar';
 
-let callback: IntersectionObserverCallback;
-const disconnect = vi.fn();
-const observe = vi.fn();
+const IDS = ['top', 'work', 'projects', 'about', 'beyond', 'stack', 'contact'];
+let tops: Record<string, number> = {};
 
 beforeEach(() => {
-  disconnect.mockClear();
-  observe.mockClear();
-  class FakeObserver {
-    constructor(cb: IntersectionObserverCallback) {
-      callback = cb;
-    }
-    observe = observe;
-    disconnect = disconnect;
-    unobserve = vi.fn();
-    takeRecords = () => [];
+  tops = {};
+  for (const id of IDS) {
+    const s = document.createElement('section');
+    s.id = id;
+    s.getBoundingClientRect = () => ({ top: tops[id] ?? 9999 }) as DOMRect;
+    document.body.appendChild(s);
   }
-  vi.stubGlobal('IntersectionObserver', FakeObserver);
+  vi.stubGlobal('innerHeight', 800);
+  vi.stubGlobal('scrollY', 0);
+  Object.defineProperty(document.documentElement, 'scrollHeight', { configurable: true, get: () => 5000 });
 });
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  document.body.innerHTML = '';
+  vi.unstubAllGlobals();
+  delete (document.documentElement as { scrollHeight?: number }).scrollHeight;
+});
 
-function fire(id: string) {
-  const target = document.getElementById(id) as Element;
+function scroll(positions: Record<string, number>, y = 0) {
+  tops = positions;
+  vi.stubGlobal('scrollY', y);
   act(() => {
-    callback([{ isIntersecting: true, target } as IntersectionObserverEntry], {} as IntersectionObserver);
+    window.dispatchEvent(new Event('scroll'));
   });
+}
+/** Reading line is at 360px (45% of 800): a section whose top is above it owns it. */
+const under = (id: string) => ({ [id]: 100 });
+function current(container: HTMLElement) {
+  return [...container.querySelectorAll('a[aria-current="true"]')].map((a) => a.getAttribute('href'));
 }
 
 describe('SectionBar', () => {
@@ -46,23 +53,35 @@ describe('SectionBar', () => {
     ]);
   });
 
-  it('marks only the intersecting section link as current', () => {
-    for (const id of ['work', 'projects', 'about', 'stack', 'contact']) {
-      const s = document.createElement('section');
-      s.id = id;
-      document.body.appendChild(s);
-    }
+  it('marks only the section under the reading line as current', () => {
     const { container } = render(<SectionBar name="Husny" />);
-    fire('work');
-    fire('stack');
-    const current = [...container.querySelectorAll('a[aria-current="true"]')];
-    expect(current.map((a) => a.getAttribute('href'))).toEqual(['#stack']);
+    scroll(under('work'));
+    scroll(under('stack'));
+    expect(current(container)).toEqual(['#stack']);
   });
 
-  it('disconnects on unmount', () => {
+  it('marks contact at the page bottom even though it never reaches the reading line', () => {
+    const { container } = render(<SectionBar name="Husny" />);
+    scroll({ stack: -400, contact: 600 }, 4200);
+    expect(current(container)).toEqual(['#contact']);
+  });
+
+  it('clears the bar when the hero or the unlisted beyond section is under the line', () => {
+    const { container } = render(<SectionBar name="Husny" />);
+    scroll(under('about'));
+    expect(current(container)).toEqual(['#about']);
+    scroll(under('beyond'));
+    expect(current(container)).toEqual([]);
+    scroll(under('work'));
+    scroll(under('top'));
+    expect(current(container)).toEqual([]);
+  });
+
+  it('stops listening on unmount', () => {
+    const remove = vi.spyOn(window, 'removeEventListener');
     const { unmount } = render(<SectionBar name="Husny" />);
-    expect(disconnect).not.toHaveBeenCalled();
     unmount();
-    expect(disconnect).toHaveBeenCalled();
+    expect(remove).toHaveBeenCalledWith('scroll', expect.any(Function));
+    remove.mockRestore();
   });
 });

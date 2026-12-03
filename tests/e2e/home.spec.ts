@@ -25,6 +25,8 @@ test('one h1 and the six h2s in order', async ({ page }) => {
 for (const size of [
   { width: 1280, height: 720 },
   { width: 360, height: 740 },
+  { width: 320, height: 640 },
+  { width: 1920, height: 1080 },
 ]) {
   test(`bar links land headings clear of the bar at ${size.width}`, async ({ page }) => {
     await page.setViewportSize(size)
@@ -45,9 +47,41 @@ for (const size of [
       const box = (await h2.boundingBox())!
       expect(box.y).toBeGreaterThanOrEqual(barBottom)
       expect(box.y + box.height).toBeLessThanOrEqual(size.height)
+      // only the clicked link is current, once the scroll has settled
+      await expect(bar.locator('a[aria-current="true"]')).toHaveCount(1)
+      // On a tall viewport Stack's click bottoms out the page with Contact also in view: same scroll position
+      // as clicking Contact, so the last section wins there and is the only acceptable alternative.
+      const ambiguous = label === 'Stack' && size.height >= 1000
+      const want = ambiguous ? ['Stack', 'Contact'] : [label]
+      await expect.poll(async () => bar.locator('a[aria-current="true"]').first().textContent()).toMatch(
+        new RegExp(`^(${want.join('|')})$`),
+      )
     }
   })
 }
+
+test('bar links stay on one row at 320px', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 })
+  await page.goto('/')
+  const tops = await page
+    .locator('nav.hbar a:not(.hbar-home)')
+    .evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top)))
+  expect(new Set(tops).size).toBe(1)
+})
+
+test('highlight clears at the hero and while the unlisted photos section is in view', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.goto('/')
+  const bar = page.locator('nav.hbar')
+  await bar.getByRole('link', { name: 'Work', exact: true }).click()
+  await expect(bar.locator('a[aria-current="true"]')).toHaveCount(1)
+  await page.evaluate(() => window.scrollTo(0, 0))
+  await expect(bar.locator('a[aria-current="true"]')).toHaveCount(0)
+  if (await page.locator('#beyond').count()) {
+    await page.evaluate(() => document.getElementById('beyond')!.scrollIntoView())
+    await expect(bar.locator('a[aria-current="true"]')).toHaveCount(0)
+  }
+})
 
 test('bar stays at top 0 after scrolling to contact', async ({ page }) => {
   await page.goto('/')
@@ -72,7 +106,7 @@ test.describe('reduced motion', () => {
   test('job and cue animations are off', async ({ page }) => {
     await page.goto('/')
     for (const sel of ['.home-job', '.home-cue']) {
-      const name = await page.locator(sel).first().evaluate((el) => getComputedStyle(el).animationName)
+      const name = await page.locator(sel).first().evaluate((el, pseudo) => getComputedStyle(el, pseudo).animationName, sel.endsWith('cue') ? '::after' : null)
       expect(name).toBe('none')
     }
   })

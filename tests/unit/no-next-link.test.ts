@@ -2,8 +2,8 @@ import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { expect, test } from 'vitest'
 
-// Guards the rule that / and /resume ship no next/link client JS:
-// the resume home link must stay a plain <a href="/">.
+// Guards the rule that / ships no next/link client JS:
+// the home link must stay a plain <a href="/">.
 const roots = ['app', 'components'].map((dir) => resolve(process.cwd(), dir))
 
 function sourceFiles(dir: string): string[] {

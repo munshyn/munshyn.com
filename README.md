@@ -1,6 +1,6 @@
 # munshyn.com
 
-The personal portfolio of **Husny Musharraf**, a software engineer. It's built as **Block Town**: a small block-built town at dusk in a **Teal dusk** palette, retro pixel type, and chunky bevelled UI. My cat, Lonnie Lorem, lives here too.
+The personal portfolio of **Husny Musharraf**, a software developer. It's built as **Block Town**: a small block-built town at dusk in a **Teal dusk** palette, retro pixel type, and chunky bevelled UI. My cat, Lonnie Lorem, lives here too.
 
 - **`/`**: one long scroll. A cat yard at dusk opens the page (my cats walk, nap and blink under a drifting teal sky, with my name, role and pitch). Below it, a sticky section bar with a live highlight leads through Things I've built, Side projects, How I work and what I'm up to, Away from the keyboard, What I work with, and Let's talk. All CSS motion, off when reduced motion is requested.
 - **`/resume`**: redirects to `/`.
@@ -79,7 +79,7 @@ assets/fonts/        Jersey 15 (OFL), used by the OG image
 | `E` or `Enter` | Read the sign or build you're standing next to |
 | `Shift` | Run |
 | `M` | Meow |
-| `R` | Open the résumé |
+| `R` | Go to the home page's work section |
 | `Esc` | Close a panel |
 | Hotbar (click, or Tab and Enter) | Fast travel to a district |
 
@@ -95,10 +95,10 @@ On a phone it's one thumb, never two:
 
 Notes:
 
-- The 3D code only loads on `/play`. The landing page's Play button is the one small client island on `/`: it's a normal link, and once the browser is idle it warms the game chunk and fills a block progress bar.
+- The 3D code only loads on `/play`. The Play button only renders on `/` when the town is open (`content/features.ts`): it's a normal link, and once the browser is idle it warms the game chunk and fills a block progress bar. The two client islands on `/` are the section highlight and copy email.
 - Quality tiers (Low, High) drop automatically on a slow device. Bloom is High only, and touch devices render without shadows.
 - `prefers-reduced-motion` turns off camera easing, idle animation and panel slides.
-- With no WebGL, `/play` shows a message and a link to the résumé.
+- With no WebGL, `/play` shows a message and a link to the home page's work section ("My work").
 - `node scripts/measure-play-bundle.mjs` builds, serves and measures the first-playable JS and wasm (budget: 3 MB gzip).
 
 ## Editing the content
@@ -109,10 +109,10 @@ Edit the files in `content/`, not the components.
 | --- | --- |
 | `profile.ts` | Name, headline, pitch, intro, location |
 | `experience.ts` | Roles, newest first |
-| `projects.ts` | Side projects, with links. The `featured` flag picks the ones shown on the home page |
+| `projects.ts` | Side projects, with links |
 | `stories.ts` | The "Things I've built" stories: problem, what I did, result |
 | `now.ts` | What I'm building and learning, and where I'm based |
-| `skills.ts` | Inventory. The core four get a gold frame; the number shown is years of use |
+| `skills.ts` | Inventory. The `featured` flag picks the twelve stack chips shown on the home page |
 | `education.ts`, `achievements.ts` | Degrees and unlocked achievements |
 | `cats.ts` | One entry per cat, shown as a named block model. Add an optional `coat` of 6-digit hex colours to give a cat its own look |
 | `ai.ts`, `media.ts` | AI projects and photos/videos. Their sections stay hidden while these are empty |
@@ -169,7 +169,7 @@ Production deploys stay blocked until the release guard passes.
 - [ ] `content/profile.ts` (`howIWork`): write "How I work" in my own voice
 - [ ] `content/now.ts`: Building, Learning, Based in
 - [ ] `content/profile.ts`: one line on photography, plus up to three photos in `content/media.ts`
-- [ ] `content/projects.ts`: for each side project, a UI screenshot, an updated description and a GitHub link
+- [ ] `content/projects.ts`: for each side project, a UI screenshot, an updated description, a GitHub link and the stack (the Overwatch card's stack chips are placeholders)
 - [ ] `content/skills.ts`: confirm the years for skills beyond the core four (marked with a `TODO confirm years` comment, which the guard can't see)
 - [ ] `content/profile.ts`: confirm the headline, pitch and the shortened intro copy
 - [ ] `content/profile.ts`: add the slogan

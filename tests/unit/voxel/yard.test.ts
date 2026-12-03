@@ -3,7 +3,6 @@ import { isoBounds } from '@/lib/voxel/iso-svg';
 import { catModel } from '@/lib/voxel/models/cat';
 import {
   catNap,
-  yardMini,
   yardScene,
   yardViewBox,
   YARD_FRONT_LANE,
@@ -63,11 +62,6 @@ describe('yard scene', () => {
 });
 
 describe('still yard models', () => {
-  it('yardMini has no animation classes', () => {
-    const m = yardMini();
-    expect(m.length).toBeGreaterThan(0);
-    expect(m.some((v) => v.cls !== undefined)).toBe(false);
-  });
   it('catNap has no glow', () => {
     const m = catNap();
     expect(m.length).toBeGreaterThan(0);
