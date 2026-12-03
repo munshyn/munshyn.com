@@ -413,10 +413,13 @@ body {
   bottom: 0;
   opacity: 0.5;
 }
+/* Height follows the drawing's own shape, so wide screens never trim the roofs off the tall houses.
+   Narrow screens keep a 90px floor and trim the sides instead (preserveAspectRatio slice). */
 .sky-skyline svg {
   display: block;
   width: 100%;
-  height: clamp(90px, 20vh, 170px);
+  height: auto;
+  min-height: 90px;
 }
 .sky-skyline polygon.win {
   animation: sky-win 1.2s steps(2, end) calc(1.5s + var(--d, 0ms)) both;
