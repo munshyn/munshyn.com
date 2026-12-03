@@ -1,6 +1,6 @@
 # munshyn.com
 
-The personal portfolio of **Husny Musharraf**, a software developer. It's built as **Block Town**: a small block-built town at dusk in a **Teal dusk** palette, retro pixel type, and chunky bevelled UI. My cat, Lonnie Lorem, lives here too.
+The personal portfolio of **Husny Musharraf**, a software developer. It's built as **Block Town**: a small block-built town at dusk in a **Teal dusk** palette, retro pixel type, and chunky bevelled UI. My cat, Lonnie Lorrem, lives here too.
 
 - **`/`**: one long scroll. A cat yard at dusk opens the page (my cats walk, nap and blink under a drifting teal sky, with my name, role and pitch). Below it, a sticky section bar with a live highlight leads through Things I've built, Side projects, How I work and what I'm up to, Away from the keyboard, What I work with, and Let's talk. All CSS motion, off when reduced motion is requested.
 - **`/resume`**: redirects to `/`.
