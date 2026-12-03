@@ -219,8 +219,7 @@ describe('panel content', () => {
     expect(screen.getByText('React Three Fiber')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Source code' })).toHaveAttribute('href', 'https://github.com/munshyn/munshyn.com');
     unmount();
-    const overwatch = content.projects.find((p) => p.slug === 'overwatch-editor')!;
-    render(<ProjectPanel project={overwatch} />);
+    render(<ProjectPanel project={{ ...site, links: { repo: 'TODO github link' } }} />);
     expect(screen.queryByRole('link')).toBeNull();
   });
   it('ContactPanel reuses ContactLinks and skips the TODO résumé', () => {

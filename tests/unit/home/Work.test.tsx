@@ -30,13 +30,6 @@ describe('Work', () => {
     expect(first?.textContent).toBe(content.stories[0].stack.join(' · '));
   });
 
-  it('renders TODO results as written', () => {
-    const { container } = render(
-      <Work stories={[{ title: 't', problem: 'p', did: 'd', result: 'TODO (owner)', stack: ['a'] }]} />,
-    );
-    expect(container.querySelector('article')?.textContent).toContain('TODO (owner)');
-  });
-
   it('puts exactly one aria-hidden belt inside the retry card', () => {
     const { container } = render(<Work stories={content.stories} />);
     const belts = container.querySelectorAll('.home-belt');

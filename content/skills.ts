@@ -1,6 +1,5 @@
 import type { Skill } from './types';
 
-// TODO confirm years: years beyond the core four are the designer's estimates from the mockup.
 export const skills: Skill[] = [
   { name: 'React', group: 'frontend', color: '#3FB8C9', core: true, featured: true, years: 3 },
   { name: 'React Native', group: 'mobile', color: '#5AA9E6', core: true, featured: true, years: 3 },

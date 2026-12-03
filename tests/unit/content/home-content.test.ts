@@ -31,12 +31,7 @@ describe('home content', () => {
       'Vue.js', 'Next.js', 'MySQL', 'PostgreSQL', 'Docker', 'Linux',
     ])
   })
-  it('leaves TODOs only where the owner still has to write', () => {
-    const todo = (s: string) => s.includes('TODO')
-    expect(content.stories.map((s) => todo(s.result))).toEqual([true, true, true, true])
-    expect(content.profile.howIWork.some(todo)).toBe(true)
-    expect(todo(content.profile.photography ?? '')).toBe(true)
-    expect(content.now.items.filter((i) => todo(i.value)).map((i) => i.label)).toEqual(['Building', 'Learning', 'Based in'])
-    expect(todo(content.projects[2].summary)).toBe(true)
+  it('has no TODOs left anywhere in the content', () => {
+    expect(JSON.stringify(content)).not.toContain('TODO')
   })
 })
